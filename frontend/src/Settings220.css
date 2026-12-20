@@ -1,0 +1,67 @@
+
+body .settings-anchor-layer .settings-panel.prefs220{width:min(438px,100vw - 16px)!important;box-sizing:border-box;padding:39px 10px 10px!important;background:linear-gradient(145deg,#27243f,#141829)!important;overflow:auto;display:grid!important;gap:8px!important;font:12px 'Segoe UI',sans-serif;color:#f9f8ff;container-type:inline-size}
+.prefs220>section{border:1px solid  #9681cd70;border-radius:13px;padding:9px 10px 10px;background: #11152855;box-shadow:none;min-width:0}
+.prefs220 .prefs-personal{--edge:#899eff;position:relative;z-index:3}
+.prefs220 .prefs-management{--edge:#72efed}
+.settings-panel.prefs220>section h3{display:flex;align-items:center;gap:12px;margin:0 0 9px 3px!important;font-size:13px!important;line-height:1.15}
+.prefs220 h3 svg{color:#bba5eb;width:21px;height:21px}
+.prefs220 h3:after{display:none!important}
+.settings-panel.prefs220 .scaling-controls{grid-template-columns:1fr 65px!important;gap:16px!important}
+.prefs220 .scaling-controls>div{border-right:1px solid #aaa1de;padding-right:13px}
+.settings-panel.prefs220 .settings-v218 .sizing-row{grid-template-columns:93px 1fr 36px!important;font-size:12px;margin:1px 0!important;gap:7px!important}
+.prefs220 .sizing-row input{width:100%;accent-color:#c988ff}
+.settings-panel.prefs220 .restore-scales{width:100%;height:52px;border-radius:12px!important;background:#3b3355!important}
+.prefs220 .restore-scales span{font-size:12px}.prefs220 .restore-scales svg{width:21px;height:21px}
+.prefs-pair,.management-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;position:relative}
+.prefs-pair:before,.management-row:before{content:'';position:absolute;inset:4px auto 4px 50%;width:1px;background:#6e698b77}
+.prefs220 .prefs-pair :is(.effects-setting,.language-setting){margin:0;padding:7px 8px 8px;border-radius:13px;border:1px solid #76709755;background:#27213f;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.prefs220 .language-settings-group{border:0}.prefs220 .prefs-pair :is(.effects-picker,.language-picker){width:100%;max-width:none}
+.prefs-pair :is(.language-heading,.effects-setting>b){font-size:13px;display:flex;align-items:center;gap:9px}
+.prefs-pair :is(.language-heading,.effects-setting>b) svg{width:21px;height:21px}
+.prefs220 .prefs-pair :is(.language-trigger,.effects-picker>button){height:31px!important;padding:4px 11px!important;border-radius:10px!important;border:1px solid #9184b477!important;background:#2b2944!important;font-size:13px!important;font-weight:400}
+.prefs220 .language-trigger b{font-weight:400}.prefs220 .language-options .remove-lang{position:absolute;right:9px;width:30px!important;height:30px;justify-content:center;color:#ff88a9;padding:5px!important}.remove-lang svg{width:16px;height:16px}
+.prefs220 .language-option-list>button{padding-right:36px!important}
+.management-row{align-items:center;padding-bottom:9px;border-bottom:1px solid #77739366;margin-bottom:9px}.management-row:before{bottom:17px}
+.management-row>div{display:grid;text-align:center;gap:4px}
+.management-row .total-data{display:flex;align-items:center;justify-content:center;gap:11px;background:#38303a;color:#e6cfa4;border:1px solid #c09a5666;border-radius:14px;height:53px;font-weight:600;font-size:12px}
+.total-data svg{width:27px;height:27px}.total-data b{display:block;color:white;font-size:18px}
+.prefs220 .management-row button{display:flex;align-items:center;justify-content:center;gap:6px;background:#194c40!important;border:1px solid #438374!important;border-radius:11px!important;padding:8px 3px!important;font-size:11px;font-weight:600;color:white}
+.management-row button svg{width:20px;height:20px}.management-row small{color:#dab8f9}
+.prefs-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.prefs220 .metric{display:grid;place-items:center;cursor:pointer;height:70px;box-sizing:border-box;border-radius:15px!important;border:1px solid color-mix(in srgb,var(--tone,#c984fc) 18%,#8882a54a)!important;background:color-mix(in srgb,var(--tone,#c984fc) 6%,#28283e)!important;color:#c6c3df;font-size:11px;text-align:center;padding:1px!important;min-width:0}
+.metric.products{--tone:#69f2ff}.metric.runtime{--tone:#f384ff}.metric.other{--tone:#ff8bbd}.metric.folder{--tone:#84ddff;align-content:center;gap:9px}
+.metric svg{width:19px;height:19px}.metric.other svg{stroke-width:5}.metric b{display:block;color:white;font-size:15px;margin:2px auto}
+.metric .weights,.metric:is(:hover,:focus-visible)>div:first-child{display:none}.metric:is(:hover,:focus-visible) .weights{display:grid;gap:2px;color:white;font-weight:600;font-size:10px}.weights span{display:flex;align-items:center;gap:4px;white-space:nowrap}.weights .language-flag{width:15px;height:10px;border-radius:2px}
+.download-status progress{display:block;accent-color:#93e5ff;height:6px;width:100%}
+.pack-pool-popover,.pack-pool-popover *{scrollbar-width:none!important}
+body .link-filter-confirm button:first-child{background:#942943!important;color:white!important}body .link-filter-confirm button:last-child{background:#107257!important;color:white!important}
+body .inspector-facts .inspector-combat>span.link-map{display:grid!important;grid-template-columns:repeat(3,11px)!important;grid-template-rows:repeat(3,11px)!important;gap:0!important;place-content:center;padding:2px!important}
+.link-map i{font:700 11px/11px 'Segoe UI Symbol';color:#706f85;text-align:center}.link-map .lit{color:#ff5266;text-shadow:0 0 4px #f23649}
+@container(max-width:390px){.prefs220>section{padding:9px}.settings-panel.prefs220 .settings-v218 .sizing-row{grid-template-columns:78px 1fr 32px!important;font-size:11px}.prefs-pair,.management-row{gap:12px}.prefs220 .metric{font-size:9px}.prefs220 .metric b{font-size:14px}.prefs220 .weights span{font-size:8px}.total-data svg{width:22px}.total-data b{font-size:17px}.prefs220 .management-row button{font-size:11px}.prefs220 .prefs-pair :is(.effects-setting,.language-setting){padding:6px}.prefs220 .language-setting b,.prefs220 .effects-setting>b{font-size:12px}}
+
+.settings-panel.prefs220>.settings-panel__close{top:6px!important;right:10px!important;width:30px!important;height:30px!important}
+@media(max-height:700px){
+body .settings-anchor-layer .settings-panel.prefs220{gap:7px!important;padding:38px 9px 8px!important}
+.prefs220>section{padding:7px 12px 9px}.settings-panel.prefs220>section h3{margin-bottom:6px!important;font-size:14px!important}.prefs220 h3 svg{height:22px;width:22px}
+.prefs220 .prefs-pair :is(.effects-setting,.language-setting){padding:6px 10px;gap:6px}.management-row{padding-bottom:8px;margin-bottom:8px}.management-row .total-data{height:54px}.prefs220 .metric{height:73px}
+.prefs220 .language-options,.prefs220 .effects-options{top:auto;bottom:calc(100% + 3px)}
+}
+
+.prefs220 .metric svg{color:color-mix(in srgb,var(--tone,#c984fc) 73%,#bebad6)}
+.prefs220 .metric.folder{background:#21334c!important;color:#aedbff}
+.prefs220 .prefs-display .sizing-row{min-height:25px!important}
+.prefs220 .language-options .remove-lang{opacity:0;pointer-events:none;transition:opacity .12s}
+.prefs220 .language-options .remove-lang:focus-visible,.prefs220 .language-options .remove-lang:hover{opacity:1;pointer-events:auto}
+.prefs220 .language-picker .language-options{min-width:210px}
+.prefs220 .weights{min-width:0;width:100%;justify-items:center;max-height:66px;overflow:auto;scrollbar-width:none}
+.prefs220 .metric .weights span{font-size:13px;gap:3px;line-height:1.2}
+.prefs220 .metric.cards .weights span{font-size:11px;letter-spacing:-.25px}
+.prefs220 .weights .language-flag{width:18px;height:12px;flex:none}
+.prefs220 .weights:has(span:nth-child(5)){gap:1px}
+.prefs220 .weights:has(span:nth-child(5)) span{line-height:12px}
+@container(max-width:390px){.prefs220 .metric.cards .weights span{font-size:10px}.prefs220 .weights .language-flag{width:15px;height:10px}}
+.prefs220 .language-picker[data-hover="0"] .language-options .remove-lang[data-index="0"]{opacity:1;pointer-events:auto}
+.prefs220 .language-picker[data-hover="1"] .language-options .remove-lang[data-index="1"]{opacity:1;pointer-events:auto}
+.prefs220 .language-picker[data-hover="2"] .language-options .remove-lang[data-index="2"]{opacity:1;pointer-events:auto}
+.prefs220 .language-picker[data-hover="3"] .language-options .remove-lang[data-index="3"]{opacity:1;pointer-events:auto}
+.prefs220 .language-picker[data-hover="4"] .language-options .remove-lang[data-index="4"]{opacity:1;pointer-events:auto}

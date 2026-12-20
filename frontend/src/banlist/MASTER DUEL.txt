@@ -1,0 +1,221 @@
+!Master Duel
+# updatedAt=2026-05-02
+#forbidden
+Abyss Dweller
+Agido the Ancient Sentinel
+Apollousa, Bow of the Goddess
+Appointer of the Red Lotus
+Archnemeses Protos
+Artifact Mjollnir
+Artifact Scythe
+Bahamut Shark
+Baronne de Fleur
+Barrier Statue of the Drought
+Barrier Statue of the Inferno
+Barrier Statue of the Stormwinds
+Barrier Statue of the Torrent
+Beatrice, Lady of the Eternal
+Blackwing - Gofu the Vague Shadow
+Block Dragon
+Borreload Savage Dragon
+Branded Expulsion
+Butterfly Dagger - Elma
+Card of Safe Return
+Chaos Ruler, the Chaotic Magical Dragon
+Cold Wave
+Confiscation
+Crystron Halqifibrax
+Curious, the Lightsworn Dominion
+Cyber-Stein
+Dandylion
+Delinquent Duo
+Dimension Fusion
+Dimensional Barrier
+Djinn Releaser of Rituals
+Eclipse Wyvern
+Elder Entity Norden
+Evilswarm Ouroboros
+Fairy Tail - Snow
+Fiber Jar
+Fishborg Blaster
+Fossil Dyna Pachycephalo
+Giant Trunade
+Gimmick Puppet Nightmare
+Graceful Charity
+Grinder Golem
+Guardragon Agarpain
+Guardragon Elpy
+Harpie's Feather Storm
+Heavy Storm
+Heavymetalfoes Electrumite
+Herald of the Arc Light
+Hot Red Dragon Archfiend King Calamity
+Imperial Order
+Isolde, Two Tales of the Noble Knights
+Jowgen the Spiritualist
+Kaiser Colosseum
+Kashtira Arise-Heart
+Kelbek the Ancient Vanguard
+King of the Feral Imps
+Knightmare Goblin
+Knightmare Gryphon
+Knightmare Mermaid
+Last Turn
+Last Will
+Lavalval Chain
+Level Eater
+Link Decoder
+Linkross
+M-X-Saber Invoker
+Magical Scientist
+Mass Driver
+Maxx "C"
+Mecha Phantom Beast Auroradon
+Metamorphosis
+Mind Master
+Mirage of Nightmare
+Moon of the Closed Heaven
+Mystic Mine
+Number 16: Shock Master
+Number 42: Galaxy Tomahawk
+Number 67: Pair-a-Dice Smasher
+Number 86: Heroic Champion - Rhongomyniad
+Number 89: Diablosis the Mind Hacker
+Number 95: Galaxy-Eyes Dark Matter Dragon
+Number S0: Utopic ZEXAL
+Original Sinful Spoils - Snake-Eye
+Outer Entity Azathot
+Painful Choice
+Phoenixian Cluster Amaryllis
+Pot of Greed
+Prank-Kids Meow-Meow-Mu
+Predaplant Verte Anaconda
+Premature Burial
+Red Reboot
+Return from the Different Dimension
+Ronintoadin
+Royal Oppression
+SPYRAL Master Plan
+Self-Destruct Button
+Simorgh, Bird of Sovereignty
+Sixth Sense
+Smoke Grenade of the Thief
+Soul Charge
+Splash Mage
+Spright Elf
+Summon Limit
+Superheavy Samurai Scarecrow
+Supreme King Dragon Starving Venom
+Tearlaments Kitkallos
+Tempest Magician
+The Forceful Sentry
+The Tyrant Neptune
+Topologic Gumblar Dragon
+Trap Dustshoot
+True King of All Calamities
+Ultimate Offering
+Union Carrier
+Vanity's Emptiness
+Wind-Up Carrier Zenmaity
+Zoodiac Broadbull
+
+#limited
+"A Case for K9"
+Ame no Habakiri no Mitsurugi
+Anti-Spell Fragrance
+Astrograph Sorcerer
+Bonfire
+Brilliant Fusion
+Bystial Druiswurm
+Bystial Magnamhut
+Called by the Grave
+Card Destruction
+Card of Demise
+Chain Strike
+Chaos Space
+Chicken Game
+Crossout Designator
+Daigusto Emeral
+Dimension Shifter
+Divine Wind of Mist Valley
+Dracotail Mululu
+Exodia the Forbidden One
+Ext Ryzeal
+Fiendsmith's Lacrima
+Final Countdown
+Foolish Burial
+Gateway of the Six
+Gem-Knight Master Diamond
+Gold Sarcophagus
+Gozen Match
+Harpie's Feather Duster
+Infernity Launcher
+Instant Fusion
+Into the Void
+K9-66a Jokul
+Keldo the Sacred Protector
+Ketu Dracotail
+Left Arm of the Forbidden One
+Left Leg of the Forbidden One
+Linkuriboh
+Magical Explosion
+Magical Mid-Breaker Field
+Maliss <P> Dormouse
+Mathmech Circular
+Miscellaneousaurus
+Monster Gate
+Monster Reborn
+Mudora the Sword Oracle
+Naturia Sacred Tree
+Number 40: Gimmick Puppet of Strings
+Number C40: Gimmick Puppet of Dark Strings
+Obedience Schooled
+One Day of Peace
+One for One
+PSY-Framegear Gamma
+PSY-Framelord Omega
+Phantom of Yubel
+Pot of Prosperity
+Reasoning
+Reinforcement of the Army
+Right Arm of the Forbidden One
+Right Leg of the Forbidden One
+Rivalry of Warlords
+Ryzeal Detonator
+Sangen Kaimen
+Sangen Summoning
+Sekka's Light
+Set Rotation
+Skill Drain
+Sky Striker Mecha - Hornet Drones
+Slash Draw
+Solemn Judgment
+Striker Dragon
+Substitoad
+Summon Sorceress
+Sunavalon Dryas
+Sunvine Healer
+T.G. Hyper Librarian
+Tearlaments Havnis
+Tearlaments Merrli
+Tearlaments Scheiren
+Tenpai Dragon Chundra
+Terraforming
+That Grass Looks Greener
+There Can Be Only One
+Triple Tactics Talent
+Vanquish Soul Hollie Sue
+Yummy★Snatchy
+Zoodiac Ratpier
+
+#semi-limited
+Branded Fusion
+Droll & Lock Bird
+Ice Ryzeal
+Maliss <P> White Rabbit
+Maliss in Underground
+Purrely Delicious Memory
+Purrely Sleepy Memory
+Runick Fountain
+Sword Ryzeal
+Unchained Soul of Sharvara

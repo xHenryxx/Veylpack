@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "source": "https://ygoprodeck.com/api-guide/",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "bundled": true,
+      "coverage": 1
+    },
+    {
+      "code": "it",
+      "name": "Italiano",
+      "endpoint": "https://db.ygoprodeck.com/api/v7/cardinfo.php?language=it",
+      "bytes": 18115849,
+      "validatedAt": "2026-12-10",
+      "records": 11598,
+      "matched": 11597,
+      "catalog": 14341,
+      "coverage": 0.8086604839272017,
+      "sha256": "f26ed420f809d5f1c9bd8f6ce9739db927121f5962657239656e3c8a9ca73e90"
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "endpoint": "https://db.ygoprodeck.com/api/v7/cardinfo.php?language=fr",
+      "bytes": 18683952,
+      "validatedAt": "2026-12-10",
+      "records": 11660,
+      "matched": 11659,
+      "catalog": 14341,
+      "coverage": 0.8129837528763685,
+      "sha256": "684d7ea0be2efd206b49a64f23087c92b63e77bf62aad13b225b7c40ba575b20"
+    },
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "endpoint": "https://db.ygoprodeck.com/api/v7/cardinfo.php?language=de",
+      "bytes": 19007701,
+      "validatedAt": "2026-12-10",
+      "records": 11768,
+      "matched": 11767,
+      "catalog": 14341,
+      "coverage": 0.8205146084652395,
+      "sha256": "e31ebbae701a2470ed72302863f1ae412e7381b7af409989a817dd0b802c2750"
+    },
+    {
+      "code": "pt",
+      "name": "Português",
+      "endpoint": "https://db.ygoprodeck.com/api/v7/cardinfo.php?language=pt",
+      "bytes": 17713784,
+      "validatedAt": "2026-12-10",
+      "records": 10886,
+      "matched": 10885,
+      "catalog": 14341,
+      "coverage": 0.7590126211561258,
+      "sha256": "67e185f1f0cd0df0ce19d62d565a5ed7b1688545d62a338401e3fe4a7da877e0"
+    }
+  ]
+}

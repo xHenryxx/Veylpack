@@ -1,0 +1,527 @@
+{
+  "Spellcaster": {
+    "en": "Spellcaster",
+    "it": "Incantatore",
+    "fr": "Magicien",
+    "de": "Hexer",
+    "pt": "Mago"
+  },
+  "Dragon": {
+    "en": "Dragon",
+    "it": "Drago",
+    "fr": "Dragon",
+    "de": "Drache",
+    "pt": "Dragão"
+  },
+  "Zombie": {
+    "en": "Zombie",
+    "it": "Zombie",
+    "fr": "Zombie",
+    "de": "Zombie",
+    "pt": "Zumbi"
+  },
+  "Warrior": {
+    "en": "Warrior",
+    "it": "Guerriero",
+    "fr": "Guerrier",
+    "de": "Krieger",
+    "pt": "Guerreiro"
+  },
+  "Beast-Warrior": {
+    "en": "Beast-Warrior",
+    "it": "Guerriero-Bestia",
+    "fr": "Bête-Guerrier",
+    "de": "Ungeheuer-Krieger",
+    "pt": "Besta-Guerreira"
+  },
+  "Beast": {
+    "en": "Beast",
+    "it": "Bestia",
+    "fr": "Bête",
+    "de": "Ungeheuer",
+    "pt": "Besta"
+  },
+  "Winged Beast": {
+    "en": "Winged Beast",
+    "it": "Bestia Alata",
+    "fr": "Bête Ailée",
+    "de": "Geflügeltes Ungeheuer",
+    "pt": "Besta Alada"
+  },
+  "Fiend": {
+    "en": "Fiend",
+    "it": "Demone",
+    "fr": "Démon",
+    "de": "Unterweltler",
+    "pt": "Demônio"
+  },
+  "Fairy": {
+    "en": "Fairy",
+    "it": "Fata",
+    "fr": "Elfe",
+    "de": "Fee",
+    "pt": "Fada"
+  },
+  "Insect": {
+    "en": "Insect",
+    "it": "Insetto",
+    "fr": "Insecte",
+    "de": "Insekt",
+    "pt": "Inseto"
+  },
+  "Dinosaur": {
+    "en": "Dinosaur",
+    "it": "Dinosauro",
+    "fr": "Dinosaure",
+    "de": "Dinosaurier",
+    "pt": "Dinossauro"
+  },
+  "Reptile": {
+    "en": "Reptile",
+    "it": "Rettile",
+    "fr": "Reptile",
+    "de": "Reptil",
+    "pt": "Réptil"
+  },
+  "Fish": {
+    "en": "Fish",
+    "it": "Pesce",
+    "fr": "Poisson",
+    "de": "Fisch",
+    "pt": "Peixe"
+  },
+  "Sea Serpent": {
+    "en": "Sea Serpent",
+    "it": "Serpente Marino",
+    "fr": "Serpent de Mer",
+    "de": "Seeschlange",
+    "pt": "Serpente Marinha"
+  },
+  "Aqua": {
+    "en": "Aqua",
+    "it": "Acqua",
+    "fr": "Aqua",
+    "de": "Aqua",
+    "pt": "Aqua"
+  },
+  "Pyro": {
+    "en": "Pyro",
+    "it": "Pyro",
+    "fr": "Pyro",
+    "de": "Pyro",
+    "pt": "Piro"
+  },
+  "Thunder": {
+    "en": "Thunder",
+    "it": "Tuono",
+    "fr": "Tonnerre",
+    "de": "Donner",
+    "pt": "Trovão"
+  },
+  "Rock": {
+    "en": "Rock",
+    "it": "Roccia",
+    "fr": "Rocher",
+    "de": "Fels",
+    "pt": "Rocha"
+  },
+  "Plant": {
+    "en": "Plant",
+    "it": "Pianta",
+    "fr": "Plante",
+    "de": "Pflanze",
+    "pt": "Planta"
+  },
+  "Machine": {
+    "en": "Machine",
+    "it": "Macchina",
+    "fr": "Machine",
+    "de": "Maschine",
+    "pt": "Máquina"
+  },
+  "Psychic": {
+    "en": "Psychic",
+    "it": "Psichico",
+    "fr": "Psychique",
+    "de": "Psi",
+    "pt": "Psíquico"
+  },
+  "Divine-Beast": {
+    "en": "Divine-Beast",
+    "it": "Divinità-Bestia",
+    "fr": "Bête Divine",
+    "de": "Göttliches Ungeheuer",
+    "pt": "Besta Divina"
+  },
+  "Wyrm": {
+    "en": "Wyrm",
+    "it": "Wyrm",
+    "fr": "Wyrm",
+    "de": "Wyrm",
+    "pt": "Wyrm"
+  },
+  "Cyberse": {
+    "en": "Cyberse",
+    "it": "Cyberso",
+    "fr": "Cyberse",
+    "de": "Cyberse",
+    "pt": "Ciberso"
+  },
+  "Illusion": {
+    "en": "Illusion",
+    "it": "Illusione",
+    "fr": "Illusion",
+    "de": "Illusion",
+    "pt": "Ilusão"
+  },
+  "DARK": {
+    "en": "DARK",
+    "it": "OSCURITÀ",
+    "fr": "TÉNÈBRES",
+    "de": "FINSTERNIS",
+    "pt": "TREVAS"
+  },
+  "LIGHT": {
+    "en": "LIGHT",
+    "it": "LUCE",
+    "fr": "LUMIÈRE",
+    "de": "LICHT",
+    "pt": "LUZ"
+  },
+  "EARTH": {
+    "en": "EARTH",
+    "it": "TERRA",
+    "fr": "TERRE",
+    "de": "ERDE",
+    "pt": "TERRA"
+  },
+  "WATER": {
+    "en": "WATER",
+    "it": "ACQUA",
+    "fr": "EAU",
+    "de": "WASSER",
+    "pt": "ÁGUA"
+  },
+  "FIRE": {
+    "en": "FIRE",
+    "it": "FUOCO",
+    "fr": "FEU",
+    "de": "FEUER",
+    "pt": "FOGO"
+  },
+  "WIND": {
+    "en": "WIND",
+    "it": "VENTO",
+    "fr": "VENT",
+    "de": "WIND",
+    "pt": "VENTO"
+  },
+  "DIVINE": {
+    "en": "DIVINE",
+    "it": "DIVINO",
+    "fr": "DIVIN",
+    "de": "GÖTTLICH",
+    "pt": "DIVINO"
+  },
+  "Equip": {
+    "en": "Equip",
+    "it": "Equipaggiamento",
+    "fr": "Équipement",
+    "de": "Ausrüstung",
+    "pt": "Equipamento"
+  },
+  "Field": {
+    "en": "Field",
+    "it": "Terreno",
+    "fr": "Terrain",
+    "de": "Spielfeld",
+    "pt": "Campo"
+  },
+  "Quick-Play": {
+    "en": "Quick-Play",
+    "it": "Rapida",
+    "fr": "Jeu-Rapide",
+    "de": "Schnell",
+    "pt": "Rápida"
+  },
+  "Ritual": {
+    "en": "Ritual",
+    "it": "Rituale",
+    "fr": "Rituel",
+    "de": "Ritual",
+    "pt": "Ritual"
+  },
+  "Continuous": {
+    "en": "Continuous",
+    "it": "Continua",
+    "fr": "Continu",
+    "de": "Permanent",
+    "pt": "Contínua"
+  },
+  "Counter": {
+    "en": "Counter",
+    "it": "Contro",
+    "fr": "Contre",
+    "de": "Konter",
+    "pt": "Resposta"
+  },
+  "Normal": {
+    "en": "Normal",
+    "it": "Normale",
+    "fr": "Normal",
+    "de": "Normal",
+    "pt": "Normal"
+  },
+  "Effect": {
+    "en": "Effect",
+    "it": "Effetto",
+    "fr": "Effet",
+    "de": "Effekt",
+    "pt": "Efeito"
+  },
+  "Fusion": {
+    "en": "Fusion",
+    "it": "Fusione",
+    "fr": "Fusion",
+    "de": "Fusion",
+    "pt": "Fusão"
+  },
+  "Synchro": {
+    "en": "Synchro",
+    "it": "Synchro",
+    "fr": "Synchro",
+    "de": "Synchro",
+    "pt": "Sincro"
+  },
+  "Xyz": {
+    "en": "Xyz",
+    "it": "Xyz",
+    "fr": "Xyz",
+    "de": "Xyz",
+    "pt": "Xyz"
+  },
+  "Toon": {
+    "en": "Toon",
+    "it": "Toon",
+    "fr": "Toon",
+    "de": "Toon",
+    "pt": "Toon"
+  },
+  "Spirit": {
+    "en": "Spirit",
+    "it": "Spirit",
+    "fr": "Spirit",
+    "de": "Spirit",
+    "pt": "Espírito"
+  },
+  "Union": {
+    "en": "Union",
+    "it": "Unione",
+    "fr": "Union",
+    "de": "Union",
+    "pt": "União"
+  },
+  "Gemini": {
+    "en": "Gemini",
+    "it": "Gemello",
+    "fr": "Gémeau",
+    "de": "Zwilling",
+    "pt": "Gêmeos"
+  },
+  "Tuner": {
+    "en": "Tuner",
+    "it": "Tuner",
+    "fr": "Syntoniseur",
+    "de": "Empfänger",
+    "pt": "Regulador"
+  },
+  "Flip": {
+    "en": "Flip",
+    "it": "Scoperta",
+    "fr": "Flip",
+    "de": "Flipp",
+    "pt": "Virar"
+  },
+  "Pendulum": {
+    "en": "Pendulum",
+    "it": "Pendulum",
+    "fr": "Pendule",
+    "de": "Pendel",
+    "pt": "Pêndulo"
+  },
+  "Link": {
+    "en": "Link",
+    "it": "Link",
+    "fr": "Lien",
+    "de": "Link",
+    "pt": "Link"
+  },
+  "Monster": {
+    "en": "Monster",
+    "it": "Mostro",
+    "fr": "Monstre",
+    "de": "Monster",
+    "pt": "Monstro"
+  },
+  "Spell": {
+    "en": "Spell",
+    "it": "Magia",
+    "fr": "Magie",
+    "de": "Zauber",
+    "pt": "Magia"
+  },
+  "Trap": {
+    "en": "Trap",
+    "it": "Trappola",
+    "fr": "Piège",
+    "de": "Falle",
+    "pt": "Armadilha"
+  },
+  "Common": {
+    "en": "Common",
+    "it": "Comune",
+    "fr": "Commune",
+    "de": "Common",
+    "pt": "Comum"
+  },
+  "Rare": {
+    "en": "Rare",
+    "it": "Rara",
+    "fr": "Rare",
+    "de": "Rare",
+    "pt": "Rara"
+  },
+  "Super Rare": {
+    "en": "Super Rare",
+    "it": "Super Rara",
+    "fr": "Super Rare",
+    "de": "Super Rare",
+    "pt": "Super Rara"
+  },
+  "Ultra Rare": {
+    "en": "Ultra Rare",
+    "it": "Ultra Rara",
+    "fr": "Ultra Rare",
+    "de": "Ultra Rare",
+    "pt": "Ultra Rara"
+  },
+  "Secret Rare": {
+    "en": "Secret Rare",
+    "it": "Rara Segreta",
+    "fr": "Secrète Rare",
+    "de": "Secret Rare",
+    "pt": "Rara Secreta"
+  },
+  "Ultimate Rare": {
+    "en": "Ultimate Rare",
+    "it": "Rara Ultimate",
+    "fr": "Ultimate Rare",
+    "de": "Ultimate Rare",
+    "pt": "Ultimate Rara"
+  },
+  "Ghost Rare": {
+    "en": "Ghost Rare",
+    "it": "Rara Fantasma",
+    "fr": "Ghost Rare",
+    "de": "Ghost Rare",
+    "pt": "Rara Fantasma"
+  },
+  "XYZ": {
+    "en": "Xyz",
+    "it": "Xyz",
+    "fr": "Xyz",
+    "de": "Xyz",
+    "pt": "Xyz"
+  },
+  "GY": {
+    "en": "GY",
+    "it": "Cimitero",
+    "fr": "Cimetière",
+    "de": "Friedhof",
+    "pt": "Cemitério"
+  },
+  "Extra Deck": {
+    "en": "Extra Deck",
+    "it": "Extra Deck",
+    "fr": "Extra Deck",
+    "de": "Extra Deck",
+    "pt": "Deck Adicional"
+  },
+  "Monster Zone": {
+    "en": "Monster Zone",
+    "it": "Zona Mostri",
+    "fr": "Zone Monstre",
+    "de": "Monsterzone",
+    "pt": "Zona de Monstros"
+  },
+  "Pendulum Zone": {
+    "en": "Pendulum Zone",
+    "it": "Zona Pendulum",
+    "fr": "Zone Pendule",
+    "de": "Pendelzone",
+    "pt": "Zona de Pêndulo"
+  },
+  "Spell & Trap Zone": {
+    "en": "Spell & Trap Zone",
+    "it": "Zona Magie & Trappole",
+    "fr": "Zone Magie & Piège",
+    "de": "Zauber- & Fallenzone",
+    "pt": "Zona de Magias & Armadilhas"
+  },
+  "Draw Phase": {
+    "en": "Draw Phase",
+    "it": "Draw Phase",
+    "fr": "Draw Phase",
+    "de": "Draw Phase",
+    "pt": "Fase de Compra"
+  },
+  "Standby Phase": {
+    "en": "Standby Phase",
+    "it": "Standby Phase",
+    "fr": "Standby Phase",
+    "de": "Standby Phase",
+    "pt": "Fase de Apoio"
+  },
+  "Main Phase 1": {
+    "en": "Main Phase 1",
+    "it": "Main Phase 1",
+    "fr": "Main Phase 1",
+    "de": "Main Phase 1",
+    "pt": "Fase Principal 1"
+  },
+  "Main Phase 2": {
+    "en": "Main Phase 2",
+    "it": "Main Phase 2",
+    "fr": "Main Phase 2",
+    "de": "Main Phase 2",
+    "pt": "Fase Principal 2"
+  },
+  "Battle Phase": {
+    "en": "Battle Phase",
+    "it": "Battle Phase",
+    "fr": "Battle Phase",
+    "de": "Battle Phase",
+    "pt": "Fase de Batalha"
+  },
+  "Damage Step": {
+    "en": "Damage Step",
+    "it": "Damage Step",
+    "fr": "Damage Step",
+    "de": "Damage Step",
+    "pt": "Etapa de Dano"
+  },
+  "End Phase": {
+    "en": "End Phase",
+    "it": "End Phase",
+    "fr": "End Phase",
+    "de": "End Phase",
+    "pt": "Fase Final"
+  },
+  "Banished": {
+    "en": "Banished",
+    "it": "bandite",
+    "fr": "bannies",
+    "de": "verbannt",
+    "pt": "banidos"
+  }
+}

@@ -1,0 +1,82 @@
+.custom-select-wrapper {
+  position: relative;
+  width: 180px;
+  font-size: 14px;
+  user-select: none;
+}
+
+.custom-select-header {
+  background-color: #222;
+  color: #fff;
+  padding: 8px 12px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  text-align: center;
+}
+
+.custom-select-header:hover {
+  background-color: #333;
+}
+
+.custom-select-header .arrow {
+  margin-left: 8px;
+}
+
+.custom-select-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-height: 380px; /* ~11 elementi x 24px */
+  overflow-y: auto;
+  background-color: #1e1e1e;
+  border: 1px solid #555;
+  border-radius: 6px;
+  z-index: 9999;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* Stile scrollbar */
+.custom-select-options::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-select-options::-webkit-scrollbar-thumb {
+  background-color: #444;
+  border-radius: 3px;
+}
+
+.custom-select-options::-webkit-scrollbar-track {
+  background-color: #1e1e1e;
+}
+
+/* Stile opzioni */
+.custom-select-option {
+  padding: 8px 12px;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.custom-select-option:hover {
+  background-color: #333;
+}
+
+.custom-select-option.selected {
+  background-color: #2a2a2a;
+}
+
+/* Stile speciale RESET */
+.reset-option {
+  background-color: rgba(120, 0, 0, 0.6);
+  color: white;
+  font-weight: bold;
+}
+
+.reset-option:hover {
+  background-color: rgba(150, 0, 0, 0.9);
+}

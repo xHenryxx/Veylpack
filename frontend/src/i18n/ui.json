@@ -1,0 +1,1329 @@
+{
+  "Singola stampa": {
+    "it": "Singola stampa",
+    "en": "Specific printing",
+    "es": "Impresión específica",
+    "fr": "Impression précise",
+    "de": "Einzeldruck",
+    "pt": "Impressão específica"
+  },
+  "Qualsiasi carta di questa rarità": {
+    "it": "Qualsiasi carta di questa rarità",
+    "en": "Any card of this rarity",
+    "es": "Cualquier carta de esta rareza",
+    "fr": "Toute carte de cette rareté",
+    "de": "Beliebige Karte dieser Seltenheit",
+    "pt": "Qualquer carta desta raridade"
+  },
+  "Non disponibile": {
+    "it": "Non disponibile",
+    "en": "Unavailable",
+    "es": "No disponible",
+    "fr": "Indisponible",
+    "de": "Nicht verfügbar",
+    "pt": "Indisponível"
+  },
+  "Cerca rarità...": {
+    "it": "Cerca rarità...",
+    "en": "Search rarities...",
+    "es": "Buscar rarezas...",
+    "fr": "Chercher une rareté...",
+    "de": "Seltenheit suchen...",
+    "pt": "Buscar raridades..."
+  },
+  "Ridimensionamento": {
+    "en": "Scaling",
+    "it": "Ridimensionamento",
+    "fr": "Mise à l’échelle",
+    "de": "Skalierung",
+    "pt": "Escala"
+  },
+  "Interfaccia": {
+    "en": "Interface",
+    "it": "Interfaccia",
+    "fr": "Interface",
+    "de": "Oberfläche",
+    "pt": "Interface"
+  },
+  "Contenuti": {
+    "en": "Content",
+    "it": "Contenuti",
+    "fr": "Contenu",
+    "de": "Inhalt",
+    "pt": "Conteúdo"
+  },
+  "Ripristina": {
+    "en": "Restore defaults",
+    "it": "Ripristina",
+    "fr": "Réinitialiser",
+    "de": "Zurücksetzen",
+    "pt": "Restaurar padrões"
+  },
+  "Effetti grafici": {
+    "en": "Visual effects",
+    "it": "Effetti grafici",
+    "fr": "Effets visuels",
+    "de": "Grafikeffekte",
+    "pt": "Efeitos visuais"
+  },
+  "Lingua": {
+    "en": "Language",
+    "it": "Lingua",
+    "fr": "Langue",
+    "de": "Sprache",
+    "pt": "Idioma"
+  },
+  "Seleziona la lingua dell’interfaccia.": {
+    "en": "Choose your language.",
+    "it": "Seleziona la lingua dell’interfaccia.",
+    "fr": "Choisissez votre langue.",
+    "de": "Wähle deine Sprache.",
+    "pt": "Escolha o seu idioma."
+  },
+  "Disponibile offline": {
+    "en": "Available offline",
+    "it": "Disponibile offline",
+    "fr": "Disponible hors ligne",
+    "de": "Offline verfügbar",
+    "pt": "Disponível offline"
+  },
+  "Controlla aggiornamenti": {
+    "en": "Check for updates",
+    "it": "Controlla aggiornamenti",
+    "fr": "Rechercher des mises à jour",
+    "de": "Nach Updates suchen",
+    "pt": "Verificar atualizações"
+  },
+  "Aggiornamento…": {
+    "en": "Updating…",
+    "it": "Aggiornamento…",
+    "fr": "Mise à jour…",
+    "de": "Aktualisierung…",
+    "pt": "A atualizar…"
+  },
+  "Ultimo check:": {
+    "en": "Last checked:",
+    "it": "Ultimo check:",
+    "fr": "Dernière vérification :",
+    "de": "Zuletzt geprüft:",
+    "pt": "Última verificação:"
+  },
+  "Apri cartella": {
+    "en": "Open folder",
+    "it": "Apri cartella",
+    "fr": "Ouvrir le dossier",
+    "de": "Ordner öffnen",
+    "pt": "Abrir pasta"
+  },
+  "carte": {
+    "en": "cards",
+    "it": "carte",
+    "fr": "cartes",
+    "de": "Karten",
+    "pt": "cartas"
+  },
+  "prodotti": {
+    "en": "products",
+    "it": "prodotti",
+    "fr": "produits",
+    "de": "Produkte",
+    "pt": "produtos"
+  },
+  "dati locali": {
+    "en": "local data",
+    "it": "dati locali",
+    "fr": "données locales",
+    "de": "Lokale Daten",
+    "pt": "dados locais"
+  },
+  "Impostazioni": {
+    "en": "Settings",
+    "it": "Impostazioni",
+    "fr": "Paramètres",
+    "de": "Einstellungen",
+    "pt": "Definições"
+  },
+  "Chiudi impostazioni": {
+    "en": "Close settings",
+    "it": "Chiudi impostazioni",
+    "fr": "Fermer les paramètres",
+    "de": "Einstellungen schließen",
+    "pt": "Fechar definições"
+  },
+  "Categoria": {
+    "en": "Category",
+    "it": "Categoria",
+    "fr": "Catégorie",
+    "de": "Kategorie",
+    "pt": "Categoria"
+  },
+  "Tipologia": {
+    "en": "Kind",
+    "it": "Tipologia",
+    "fr": "Catégorie de carte",
+    "de": "Kartenart",
+    "pt": "Categoria de carta"
+  },
+  "Attributo": {
+    "en": "Attribute",
+    "it": "Attributo",
+    "fr": "Attribut",
+    "de": "Eigenschaft",
+    "pt": "Atributo"
+  },
+  "Tipo": {
+    "en": "Type",
+    "it": "Tipo",
+    "fr": "Type",
+    "de": "Typ",
+    "pt": "Tipo"
+  },
+  "Sottotipo": {
+    "en": "Subtype",
+    "it": "Sottotipo",
+    "fr": "Sous-type",
+    "de": "Untertyp",
+    "pt": "Subtipo"
+  },
+  "Ordina": {
+    "en": "Sort",
+    "it": "Ordina",
+    "fr": "Trier",
+    "de": "Sortieren",
+    "pt": "Ordenar"
+  },
+  "Nome": {
+    "en": "Name",
+    "it": "Nome",
+    "fr": "Nom",
+    "de": "Name",
+    "pt": "Nome"
+  },
+  "Quantità": {
+    "en": "Quantity",
+    "it": "Quantità",
+    "fr": "Quantité",
+    "de": "Anzahl",
+    "pt": "Quantidade"
+  },
+  "Mostra rarità": {
+    "en": "Show rarity",
+    "it": "Mostra rarità",
+    "fr": "Afficher la rareté",
+    "de": "Seltenheit anzeigen",
+    "pt": "Mostrar raridade"
+  },
+  "Ordina per rarità": {
+    "en": "Sort by rarity",
+    "it": "Ordina per rarità",
+    "fr": "Trier par rareté",
+    "de": "Nach Seltenheit sortieren",
+    "pt": "Ordenar por raridade"
+  },
+  "Totale": {
+    "en": "Total",
+    "it": "Totale",
+    "fr": "Total",
+    "de": "Gesamt",
+    "pt": "Total"
+  },
+  "Mostri": {
+    "en": "Monsters",
+    "it": "Mostri",
+    "fr": "Monstres",
+    "de": "Monster",
+    "pt": "Monstros"
+  },
+  "Magie": {
+    "en": "Spells",
+    "it": "Magie",
+    "fr": "Magies",
+    "de": "Zauber",
+    "pt": "Magias"
+  },
+  "Trappole": {
+    "en": "Traps",
+    "it": "Trappole",
+    "fr": "Pièges",
+    "de": "Fallen",
+    "pt": "Armadilhas"
+  },
+  "Svuota": {
+    "en": "Clear",
+    "it": "Svuota",
+    "fr": "Vider",
+    "de": "Leeren",
+    "pt": "Limpar"
+  },
+  "Conferma": {
+    "en": "Confirm",
+    "it": "Conferma",
+    "fr": "Confirmer",
+    "de": "Bestätigen",
+    "pt": "Confirmar"
+  },
+  "Annulla": {
+    "en": "Cancel",
+    "it": "Annulla",
+    "fr": "Annuler",
+    "de": "Abbrechen",
+    "pt": "Cancelar"
+  },
+  "Importa": {
+    "en": "Import",
+    "it": "Importa",
+    "fr": "Importer",
+    "de": "Importieren",
+    "pt": "Importar"
+  },
+  "SALVA": {
+    "en": "SAVE",
+    "it": "SALVA",
+    "fr": "ENREGISTRER",
+    "de": "SPEICHERN",
+    "pt": "GUARDAR"
+  },
+  "Salva": {
+    "en": "Save",
+    "it": "Salva",
+    "fr": "Enregistrer",
+    "de": "Speichern",
+    "pt": "Guardar"
+  },
+  "Importa carte": {
+    "en": "Import cards",
+    "it": "Importa carte",
+    "fr": "Importer des cartes",
+    "de": "Karten importieren",
+    "pt": "Importar cartas"
+  },
+  "Esplora pacchetti": {
+    "en": "Explore packs",
+    "it": "Esplora pacchetti",
+    "fr": "Explorer les boosters",
+    "de": "Booster entdecken",
+    "pt": "Explorar pacotes"
+  },
+  "Il tuo mazzo prende forma qui.": {
+    "en": "Your deck takes shape here.",
+    "it": "Il tuo mazzo prende forma qui.",
+    "fr": "Votre deck prend forme ici.",
+    "de": "Hier entsteht dein Deck.",
+    "pt": "O seu deck começa aqui."
+  },
+  "Apri le bustine nella sezione PACKS": {
+    "en": "Open boosters in the PACKS section",
+    "it": "Apri le bustine nella sezione PACKS",
+    "fr": "Ouvrez des boosters dans la section PACKS",
+    "de": "Öffne Booster im Bereich PACKS",
+    "pt": "Abra pacotes na secção PACKS"
+  },
+  "o importa le tue carte": {
+    "en": "or import your cards",
+    "it": "o importa le tue carte",
+    "fr": "ou importez vos cartes",
+    "de": "oder importiere deine Karten",
+    "pt": "ou importe as suas cartas"
+  },
+  "Passa su una carta per esplorarla.": {
+    "en": "Hover over a card to explore it.",
+    "it": "Passa su una carta per esplorarla.",
+    "fr": "Survolez une carte pour l’explorer.",
+    "de": "Bewege den Mauszeiger über eine Karte.",
+    "pt": "Passe o rato sobre uma carta para a explorar."
+  },
+  "Passa su una carta": {
+    "en": "Hover over a card",
+    "it": "Passa su una carta",
+    "fr": "Survolez une carte",
+    "de": "Zeige auf eine Karte",
+    "pt": "Passe o rato sobre uma carta"
+  },
+  "Trascina o seleziona le carte": {
+    "en": "Drag or select cards",
+    "it": "Trascina o seleziona le carte",
+    "fr": "Glissez ou sélectionnez des cartes",
+    "de": "Karten ziehen oder auswählen",
+    "pt": "Arraste ou selecione cartas"
+  },
+  "Cerca carte...": {
+    "en": "Search cards...",
+    "it": "Cerca carte...",
+    "fr": "Rechercher des cartes...",
+    "de": "Karten suchen...",
+    "pt": "Pesquisar cartas..."
+  },
+  "Cerca pacchetti...": {
+    "en": "Search packs...",
+    "it": "Cerca pacchetti...",
+    "fr": "Rechercher des boosters...",
+    "de": "Booster suchen...",
+    "pt": "Pesquisar pacotes..."
+  },
+  "Cancella ricerca": {
+    "en": "Clear search",
+    "it": "Cancella ricerca",
+    "fr": "Effacer la recherche",
+    "de": "Suche löschen",
+    "pt": "Limpar pesquisa"
+  },
+  "Nome del mazzo": {
+    "en": "Deck name",
+    "it": "Nome del mazzo",
+    "fr": "Nom du deck",
+    "de": "Deckname",
+    "pt": "Nome do deck"
+  },
+  "Percorso di salvataggio": {
+    "en": "Save location",
+    "it": "Percorso di salvataggio",
+    "fr": "Dossier de sauvegarde",
+    "de": "Speicherort",
+    "pt": "Pasta de destino"
+  },
+  "Salva mazzo": {
+    "en": "Save deck",
+    "it": "Salva mazzo",
+    "fr": "Enregistrer le deck",
+    "de": "Deck speichern",
+    "pt": "Guardar deck"
+  },
+  "Salvato ✓": {
+    "en": "Saved ✓",
+    "it": "Salvato ✓",
+    "fr": "Enregistré ✓",
+    "de": "Gespeichert ✓",
+    "pt": "Guardado ✓"
+  },
+  "Deck Salvato!": {
+    "en": "Deck saved!",
+    "it": "Deck Salvato!",
+    "fr": "Deck enregistré !",
+    "de": "Deck gespeichert!",
+    "pt": "Deck guardado!"
+  },
+  "Importa nella pool": {
+    "en": "Import into pool",
+    "it": "Importa nella pool",
+    "fr": "Importer dans la collection",
+    "de": "In den Kartenpool importieren",
+    "pt": "Importar para a coleção"
+  },
+  "Svuota pool e mazzo": {
+    "en": "Clear pool and deck",
+    "it": "Svuota pool e mazzo",
+    "fr": "Vider la collection et le deck",
+    "de": "Kartenpool und Deck leeren",
+    "pt": "Limpar coleção e deck"
+  },
+  "Svuota Deck ed Extra Deck": {
+    "en": "Clear Main and Extra Deck",
+    "it": "Svuota Deck ed Extra Deck",
+    "fr": "Vider le Main et l’Extra Deck",
+    "de": "Main und Extra Deck leeren",
+    "pt": "Limpar Main e Extra Deck"
+  },
+  "Tutti i prodotti": {
+    "en": "All products",
+    "it": "Tutti i prodotti",
+    "fr": "Tous les produits",
+    "de": "Alle Produkte",
+    "pt": "Todos os produtos"
+  },
+  "Azzera": {
+    "en": "Reset",
+    "it": "Azzera",
+    "fr": "Réinitialiser",
+    "de": "Zurücksetzen",
+    "pt": "Repor"
+  },
+  "Apri": {
+    "en": "Open",
+    "it": "Apri",
+    "fr": "Ouvrir",
+    "de": "Öffnen",
+    "pt": "Abrir"
+  },
+  "Ripeti Apertura": {
+    "en": "Repeat opening",
+    "it": "Ripeti Apertura",
+    "fr": "Ouvrir à nouveau",
+    "de": "Erneut öffnen",
+    "pt": "Repetir abertura"
+  },
+  "Espandi tutto": {
+    "en": "Expand all",
+    "it": "Espandi tutto",
+    "fr": "Tout développer",
+    "de": "Alle ausklappen",
+    "pt": "Expandir tudo"
+  },
+  "Comprimi tutto": {
+    "en": "Collapse all",
+    "it": "Comprimi tutto",
+    "fr": "Tout réduire",
+    "de": "Alle einklappen",
+    "pt": "Recolher tudo"
+  },
+  "Espandi tutti gli anni": {
+    "en": "Expand all years",
+    "it": "Espandi tutti gli anni",
+    "fr": "Développer toutes les années",
+    "de": "Alle Jahre ausklappen",
+    "pt": "Expandir todos os anos"
+  },
+  "Recenti → Vecchi": {
+    "en": "Newest → Oldest",
+    "it": "Recenti → Vecchi",
+    "fr": "Récents → Anciens",
+    "de": "Neu → Alt",
+    "pt": "Recentes → Antigos"
+  },
+  "Vecchi → Recenti": {
+    "en": "Oldest → Newest",
+    "it": "Vecchi → Recenti",
+    "fr": "Anciens → Récents",
+    "de": "Alt → Neu",
+    "pt": "Antigos → Recentes"
+  },
+  "Visibili": {
+    "en": "Visible",
+    "it": "Visibili",
+    "fr": "Visibles",
+    "de": "Sichtbar",
+    "pt": "Visíveis"
+  },
+  "Aumenta quantità visibili": {
+    "en": "Increase visible quantities",
+    "it": "Aumenta quantità visibili",
+    "fr": "Augmenter les quantités visibles",
+    "de": "Sichtbare Mengen erhöhen",
+    "pt": "Aumentar quantidades visíveis"
+  },
+  "Riduci quantità visibili": {
+    "en": "Decrease visible quantities",
+    "it": "Riduci quantità visibili",
+    "fr": "Réduire les quantités visibles",
+    "de": "Sichtbare Mengen verringern",
+    "pt": "Reduzir quantidades visíveis"
+  },
+  "Quantità prodotti visibili": {
+    "en": "Visible product quantities",
+    "it": "Quantità prodotti visibili",
+    "fr": "Quantités des produits visibles",
+    "de": "Mengen sichtbarer Produkte",
+    "pt": "Quantidades dos produtos visíveis"
+  },
+  "+1 a tutti i prodotti visibili": {
+    "en": "+1 to all visible products",
+    "it": "+1 a tutti i prodotti visibili",
+    "fr": "+1 à tous les produits visibles",
+    "de": "+1 für alle sichtbaren Produkte",
+    "pt": "+1 para todos os produtos visíveis"
+  },
+  "−1 a tutti i prodotti visibili": {
+    "en": "−1 to all visible products",
+    "it": "−1 a tutti i prodotti visibili",
+    "fr": "−1 à tous les produits visibles",
+    "de": "−1 für alle sichtbaren Produkte",
+    "pt": "−1 para todos os produtos visíveis"
+  },
+  "Clicca ancora per confermare": {
+    "en": "Click again to confirm",
+    "it": "Clicca ancora per confermare",
+    "fr": "Cliquez à nouveau pour confirmer",
+    "de": "Zum Bestätigen erneut klicken",
+    "pt": "Clique novamente para confirmar"
+  },
+  "Conferma eliminazione": {
+    "en": "Confirm deletion",
+    "it": "Conferma eliminazione",
+    "fr": "Confirmer la suppression",
+    "de": "Löschen bestätigen",
+    "pt": "Confirmar eliminação"
+  },
+  "Chiudi info prodotto": {
+    "en": "Close product info",
+    "it": "Chiudi info prodotto",
+    "fr": "Fermer les infos du produit",
+    "de": "Produktinfos schließen",
+    "pt": "Fechar informações do produto"
+  },
+  "Chiudi importazione": {
+    "en": "Close import",
+    "it": "Chiudi importazione",
+    "fr": "Fermer l’importation",
+    "de": "Import schließen",
+    "pt": "Fechar importação"
+  },
+  "Chiudi salvataggio": {
+    "en": "Close save",
+    "it": "Chiudi salvataggio",
+    "fr": "Fermer l’enregistrement",
+    "de": "Speichern schließen",
+    "pt": "Fechar gravação"
+  },
+  "Chiudi correzione": {
+    "en": "Close correction",
+    "it": "Chiudi correzione",
+    "fr": "Fermer la correction",
+    "de": "Korrektur schließen",
+    "pt": "Fechar correção"
+  },
+  "File mazzo": {
+    "en": "Deck file",
+    "it": "File mazzo",
+    "fr": "Fichier de deck",
+    "de": "Deckdatei",
+    "pt": "Ficheiro de deck"
+  },
+  "Lista modificabile": {
+    "en": "Editable list",
+    "it": "Lista modificabile",
+    "fr": "Liste modifiable",
+    "de": "Bearbeitbare Liste",
+    "pt": "Lista editável"
+  },
+  "Nome o ID nel catalogo…": {
+    "en": "Catalog name or ID…",
+    "it": "Nome o ID nel catalogo…",
+    "fr": "Nom ou ID du catalogue…",
+    "de": "Katalogname oder ID…",
+    "pt": "Nome ou ID do catálogo…"
+  },
+  "Cerca carta da correggere": {
+    "en": "Find replacement card",
+    "it": "Cerca carta da correggere",
+    "fr": "Rechercher une carte de remplacement",
+    "de": "Ersatzkarte suchen",
+    "pt": "Procurar carta de substituição"
+  },
+  "Correggi": {
+    "en": "Correct",
+    "it": "Correggi",
+    "fr": "Corriger",
+    "de": "Korrigieren",
+    "pt": "Corrigir"
+  },
+  "Ignora": {
+    "en": "Ignore",
+    "it": "Ignora",
+    "fr": "Ignorer",
+    "de": "Ignorieren",
+    "pt": "Ignorar"
+  },
+  "ignorate": {
+    "en": "ignored",
+    "it": "ignorate",
+    "fr": "ignorées",
+    "de": "ignoriert",
+    "pt": "ignoradas"
+  },
+  "Non trovata": {
+    "en": "Not found",
+    "it": "Non trovata",
+    "fr": "Introuvable",
+    "de": "Nicht gefunden",
+    "pt": "Não encontrada"
+  },
+  "Versione da scegliere": {
+    "en": "Select a version",
+    "it": "Versione da scegliere",
+    "fr": "Choisissez une version",
+    "de": "Version auswählen",
+    "pt": "Escolha uma versão"
+  },
+  "Quantità non valida": {
+    "en": "Invalid quantity",
+    "it": "Quantità non valida",
+    "fr": "Quantité incorrecte",
+    "de": "Ungültige Anzahl",
+    "pt": "Quantidade inválida"
+  },
+  "Non legale nel formato": {
+    "en": "Not legal in this format",
+    "it": "Non legale nel formato",
+    "fr": "Non autorisée dans ce format",
+    "de": "In diesem Format nicht erlaubt",
+    "pt": "Não permitida neste formato"
+  },
+  "BANLIST Non Selezionata": {
+    "en": "BANLIST not selected",
+    "it": "BANLIST Non Selezionata",
+    "fr": "BANLIST non sélectionnée",
+    "de": "Keine BANLIST ausgewählt",
+    "pt": "BANLIST não selecionada"
+  },
+  "Scegli BANLIST per verificare il formato.": {
+    "en": "Choose BANLIST to check the format.",
+    "it": "Scegli BANLIST per verificare il formato.",
+    "fr": "Choisissez BANLIST pour vérifier le format.",
+    "de": "Wähle BANLIST zur Formatprüfung.",
+    "pt": "Selecione BANLIST para verificar o formato."
+  },
+  "Verifica BANLIST: alcune carte non sono compatibili con il formato.": {
+    "en": "Check BANLIST: some cards are incompatible with this format.",
+    "it": "Verifica BANLIST: alcune carte non sono compatibili con il formato.",
+    "fr": "Vérifiez BANLIST : certaines cartes sont incompatibles avec ce format.",
+    "de": "Prüfe BANLIST: Einige Karten sind mit diesem Format nicht kompatibel.",
+    "pt": "Verifique BANLIST: algumas cartas são incompatíveis com este formato."
+  },
+  "Indica cartella EDOPro": {
+    "en": "Locate EDOPro folder",
+    "it": "Indica cartella EDOPro",
+    "fr": "Indiquer le dossier EDOPro",
+    "de": "EDOPro-Ordner auswählen",
+    "pt": "Indicar pasta EDOPro"
+  },
+  "Ricerca automatica nei percorsi EDOPro…": {
+    "en": "Searching EDOPro locations…",
+    "it": "Ricerca automatica nei percorsi EDOPro…",
+    "fr": "Recherche des dossiers EDOPro…",
+    "de": "EDOPro-Verzeichnisse werden gesucht…",
+    "pt": "A procurar pastas EDOPro…"
+  },
+  "Nessun risultato. Modifica la ricerca.": {
+    "en": "No results. Try a different search.",
+    "it": "Nessun risultato. Modifica la ricerca.",
+    "fr": "Aucun résultat. Modifiez la recherche.",
+    "de": "Keine Ergebnisse. Ändere die Suche.",
+    "pt": "Sem resultados. Altere a pesquisa."
+  },
+  "Nessuna carta trovata per questo prodotto.": {
+    "en": "No cards found for this product.",
+    "it": "Nessuna carta trovata per questo prodotto.",
+    "fr": "Aucune carte trouvée pour ce produit.",
+    "de": "Keine Karten für dieses Produkt gefunden.",
+    "pt": "Nenhuma carta encontrada para este produto."
+  },
+  "Incolla con Ctrl+V nel campo lista.": {
+    "en": "Use Ctrl+V in the list field.",
+    "it": "Incolla con Ctrl+V nel campo lista.",
+    "fr": "Utilisez Ctrl+V dans le champ de la liste.",
+    "de": "Verwende Strg+V im Listenfeld.",
+    "pt": "Use Ctrl+V no campo da lista."
+  },
+  "Aggiungi comunque alla pool; mantieni i vincoli del mazzo.": {
+    "en": "Add to pool anyway; keep deck restrictions.",
+    "it": "Aggiungi comunque alla pool; mantieni i vincoli del mazzo.",
+    "fr": "Ajouter à la collection ; conserver les restrictions du deck.",
+    "de": "Trotzdem zum Pool hinzufügen; Deckbeschränkungen beibehalten.",
+    "pt": "Adicionar à coleção; manter restrições do deck."
+  },
+  "Menu applicazione": {
+    "en": "App menu",
+    "it": "Menu applicazione",
+    "fr": "Menu de l’application",
+    "de": "App-Menü",
+    "pt": "Menu da aplicação"
+  },
+  "Filtri carte": {
+    "en": "Card filters",
+    "it": "Filtri carte",
+    "fr": "Filtres de cartes",
+    "de": "Kartenfilter",
+    "pt": "Filtros de cartas"
+  },
+  "Cerca carte": {
+    "en": "Search cards",
+    "it": "Cerca carte",
+    "fr": "Rechercher des cartes",
+    "de": "Karten suchen",
+    "pt": "Pesquisar cartas"
+  },
+  "Cerca pacchetti": {
+    "en": "Search packs",
+    "it": "Cerca pacchetti",
+    "fr": "Rechercher des boosters",
+    "de": "Booster suchen",
+    "pt": "Pesquisar pacotes"
+  },
+  "Direzioni Link": {
+    "en": "Link arrows",
+    "it": "Direzioni Link",
+    "fr": "Flèches Lien",
+    "de": "Linkpfeile",
+    "pt": "Setas Link"
+  },
+  "Filtra direzioni Link": {
+    "en": "Filter Link arrows",
+    "it": "Filtra direzioni Link",
+    "fr": "Filtrer les flèches Lien",
+    "de": "Linkpfeile filtern",
+    "pt": "Filtrar setas Link"
+  },
+  "Conferma direzioni Link": {
+    "en": "Confirm Link arrows",
+    "it": "Conferma direzioni Link",
+    "fr": "Confirmer les flèches Lien",
+    "de": "Linkpfeile bestätigen",
+    "pt": "Confirmar setas Link"
+  },
+  "Reset direzioni Link": {
+    "en": "Reset Link arrows",
+    "it": "Reset direzioni Link",
+    "fr": "Réinitialiser les flèches Lien",
+    "de": "Linkpfeile zurücksetzen",
+    "pt": "Repor setas Link"
+  },
+  "Contiene tutte le frecce scelte": {
+    "en": "Contains all selected arrows",
+    "it": "Contiene tutte le frecce scelte",
+    "fr": "Contient toutes les flèches sélectionnées",
+    "de": "Enthält alle ausgewählten Pfeile",
+    "pt": "Contém todas as setas selecionadas"
+  },
+  "Livello": {
+    "en": "Level",
+    "it": "Livello",
+    "fr": "Niveau",
+    "de": "Stufe",
+    "pt": "Nível"
+  },
+  "Rango": {
+    "en": "Rank",
+    "it": "Rango",
+    "fr": "Rang",
+    "de": "Rang",
+    "pt": "Classe"
+  },
+  "Effetto Mostro": {
+    "en": "Monster Effect",
+    "it": "Effetto Mostro",
+    "fr": "Effet de Monstre",
+    "de": "Monstereffekt",
+    "pt": "Efeito de Monstro"
+  },
+  "Effetto Pendulum": {
+    "en": "Pendulum Effect",
+    "it": "Effetto Pendulum",
+    "fr": "Effet Pendule",
+    "de": "Pendeleffekt",
+    "pt": "Efeito de Pêndulo"
+  },
+  "Tipologia:": {
+    "en": "Kind:",
+    "it": "Tipologia:",
+    "fr": "Catégorie :",
+    "de": "Kartenart:",
+    "pt": "Categoria:"
+  },
+  "Sbustamento in corso...": {
+    "en": "Opening packs...",
+    "it": "Sbustamento in corso...",
+    "fr": "Ouverture des boosters...",
+    "de": "Booster werden geöffnet...",
+    "pt": "A abrir pacotes..."
+  },
+  "Seleziona almeno un pacchetto.": {
+    "en": "Select at least one pack.",
+    "it": "Seleziona almeno un pacchetto.",
+    "fr": "Sélectionnez au moins un booster.",
+    "de": "Wähle mindestens einen Booster.",
+    "pt": "Selecione pelo menos um pacote."
+  },
+  "Data della banlist": {
+    "en": "Banlist date",
+    "it": "Data della banlist",
+    "fr": "Date de la banlist",
+    "de": "Banlist-Datum",
+    "pt": "Data da banlist"
+  },
+  "Data di pubblicazione della revisione punti": {
+    "en": "Points revision date",
+    "it": "Data di pubblicazione della revisione punti",
+    "fr": "Date de révision des points",
+    "de": "Datum der Punkteänderung",
+    "pt": "Data da revisão dos pontos"
+  },
+  "Verifica banlist…": {
+    "en": "Checking banlist…",
+    "it": "Verifica banlist…",
+    "fr": "Vérification de la banlist…",
+    "de": "Banlist wird geprüft…",
+    "pt": "A verificar banlist…"
+  },
+  "Controllo aggiornamenti…": {
+    "en": "Checking for updates…",
+    "it": "Controllo aggiornamenti…",
+    "fr": "Recherche de mises à jour…",
+    "de": "Suche nach Updates…",
+    "pt": "A procurar atualizações…"
+  },
+  "Completato ✅": {
+    "en": "Complete ✅",
+    "it": "Completato ✅",
+    "fr": "Terminé ✅",
+    "de": "Abgeschlossen ✅",
+    "pt": "Concluído ✅"
+  },
+  "Offline · i contenuti locali restano disponibili": {
+    "en": "Offline · local content remains available",
+    "it": "Offline · i contenuti locali restano disponibili",
+    "fr": "Hors ligne · le contenu local reste disponible",
+    "de": "Offline · lokale Inhalte bleiben verfügbar",
+    "pt": "Offline · o conteúdo local continua disponível"
+  },
+  "Aggiornamento database offline in corso...": {
+    "en": "Updating offline database...",
+    "it": "Aggiornamento database offline in corso...",
+    "fr": "Mise à jour de la base hors ligne...",
+    "de": "Offline-Datenbank wird aktualisiert...",
+    "pt": "A atualizar base de dados offline..."
+  },
+  "Database offline aggiornato.": {
+    "en": "Offline database updated.",
+    "it": "Database offline aggiornato.",
+    "fr": "Base hors ligne mise à jour.",
+    "de": "Offline-Datenbank aktualisiert.",
+    "pt": "Base de dados offline atualizada."
+  },
+  "Errore durante l'update offline.": {
+    "en": "Offline update failed.",
+    "it": "Errore durante l'update offline.",
+    "fr": "Échec de la mise à jour hors ligne.",
+    "de": "Offline-Aktualisierung fehlgeschlagen.",
+    "pt": "Falha na atualização offline."
+  },
+  "Salvataggio non riuscito: verifica il percorso.": {
+    "en": "Save failed: check the destination.",
+    "it": "Salvataggio non riuscito: verifica il percorso.",
+    "fr": "Échec de l’enregistrement : vérifiez le dossier.",
+    "de": "Speichern fehlgeschlagen: Ziel prüfen.",
+    "pt": "Falha ao guardar: verifique o destino."
+  },
+  "Impossibile salvare la sessione. Controlla lo spazio disponibile su disco prima di chiudere.": {
+    "en": "Could not save the session. Check free disk space before closing.",
+    "it": "Impossibile salvare la sessione. Controlla lo spazio disponibile su disco prima di chiudere.",
+    "fr": "Impossible d’enregistrer la session. Vérifiez l’espace disque avant de fermer.",
+    "de": "Sitzung konnte nicht gespeichert werden. Prüfe den freien Speicher vor dem Schließen.",
+    "pt": "Não foi possível guardar a sessão. Verifique o espaço livre antes de fechar."
+  },
+  "Apri cartella destinazione": {
+    "en": "Open destination folder",
+    "it": "Apri cartella destinazione",
+    "fr": "Ouvrir le dossier de destination",
+    "de": "Zielordner öffnen",
+    "pt": "Abrir pasta de destino"
+  },
+  "Apri cartella · Maiusc+clic per sceglierne un’altra": {
+    "en": "Open folder · Shift+click to choose another",
+    "it": "Apri cartella · Maiusc+clic per sceglierne un’altra",
+    "fr": "Ouvrir le dossier · Maj+clic pour en choisir un autre",
+    "de": "Ordner öffnen · Umschalt+Klick zum Ändern",
+    "pt": "Abrir pasta · Shift+clique para escolher outra"
+  },
+  "Indica la cartella EDOPro o la sua sottocartella deck. Il percorso cambia solo se lo modifichi.": {
+    "en": "Choose EDOPro or its deck folder. This path changes only when you edit it.",
+    "it": "Indica la cartella EDOPro o la sua sottocartella deck. Il percorso cambia solo se lo modifichi.",
+    "fr": "Choisissez EDOPro ou son dossier deck. Le chemin ne change que si vous le modifiez.",
+    "de": "Wähle EDOPro oder dessen Deckordner. Der Pfad ändert sich nur durch deine Eingabe.",
+    "pt": "Escolha EDOPro ou a sua pasta deck. O caminho só muda quando o editar."
+  },
+  "Dati storici non disponibili. Puoi indicare una cartella EDOPro.": {
+    "en": "Historical data unavailable. You can locate an EDOPro folder.",
+    "it": "Dati storici non disponibili. Puoi indicare una cartella EDOPro.",
+    "fr": "Données historiques indisponibles. Indiquez un dossier EDOPro.",
+    "de": "Historische Daten fehlen. Du kannst einen EDOPro-Ordner auswählen.",
+    "pt": "Dados históricos indisponíveis. Pode indicar uma pasta EDOPro."
+  },
+  "Nessun prodotto offline caricato. Esegui Update database offline.": {
+    "en": "No offline products loaded. Update the offline database.",
+    "it": "Nessun prodotto offline caricato. Esegui Update database offline.",
+    "fr": "Aucun produit hors ligne chargé. Mettez à jour la base hors ligne.",
+    "de": "Keine Offline-Produkte geladen. Aktualisiere die Offline-Datenbank.",
+    "pt": "Nenhum produto offline carregado. Atualize a base de dados offline."
+  },
+  "Off": {
+    "en": "Off",
+    "it": "Disattivati",
+    "fr": "Désactivés",
+    "de": "Aus",
+    "pt": "Desligados"
+  },
+  "Low": {
+    "en": "Low",
+    "it": "Bassi",
+    "fr": "Faibles",
+    "de": "Niedrig",
+    "pt": "Baixos"
+  },
+  "Medium": {
+    "en": "Medium",
+    "it": "Medi",
+    "fr": "Moyens",
+    "de": "Mittel",
+    "pt": "Médios"
+  },
+  "High": {
+    "en": "High",
+    "it": "Alti",
+    "fr": "Élevés",
+    "de": "Hoch",
+    "pt": "Altos"
+  },
+  "Language": {
+    "en": "Language",
+    "it": "Lingua",
+    "fr": "Langue",
+    "de": "Sprache",
+    "pt": "Idioma"
+  },
+  "Download": {
+    "en": "Download",
+    "it": "Scarica",
+    "fr": "Télécharger",
+    "de": "Herunterladen",
+    "pt": "Transferir"
+  },
+  "Cancel": {
+    "en": "Cancel",
+    "it": "Annulla",
+    "fr": "Annuler",
+    "de": "Abbrechen",
+    "pt": "Cancelar"
+  },
+  "Confirm": {
+    "en": "Confirm",
+    "it": "Conferma",
+    "fr": "Confirmer",
+    "de": "Bestätigen",
+    "pt": "Confirmar"
+  },
+  "Preparing images": {
+    "en": "Preparing images",
+    "it": "Preparazione immagini",
+    "fr": "Préparation des images",
+    "de": "Bilder werden vorbereitet",
+    "pt": "A preparar imagens"
+  },
+  "Verifying": {
+    "en": "Verifying",
+    "it": "Verifica",
+    "fr": "Vérification",
+    "de": "Überprüfung",
+    "pt": "A verificar"
+  },
+  "Resume": {
+    "en": "Resume",
+    "it": "Riprendi",
+    "fr": "Reprendre",
+    "de": "Fortsetzen",
+    "pt": "Retomar"
+  },
+  "Choose your language.": {
+    "en": "Choose your language.",
+    "it": "Scegli la lingua.",
+    "fr": "Choisissez votre langue.",
+    "de": "Wähle deine Sprache.",
+    "pt": "Escolha o seu idioma."
+  },
+  "Reset": {
+    "en": "Reset",
+    "it": "Reset",
+    "fr": "Réinitialiser",
+    "de": "Zurücksetzen",
+    "pt": "Repor"
+  },
+  "Card images": {
+    "en": "Card images",
+    "it": "Immagini carte",
+    "fr": "Images des cartes",
+    "de": "Kartenbilder",
+    "pt": "Imagens das cartas"
+  },
+  "Product images": {
+    "en": "Product images",
+    "it": "Immagini prodotti",
+    "fr": "Images des produits",
+    "de": "Produktbilder",
+    "pt": "Imagens dos produtos"
+  },
+  "Runtime": {
+    "en": "Runtime",
+    "it": "Runtime",
+    "fr": "Runtime",
+    "de": "Laufzeitumgebung",
+    "pt": "Runtime"
+  },
+  "English data": {
+    "en": "English data",
+    "it": "Dati inglesi",
+    "fr": "Données anglaises",
+    "de": "Englische Daten",
+    "pt": "Dados em inglês"
+  },
+  "Other files": {
+    "en": "Other files",
+    "it": "Altri file",
+    "fr": "Autres fichiers",
+    "de": "Weitere Dateien",
+    "pt": "Outros ficheiros"
+  },
+  "Language packs": {
+    "en": "Language packs",
+    "it": "Pacchetti lingua",
+    "fr": "Packs de langues",
+    "de": "Sprachpakete",
+    "pt": "Pacotes de idiomas"
+  },
+  "Text ready · English image fallback": {
+    "en": "Text ready · English image fallback",
+    "it": "Testi pronti · immagini inglesi provvisorie",
+    "fr": "Textes prêts · images anglaises temporaires",
+    "de": "Texte bereit · vorläufig englische Bilder",
+    "pt": "Textos prontos · imagens inglesas temporárias"
+  },
+  "Catalog coverage": {
+    "en": "Catalog coverage",
+    "it": "Copertura catalogo",
+    "fr": "Couverture du catalogue",
+    "de": "Katalogabdeckung",
+    "pt": "Cobertura do catálogo"
+  },
+  "Missing translations use English.": {
+    "en": "Missing translations use English.",
+    "it": "Le traduzioni mancanti restano in inglese.",
+    "fr": "Les traductions manquantes restent en anglais.",
+    "de": "Fehlende Übersetzungen bleiben auf Englisch.",
+    "pt": "As traduções em falta permanecem em inglês."
+  },
+  "Images ready": {
+    "en": "Images ready",
+    "it": "Immagini pronte",
+    "fr": "Images prêtes",
+    "de": "Bilder bereit",
+    "pt": "Imagens prontas"
+  },
+  "English fallback": {
+    "en": "English fallback",
+    "it": "Fallback inglese",
+    "fr": "Repli en anglais",
+    "de": "Englischer Ersatz",
+    "pt": "Alternativa em inglês"
+  },
+  "Texts available offline": {
+    "en": "Texts available offline",
+    "it": "Testi disponibili offline",
+    "fr": "Textes disponibles hors ligne",
+    "de": "Texte offline verfügbar",
+    "pt": "Textos disponíveis offline"
+  },
+  "PASTE DECKLIST": {
+    "en": "PASTE DECKLIST",
+    "it": "INCOLLA LISTA",
+    "fr": "COLLER LA LISTE",
+    "de": "DECKLISTE EINFÜGEN",
+    "pt": "COLAR LISTA"
+  },
+  "Drop/select deck file": {
+    "en": "Drop/select deck file",
+    "it": "Trascina/seleziona file mazzo",
+    "fr": "Glisser/choisir un fichier de deck",
+    "de": "Deckdatei ablegen/auswählen",
+    "pt": "Arrastar/selecionar ficheiro de deck"
+  },
+  "Visualizzazione": {
+    "it": "Visualizzazione",
+    "en": "Display",
+    "fr": "Affichage",
+    "de": "Anzeige",
+    "pt": "Visualização"
+  },
+  "Personalizzazione": {
+    "it": "Personalizzazione",
+    "en": "Personalization",
+    "fr": "Personnalisation",
+    "de": "Anpassung",
+    "pt": "Personalização"
+  },
+  "Gestione": {
+    "it": "Gestione",
+    "en": "Management",
+    "fr": "Gestion",
+    "de": "Verwaltung",
+    "pt": "Gestão"
+  },
+  "Dati totali Veylpack": {
+    "it": "Dati totali Veylpack",
+    "en": "Total Veylpack data",
+    "fr": "Données Veylpack",
+    "de": "Veylpack gesamt",
+    "pt": "Dados Veylpack"
+  },
+  "file runtime": {
+    "it": "file runtime",
+    "en": "runtime files",
+    "fr": "exécution",
+    "de": "Laufzeit",
+    "pt": "execução"
+  },
+  "altri file": {
+    "it": "altri file",
+    "en": "other files",
+    "fr": "autres fichiers",
+    "de": "andere Dateien",
+    "pt": "outros arquivos"
+  },
+  "Scegli cartella": {
+    "it": "Scegli cartella",
+    "en": "Choose folder",
+    "fr": "Choisir le dossier",
+    "de": "Ordner auswählen",
+    "pt": "Escolher pasta"
+  },
+  "Elimina lingua": {
+    "it": "Elimina lingua",
+    "en": "Remove language",
+    "fr": "Supprimer la langue",
+    "de": "Sprache entfernen",
+    "pt": "Remover idioma"
+  },
+  "Data della copia locale": {
+    "it": "Data della copia locale",
+    "en": "Local copy date",
+    "fr": "Date de la copie locale",
+    "de": "Lokale Kopie vom",
+    "pt": "Data da cópia local"
+  },
+  "Filtri singoli": {
+    "en": "Single-result filters",
+    "it": "Filtri singoli",
+    "de": "Einzeltreffer",
+    "fr": "Filtres à résultat unique",
+    "pt": "Filtros de resultado único"
+  },
+  "Velocità": {
+    "it": "Velocità",
+    "en": "Speed",
+    "fr": "Vitesse",
+    "de": "Tempo",
+    "pt": "Velocidade"
+  },
+  "Prestazioni": {
+    "it": "Prestazioni",
+    "en": "Performance",
+    "fr": "Performance",
+    "de": "Leistung",
+    "pt": "Desempenho"
+  },
+  "Profilo operativo": {
+    "it": "Profilo operativo",
+    "en": "Operating profile",
+    "fr": "Profil de fonctionnement",
+    "de": "Betriebsprofil",
+    "pt": "Perfil de operação"
+  },
+  "Applicazione": {
+    "it": "Applicazione",
+    "en": "Application",
+    "fr": "Application",
+    "de": "Anwendung",
+    "pt": "Aplicativo"
+  },
+  "EXE portatile": {
+    "it": "EXE portatile",
+    "en": "Portable EXE",
+    "fr": "EXE portable",
+    "de": "Portable EXE",
+    "pt": "EXE portátil"
+  },
+  "Immagini": {
+    "it": "Immagini",
+    "en": "Images",
+    "fr": "Images",
+    "de": "Bilder",
+    "pt": "Imagens"
+  },
+  "Database": {
+    "it": "Database",
+    "en": "Database",
+    "fr": "Base de données",
+    "de": "Datenbank",
+    "pt": "Banco de dados"
+  },
+  "Altri dati": {
+    "it": "Altri dati",
+    "en": "Other data",
+    "fr": "Autres données",
+    "de": "Sonstige Daten",
+    "pt": "Outros dados"
+  },
+  "Misura parziale": {
+    "it": "Misura parziale",
+    "en": "Partial measurement",
+    "fr": "Mesure partielle",
+    "de": "Unvollständige Messung",
+    "pt": "Medição parcial"
+  },
+  "Dimensione logica": {
+    "it": "Dimensione logica",
+    "en": "Logical size",
+    "fr": "Taille logique",
+    "de": "Logische Größe",
+    "pt": "Tamanho lógico"
+  },
+  "Spazio su disco": {
+    "it": "Spazio su disco",
+    "en": "Size on disk",
+    "fr": "Taille sur disque",
+    "de": "Größe auf Datenträger",
+    "pt": "Tamanho em disco"
+  },
+  "Errore": {
+    "it": "Errore",
+    "en": "Error",
+    "fr": "Erreur",
+    "de": "Fehler",
+    "pt": "Erro"
+  },
+  "Connettiti a Internet per scaricare il catalogo iniziale.": {
+    "it": "Connettiti a Internet per scaricare il catalogo iniziale.",
+    "en": "Connect to the internet to download your first catalog.",
+    "de": "Verbinde dich mit dem Internet, um den ersten Katalog zu laden.",
+    "fr": "Connectez-vous pour télécharger le catalogue initial.",
+    "pt": "Conecte-se à internet para baixar o catálogo inicial."
+  },
+  "Preparazione del catalogo…": {
+    "it": "Preparazione del catalogo…",
+    "en": "Preparing your library…",
+    "de": "Katalog wird vorbereitet…",
+    "fr": "Préparation du catalogue…",
+    "pt": "Preparando o catálogo…"
+  },
+  "Riprova": {
+    "it": "Riprova",
+    "en": "Try again",
+    "de": "Erneut versuchen",
+    "fr": "Réessayer",
+    "pt": "Tentar novamente"
+  },
+  "Data non disponibile": {
+    "it": "Data non disponibile",
+    "en": "Date unavailable",
+    "fr": "Date inconnue",
+    "de": "Datum unbekannt",
+    "pt": "Data indisponível"
+  },
+  "Illustrazioni della carta": {
+    "it": "Illustrazioni della carta",
+    "en": "Card artwork",
+    "fr": "Illustrations de la carte",
+    "de": "Kartenillustrationen",
+    "pt": "Ilustrações da carta"
+  },
+  "Immagine non disponibile": {
+    "it": "Immagine non disponibile",
+    "en": "Image unavailable",
+    "fr": "Image indisponible",
+    "de": "Bild nicht verfügbar",
+    "pt": "Imagem indisponível"
+  },
+  "Immagini non disponibili": {
+    "it": "Immagini non disponibili",
+    "en": "Unavailable images",
+    "fr": "Images indisponibles",
+    "de": "Nicht verfügbare Bilder",
+    "pt": "Imagens indisponíveis"
+  }
+}

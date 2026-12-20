@@ -1,0 +1,65 @@
+{
+  "name": "yugioh-app",
+  "version": "3.0.0",
+  "main": "main.js",
+  "homepage": "./",
+  "scripts": {
+    "electron": "electron .",
+    "build:react": "npm --prefix frontend run build && node -e \"require('node:fs').cpSync('frontend/public/packs_settings','frontend/dist/packs_settings',{recursive:true})\"",
+    "dist": "npm run build:react && node scripts/build-desktop.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "source": "node scripts/source.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "icon": "assets/icon",
+    "appId": "com.yugioh.app",
+    "productName": "Veylpack",
+    "files": [
+      "main.js",
+      "preload.js",
+      "desktop/*.{js,cjs,html}",
+      "desktop/{md-types,cover-links}.json",
+      "desktop/localization/*.cjs",
+      "desktop/localization/{manifest,terms}.json",
+      "frontend/dist/**/*",
+      "assets/icon.png",
+      "LICENSE",
+      "THIRD_PARTY*"
+    ],
+    "directories": {
+      "buildResources": "assets",
+      "output": "out"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": "dir"
+    },
+    "extraResources": [
+      {
+        "from": "out/Storage.exe",
+        "to": "Storage.exe"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.veylpack.txt"
+      },
+      {
+        "from": "THIRD_PARTY.txt",
+        "to": "THIRD_PARTY.txt"
+      }
+    ]
+  },
+  "description": "Offline Yu-Gi-Oh pack simulator and deck builder",
+  "author": "Veylpack",
+  "dependencies": {
+    "fflate": "0.8.2",
+    "sharp": "0.35.6"
+  },
+  "license": "GPL-3.0-only"
+}

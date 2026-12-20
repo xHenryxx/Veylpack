@@ -1,0 +1,8 @@
+.material-face{position:absolute!important;pointer-events:none!important;display:block;z-index:2;border-radius:3px;transform-origin:center}
+.material-face:not([data-backend]),html[data-graphics=off] .material-face{visibility:hidden}
+.tooltip-card-preview-external:has(.material-face),.deck-thumb-wrap:has(.material-face){position:relative}
+.card-art-layer:has(.material-face) img.card-hover{box-shadow:none!important;border-color:transparent!important}
+.card-rarity-wrap:has(.material-face){animation:none!important;box-shadow:none!important;outline:none!important}
+.tooltip-card-preview-external:has(.material-face) img,.tooltip-card-preview-external .material-face{transition:none!important}
+
+.pool-preview:has(.material-face){position:relative}

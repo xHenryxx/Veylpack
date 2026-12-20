@@ -1,0 +1,1310 @@
+# Pull rate realistiche/stimate per simulatore Yu-Gi-Oh TCG.
+# Nota: Konami non pubblica pull rate complete per ogni prodotto.
+# source=estimated o source=konami_official_partial_plus_estimated quando non verificabile al 100%.
+
+[PRODUCT]
+name=Legend of Blue Eyes White Dragon
+year=2002
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Metal Raiders
+year=2002
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Magic Ruler
+year=2002
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Spell Ruler
+year=2002
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Pharaoh's Servant
+year=2002
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Labyrinth of Nightmare
+year=2003
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Legacy of Darkness
+year=2003
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Pharaonic Guardian
+year=2003
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Magician's Force
+year=2003
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Dark Crisis
+year=2003
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Invasion of Chaos
+year=2004
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Ancient Sanctuary
+year=2004
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=false
+source=estimated_vintage_ratio
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+
+[PRODUCT]
+name=Soul of the Duelist
+year=2004
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Rise of Destiny
+year=2004
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Flaming Eternity
+year=2005
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=The Lost Millennium
+year=2005
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Cybernetic Revolution
+year=2005
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Elemental Energy
+year=2005
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Shadow of Infinity
+year=2006
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Enemy of Justice
+year=2006
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Power of the Duelist
+year=2006
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Cyberdark Impact
+year=2006
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Strike of Neos
+year=2007
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Force of the Breaker
+year=2007
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+
+[PRODUCT]
+name=Tactical Evolution
+year=2007
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Gladiator's Assault
+year=2007
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Phantom Darkness
+year=2008
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Light of Destruction
+year=2008
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=The Duelist Genesis
+year=2008
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Crossroads of Chaos
+year=2008
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Crimson Crisis
+year=2009
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Raging Battle
+year=2009
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Ancient Prophecy
+year=2009
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=konami_official_partial_plus_estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Stardust Overdrive
+year=2009
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Absolute Powerforce
+year=2010
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=The Shining Darkness
+year=2010
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Duelist Revolution
+year=2010
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Starstrike Blast
+year=2010
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.0833
+pull.Secret Rare=0.0417
+pull.Ultimate Rare=0.0417
+pull.Ghost Rare=0.0035
+
+[PRODUCT]
+name=Storm of Ragnarok
+year=2011
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Extreme Victory
+year=2011
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Generation Force
+year=2011
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Photon Shockwave
+year=2011
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Order of Chaos
+year=2012
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Galactic Overlord
+year=2012
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Return of the Duelist
+year=2012
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Abyss Rising
+year=2012
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Cosmo Blazer
+year=2013
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Lord of the Tachyon Galaxy
+year=2013
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Judgment of the Light
+year=2013
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Shadow Specters
+year=2013
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.003
+
+[PRODUCT]
+name=Legacy of the Valiant
+year=2014
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.002
+
+[PRODUCT]
+name=Primal Origin
+year=2014
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.002
+
+[PRODUCT]
+name=Duelist Alliance
+year=2014
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.002
+
+[PRODUCT]
+name=The New Challengers
+year=2014
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+pull.Ghost Rare=0.002
+
+[PRODUCT]
+name=Secrets of Eternity
+year=2015
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+
+[PRODUCT]
+name=Crossed Souls
+year=2015
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+
+[PRODUCT]
+name=Clash of Rebellions
+year=2015
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+
+[PRODUCT]
+name=Dimension of Chaos
+year=2015
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=true
+foilExtra=false
+source=estimated
+pull.Super Rare=0.20
+pull.Ultra Rare=0.09
+pull.Secret Rare=0.05
+pull.Ultimate Rare=0.035
+
+[PRODUCT]
+name=Breakers of Shadow
+year=2016
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Shining Victories
+year=2016
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=The Dark Illusion
+year=2016
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Invasion: Vengeance
+year=2016
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Raging Tempest
+year=2017
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Maximum Crisis
+year=2017
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Code of the Duelist
+year=2017
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Circuit Break
+year=2017
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Extreme Force
+year=2018
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Flames of Destruction
+year=2018
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Cybernetic Horizon
+year=2018
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Soul Fusion
+year=2018
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Savage Strike
+year=2019
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Dark Neostorm
+year=2019
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Rising Rampage
+year=2019
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Chaos Impact
+year=2019
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Ignition Assault
+year=2020
+type=core_booster
+commonsPerPack=7
+rareGuaranteed=true
+foilExtra=true
+source=estimated
+
+pull.Super Rare=0.75
+pull.Ultra Rare=0.1667
+pull.Secret Rare=0.0833
+
+[PRODUCT]
+name=Eternity Code
+year=2020
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.16
+pull.Secret Rare=0.06
+
+[PRODUCT]
+name=Rise of the Duelist
+year=2020
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Phantom Rage
+year=2020
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Blazing Vortex
+year=2021
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Lightning Overdrive
+year=2021
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Dawn of Majesty
+year=2021
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Burst of Destiny
+year=2021
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Battle of Chaos
+year=2022
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Dimension Force
+year=2022
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Power of the Elements
+year=2022
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Darkwing Blast
+year=2022
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Photon Hypernova
+year=2023
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Cyberstorm Access
+year=2023
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.062
+pull.Starlight Rare=0.004
+
+[PRODUCT]
+name=Duelist Nexus
+year=2023
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Age of Overlord
+year=2023
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Phantom Nightmare
+year=2024
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Legacy of Destruction
+year=2024
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=The Infinite Forbidden
+year=2024
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Rage of the Abyss
+year=2024
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Supreme Darkness
+year=2025
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Alliance Insight
+year=2025
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Duelist's Advance
+year=2025
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Doom of Dimensions
+year=2025
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Burst Protocol
+year=2026
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008
+
+[PRODUCT]
+name=Blazing Dominion
+year=2026
+type=core_booster
+commonsPerPack=8
+rareGuaranteed=false
+foilExtra=true
+source=estimated
+pull.Super Rare=0.78
+pull.Ultra Rare=0.15
+pull.Secret Rare=0.058
+pull.Quarter Century Secret Rare=0.008

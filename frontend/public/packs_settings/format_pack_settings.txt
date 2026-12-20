@@ -1,0 +1,222 @@
+[FORMAT]
+name=GENESYS
+description=Genesys draft pool completo senza banlist, focus power cards e varietà archetipi (no Link/Pendulum).
+
+# --- VINTAGE POWER (2002-2004) ---
+defaultSelection.Spell Ruler=2
+defaultSelection.Pharaoh's Servant=2
+defaultSelection.Invasion of Chaos=3
+defaultSelection.Magician's Force=1
+
+# --- GX ERA (2005-2007) ---
+defaultSelection.Cybernetic Revolution=2
+defaultSelection.Elemental Energy=2
+defaultSelection.Power of the Duelist=2
+defaultSelection.Gladiator's Assault=2
+
+# --- DARK / LIGHT ERA (2008) ---
+defaultSelection.Phantom Darkness=3
+defaultSelection.Light of Destruction=2
+defaultSelection.The Duelist Genesis=2
+defaultSelection.Crossroads of Chaos=2
+
+# --- SYNCHRO PEAK (2009-2010) ---
+defaultSelection.Crimson Crisis=2
+defaultSelection.Raging Battle=3
+defaultSelection.Stardust Overdrive=3
+defaultSelection.Absolute Powerforce=3
+defaultSelection.The Shining Darkness=4
+
+# --- XYZ ERA (2011-2012) ---
+defaultSelection.Generation Force=3
+defaultSelection.Photon Shockwave=2
+defaultSelection.Order of Chaos=3
+defaultSelection.Return of the Duelist=3
+defaultSelection.Abyss Rising=3
+
+# --- MID POWER ERA (2013) ---
+defaultSelection.Lord of the Tachyon Galaxy=2
+defaultSelection.Judgment of the Light=2
+defaultSelection.Shadow Specters=2
+
+# --- HIGH POWER CORE (2014-2015) ---
+defaultSelection.Primal Origin=3
+defaultSelection.Duelist Alliance=4
+defaultSelection.The New Challengers=3
+defaultSelection.Secrets of Eternity=3
+defaultSelection.Crossed Souls=3
+defaultSelection.Clash of Rebellions=2
+
+# --- PRE-LINK POWER SPIKE (2016) ---
+defaultSelection.Breakers of Shadow=2
+defaultSelection.Shining Victories=2
+defaultSelection.The Dark Illusion=2
+defaultSelection.Invasion: Vengeance=2
+
+[FORMAT]
+name=DUEA
+description=Duelist Alliance format completo 2002-2015 con core ARC-V e supporto storico bilanciato.
+
+# --- STAPLE VINTAGE ---
+defaultSelection.Spell Ruler=1
+defaultSelection.Pharaoh's Servant=1
+defaultSelection.Invasion of Chaos=1
+
+# --- TRANSIZIONE 2005-2007 ---
+defaultSelection.Cybernetic Revolution=1
+defaultSelection.Elemental Energy=1
+
+# --- BASE 2008-2010 ---
+defaultSelection.Phantom Darkness=1
+defaultSelection.Light of Destruction=1
+defaultSelection.The Duelist Genesis=1
+defaultSelection.Crossroads of Chaos=1
+defaultSelection.Stardust Overdrive=1
+
+# --- SUPPORTO 2011-2013 ---
+defaultSelection.Generation Force=1
+defaultSelection.Order of Chaos=1
+defaultSelection.Return of the Duelist=2
+defaultSelection.Abyss Rising=2
+defaultSelection.Lord of the Tachyon Galaxy=2
+defaultSelection.Judgment of the Light=2
+defaultSelection.Shadow Specters=2
+
+# --- CORE 2014 (ALTISSIMO) ---
+defaultSelection.Primal Origin=3
+defaultSelection.Duelist Alliance=5
+defaultSelection.The New Challengers=4
+
+# --- CORE 2015 ---
+defaultSelection.Secrets of Eternity=3
+defaultSelection.Crossed Souls=3
+defaultSelection.Clash of Rebellions=2
+
+[FORMAT]
+name=HAT
+description=HAT format draft pool completo 2002-2014 con core 2014 e supporto storico bilanciato.
+
+# --- STAPLE VINTAGE (MINIMO) ---
+defaultSelection.Spell Ruler=1
+defaultSelection.Pharaoh's Servant=1
+defaultSelection.Invasion of Chaos=1
+
+# --- TRANSIZIONE 2005-2007 ---
+defaultSelection.Cybernetic Revolution=1
+defaultSelection.Elemental Energy=1
+
+# --- BASE 2008-2010 ---
+defaultSelection.Phantom Darkness=1
+defaultSelection.Light of Destruction=1
+defaultSelection.The Duelist Genesis=2
+defaultSelection.Crossroads of Chaos=2
+defaultSelection.Crimson Crisis=2
+defaultSelection.Raging Battle=2
+defaultSelection.Stardust Overdrive=2
+defaultSelection.Absolute Powerforce=2
+
+# --- SUPPORTO 2011-2012 ---
+defaultSelection.Generation Force=1
+defaultSelection.Photon Shockwave=1
+defaultSelection.Order of Chaos=2
+defaultSelection.Return of the Duelist=2
+defaultSelection.Abyss Rising=2
+
+# --- TRANSIZIONE 2013 ---
+defaultSelection.Cosmo Blazer=1
+defaultSelection.Lord of the Tachyon Galaxy=2
+defaultSelection.Judgment of the Light=3
+defaultSelection.Shadow Specters=3
+
+# --- CORE 2014 (ALTISSIMO) ---
+defaultSelection.Legacy of the Valiant=4
+defaultSelection.Primal Origin=5
+defaultSelection.Duelist Alliance=2
+
+
+[FORMAT]
+name=TENGU
+description=Tengu Plant draft pool: focus 2010-2011, con supporto esteso 2008-2009 e staple storiche.
+
+# --- CORE 2011 ---
+defaultSelection.Storm of Ragnarok=3
+defaultSelection.Extreme Victory=4
+defaultSelection.Generation Force=4
+defaultSelection.Photon Shockwave=1
+
+# --- CORE 2010 ---
+defaultSelection.Duelist Revolution=3
+defaultSelection.Starstrike Blast=3
+defaultSelection.The Shining Darkness=2
+
+# --- SUPPORTO 2009 ---
+defaultSelection.Stardust Overdrive=2
+defaultSelection.Raging Battle=2
+defaultSelection.Ancient Prophecy=1
+
+# --- SUPPORTO 2008 ---
+defaultSelection.The Duelist Genesis=2
+defaultSelection.Crossroads of Chaos=2
+defaultSelection.Phantom Darkness=1
+defaultSelection.Light of Destruction=1
+
+# --- TECH 2005-2007 ---
+defaultSelection.Cybernetic Revolution=1
+defaultSelection.Elemental Energy=1
+defaultSelection.Gladiator's Assault=1
+defaultSelection.Tactical Evolution=1
+
+# --- STAPLE 2002-2004 ---
+defaultSelection.Metal Raiders=1
+defaultSelection.Spell Ruler=1
+defaultSelection.Pharaoh's Servant=1
+defaultSelection.Invasion of Chaos=1
+
+
+[FORMAT]
+name=EDISON
+description=Edison format draft pool: focus Synchro consistente 2008-2010 con supporto storico ridotto.
+
+# --- STAPLE MINIME ---
+defaultSelection.Spell Ruler=1
+defaultSelection.Pharaoh's Servant=1
+defaultSelection.Invasion of Chaos=1
+
+# --- TRANSIZIONE ---
+defaultSelection.Cybernetic Revolution=1
+defaultSelection.Elemental Energy=1
+
+# --- BASE 2008 (BOOST SYNCHRO) ---
+defaultSelection.The Duelist Genesis=4
+defaultSelection.Crossroads of Chaos=4
+defaultSelection.Phantom Darkness=2
+defaultSelection.Light of Destruction=2
+
+# --- CORE 2009 (BOOST) ---
+defaultSelection.Crimson Crisis=4
+defaultSelection.Raging Battle=4
+defaultSelection.Stardust Overdrive=4
+defaultSelection.Ancient Prophecy=2
+
+# --- CORE 2010 (ALTISSIMO) ---
+defaultSelection.Absolute Powerforce=4
+defaultSelection.The Shining Darkness=5
+
+[FORMAT]
+name=GOAT
+description=Old School GOAT draft pool: focus 2002-2005, nessun prodotto moderno.
+defaultSelection.Legend of Blue Eyes White Dragon=2
+defaultSelection.Metal Raiders=2
+defaultSelection.Magic Ruler=2
+defaultSelection.Pharaoh's Servant=2
+defaultSelection.Labyrinth of Nightmare=2
+defaultSelection.Legacy of Darkness=2
+defaultSelection.Pharaonic Guardian=2
+defaultSelection.Magician's Force=2
+defaultSelection.Dark Crisis=2
+defaultSelection.Invasion of Chaos=3
+defaultSelection.Ancient Sanctuary=1
+defaultSelection.Soul of the Duelist=1
+defaultSelection.Rise of Destiny=1
+defaultSelection.Flaming Eternity=1
+defaultSelection.The Lost Millennium=1

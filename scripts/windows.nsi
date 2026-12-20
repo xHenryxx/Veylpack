@@ -1,0 +1,135 @@
+Unicode true
+RequestExecutionLevel user
+!include "LogicLib.nsh"
+!ifdef SETUP
+!include "MUI2.nsh"
+!endif
+!define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Veylpack"
+Name "Veylpack"
+Icon "..\assets\icon.ico"
+!define MUI_ICON "..\assets\icon.ico"
+!define MUI_UNICON "..\assets\icon.ico"
+BrandingText "Veylpack ${VERSION}"
+SetCompressor zlib
+InstallDir "$LOCALAPPDATA\Veylpack"
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey "ProductName" "Veylpack"
+VIAddVersionKey "CompanyName" "Veylpack"
+VIAddVersionKey "FileDescription" "Veylpack for Windows"
+VIAddVersionKey "LegalCopyright" "Veylpack contributors"
+VIAddVersionKey "FileVersion" "${VERSION}"
+!ifdef SETUP
+ OutFile "..\distribution\Veylpack_Setup.exe"
+ !insertmacro MUI_PAGE_WELCOME
+ !insertmacro MUI_PAGE_INSTFILES
+ !define MUI_FINISHPAGE_RUN "$INSTDIR\app\Veylpack.exe"
+ !insertmacro MUI_PAGE_FINISH
+ !insertmacro MUI_UNPAGE_CONFIRM
+ !insertmacro MUI_UNPAGE_INSTFILES
+!else
+ SilentInstall silent
+ OutFile "..\distribution\Veylpack.exe"
+!endif
+!ifdef SETUP
+!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Italian"
+!endif
+
+; Only directories created and marked by this installer may be retired.
+!macro CleanManaged name
+ IfFileExists "$INSTDIR\${name}\.veylpack-runtime" 0 +2
+ RMDir /r "$INSTDIR\${name}"
+!macroend
+
+Section
+ SetShellVarContext current
+ StrCpy $INSTDIR "$LOCALAPPDATA\Veylpack"
+ System::Call 'kernel32::CreateMutexW(p 0,i 0,w "Local\VeylpackExtract") p .r0 ?e'
+ Pop $1
+ ${If} $1 == 183
+   Abort
+ ${EndIf}
+ CreateDirectory "$INSTDIR"
+ IfFileExists "$INSTDIR\app\Veylpack.exe" inspect
+ IfFileExists "$INSTDIR\.previous\.veylpack-runtime" 0 stage
+ Rename "$INSTDIR\.previous" "$INSTDIR\app"
+ inspect:
+ IfFileExists "$INSTDIR\app\.veylpack-runtime" 0 blocked
+ FileOpen $2 "$INSTDIR\app\.veylpack-runtime" r
+ FileRead $2 $3
+ FileClose $2
+ StrCmp $3 "${IDENTITY}" 0 stage
+ IfFileExists "$INSTDIR\app\resources\app.asar" 0 stage
+ IfFileExists "$INSTDIR\app\Veylpack.exe" done
+ stage:
+ !insertmacro CleanManaged ".staging"
+ !insertmacro CleanManaged ".previous"
+ IfFileExists "$INSTDIR\.staging\*.*" blocked
+ IfFileExists "$INSTDIR\.previous\*.*" blocked
+ SetOutPath "$INSTDIR\.staging"
+ ClearErrors
+ FileOpen $2 "$INSTDIR\.staging\.veylpack-runtime" w
+ FileWrite $2 "${IDENTITY}"
+ FileClose $2
+ File /r "..\out\win-unpacked\*.*"
+ IfErrors blocked
+ SetOutPath "$INSTDIR"
+ IfFileExists "$INSTDIR\app\.veylpack-runtime" 0 commit
+ ClearErrors
+ Rename "$INSTDIR\app" "$INSTDIR\.previous"
+ IfErrors blocked
+ commit:
+ ClearErrors
+ Rename "$INSTDIR\.staging" "$INSTDIR\app"
+ IfErrors 0 done
+ Rename "$INSTDIR\.previous" "$INSTDIR\app"
+ blocked:
+ MessageBox MB_OK|MB_ICONSTOP "Close Veylpack and check available disk space before retrying." /SD IDOK
+ SetErrorLevel 1
+ Quit
+ done:
+ !insertmacro CleanManaged ".previous"
+ SetOutPath "$INSTDIR\app"
+!ifdef SETUP
+ WriteUninstaller "$INSTDIR\Uninstall.exe"
+ CreateShortcut "$DESKTOP\Veylpack.lnk" "$INSTDIR\app\Veylpack.exe"
+ CreateShortcut "$SMPROGRAMS\Veylpack.lnk" "$INSTDIR\app\Veylpack.exe"
+ WriteRegStr HKCU "${UNKEY}" "DisplayName" "Veylpack"
+ WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\app\Veylpack.exe"
+ WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
+ WriteRegStr HKCU "${UNKEY}" "Publisher" "Veylpack"
+ WriteRegStr HKCU "${UNKEY}" "InstallLocation" "$INSTDIR"
+ WriteRegStr HKCU "${UNKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+ WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1
+ WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
+!else
+ System::Call 'kernel32::SetEnvironmentVariableW(w "VEYLPACK_PORTABLE",w "$EXEPATH") i.r1'
+ Exec '"$INSTDIR\app\Veylpack.exe"'
+!endif
+SectionEnd
+
+!ifdef SETUP
+Section "Uninstall"
+ SetShellVarContext current
+ StrCpy $INSTDIR "$LOCALAPPDATA\Veylpack"
+ SetOutPath "$TEMP"
+ IfFileExists "$INSTDIR\app\.veylpack-runtime" 0 cleanup
+ ClearErrors
+ Rename "$INSTDIR\app" "$INSTDIR\.previous"
+ IfErrors 0 cleanup
+ MessageBox MB_OK|MB_ICONSTOP "Close Veylpack before uninstalling." /SD IDOK
+ SetErrorLevel 1
+ Quit
+ cleanup:
+ !insertmacro CleanManaged ".previous"
+ !insertmacro CleanManaged ".staging"
+ Delete "$DESKTOP\Veylpack.lnk"
+ Delete "$SMPROGRAMS\Veylpack.lnk"
+ DeleteRegKey HKCU "${UNKEY}"
+ MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "Permanently delete your collection, saved session, preferences, downloads and all local Veylpack data? Choose No to keep them." /SD IDNO IDNO keep
+ RMDir /r "$INSTDIR\profile"
+ keep:
+ Delete "$INSTDIR\Uninstall.exe"
+ RMDir "$INSTDIR"
+SectionEnd
+!endif

@@ -1,0 +1,260 @@
+# effectiveDate=2026-10-19
+# source=https://www.yugioh-card.com/en/limited/list_2026-10-19/
+!MODERN
+#forbidden
+Abyss Dweller
+Aerial Eater
+Agido the Ancient Sentinel
+Albion the Branded Dragon
+Ame no Habakiri no Mitsurugi
+Amorphage Goliath
+Amorphage Sloth
+Anti-Spell Fragrance
+Apollousa, Bow of the Goddess
+Appointer of the Red Lotus
+Archlord Kristya
+Archnemeses Protos
+Artifact Mjollnir
+Artifact Scythe
+Azamina Ilia Silvia
+Bahamut Shark
+Baronne de Fleur
+Barrier Statue of the Drought
+Barrier Statue of the Inferno
+Barrier Statue of the Stormwinds
+Barrier Statue of the Torrent
+Beatrice, Lady of the Eternal
+Beelze of the Diabolic Dragons
+Blackwing - Gofu the Vague Shadow
+Block Dragon
+Borreload Savage Dragon
+Branded Expulsion
+Butterfly Dagger - Elma
+CXyz Gimmick Puppet Fanatix Machinix
+Called by the Grave
+Card of Safe Return
+Charmer Quartet in Bloom
+Cold Wave
+Confiscation
+Cross-Sheep
+Crossout Designator
+Crystal Wing Synchro Dragon
+Crystron Halqifibrax
+Cupsy★Yummy Way
+Curious, the Lightsworn Dominion
+Cyber-Stein
+D/D/D Wave High King Caesar
+Dandylion
+Delinquent Duo
+Dimension Fusion
+Dimension Shifter
+Dimensional Barrier
+Djinn Releaser of Rituals
+Eclipse Wyvern
+Elfnote Tinia
+Evilswarm Ouroboros
+F.A. Dawn Dragster
+Fiber Jar
+Fishborg Blaster
+Fossil Dyna Pachycephalo
+Giant Trunade
+Gimmick Puppet Nightmare
+Gozen Match
+Graceful Charity
+Grinder Golem
+Guardragon Agarpain
+Guardragon Elpy
+Harpie's Feather Storm
+Heavy Storm
+Heavymetalfoes Electrumite
+Herald of the Arc Light
+Hot Red Dragon Archfiend King Calamity
+Imperial Order
+Isolde, Two Tales of the Noble Knights
+Jowgen the Spiritualist
+K9-04 Noroi
+Kaiser Colosseum
+Kashtira Arise-Heart
+Kelbek the Ancient Vanguard
+Kewl Tune Rotary
+King of the Feral Imps
+Knightmare Goblin
+Knightmare Gryphon
+Knightmare Mermaid
+Last Turn
+Last Will
+Lavalval Chain
+Level Eater
+Link Decoder
+Linkross
+Magical Scientist
+Magicians' Souls
+Mass Driver
+Maxx "C"
+Mecha Phantom Beast Auroradon
+Moon of the Closed Heaven
+Mystic Mine
+Naturia Beast
+Naturia Rosewhip
+Number 16: Shock Master
+Number 41: Bagooska the Terribly Tired Tapir
+Number 42: Galaxy Tomahawk
+Number 60: Dugares the Timeless
+Number 67: Pair-a-Dice Smasher
+Number 86: Heroic Champion - Rhongomyniad
+Number 89: Diablosis the Mind Hacker
+Number 95: Galaxy-Eyes Dark Matter Dragon
+Number S0: Utopic ZEXAL
+Original Sinful Spoils - Snake-Eye
+Outer Entity Azathot
+PSY-Framelord Omega
+Painful Choice
+Phantasmal Lord Ultimitl Bishbaalkin
+Pharaonic Advent
+Phoenixian Cluster Amaryllis
+Pot of Greed
+Prank-Kids Meow-Meow-Mu
+Predaplant Verte Anaconda
+Protectcode Talker
+Red Reboot
+Red-Eyes Dark Dragoon
+Reprodocus
+Return from the Different Dimension
+Rivalry of Warlords
+Ronintoadin
+Royal Oppression
+SPYRAL Master Plan
+Saryuja Skull Dread
+Secret Village of the Spellcasters
+Self-Destruct Button
+Simorgh, Bird of Sovereignty
+Sixth Sense
+Smoke Grenade of the Thief
+Soul Charge
+Spell Canceller
+Splash Mage
+Spright Elf
+Summon Limit
+Superheavy Samurai Scarecrow
+Supreme King Dragon Starving Venom
+Tearlaments Kitkallos
+Tempest Magician
+The Forceful Sentry
+The Tyrant Neptune
+There Can Be Only One
+Topologic Gumblar Dragon
+Trap Dustshoot
+Triple Tactics Talent
+Trishula, Dragon of the Ice Barrier
+True King of All Calamities
+Ultimate Offering
+Union Carrier
+Vanity's Emptiness
+Varudras, the Final Bringer of the End Times
+Victory Dragon
+Wind-Up Hunter
+XX-Saber Gottoms
+Zenna's Deceiving Doll Maidens
+Zoodiac Broadbull
+
+#limited
+"A Case for K9"
+Astrograph Sorcerer
+Bonfire
+Branded Fusion
+Branded Opening
+Branded in High Spirits
+Brilliant Fusion
+Bystial Druiswurm
+Bystial Magnamhut
+Card Destruction
+Card of Demise
+Chain Strike
+Chaos Space
+Chicken Game
+Cupsy☆Yummy
+Daigusto Emeral
+Divine Wind of Mist Valley
+Dracotail Mululu
+Droll & Lock Bird
+Exodia the Forbidden One
+Ext Ryzeal
+Fairy Tail - Snow
+Fiendsmith's Lacrima
+Final Countdown
+Foolish Burial
+Gateway of the Six
+Gem-Knight Master Diamond
+Gold Sarcophagus
+Griffoh
+Harpie's Feather Duster
+Infernity Launcher
+Instant Fusion
+Into the Void
+K9-66a Jokul
+Keldo the Sacred Protector
+Ketu Dracotail
+Left Arm of the Forbidden One
+Left Leg of the Forbidden One
+Linkuriboh
+Magical Explosion
+Magical Mid-Breaker Field
+Mathmech Circular
+Miscellaneousaurus
+Monster Gate
+Monster Reborn
+Naturia Sacred Tree
+Number 40: Gimmick Puppet of Strings
+Number C40: Gimmick Puppet of Dark Strings
+Obedience Schooled
+One Day of Peace
+One for One
+PSY-Framegear Gamma
+Perfectron Hydradrive Dragon
+Phantom of Yubel
+Pot of Prosperity
+Prohibited Power Patron Portal - Terminus
+Radiant Typhoon Chant
+Rahu Dracotail
+Reasoning
+Reinforcement of the Army
+Right Arm of the Forbidden One
+Right Leg of the Forbidden One
+Ryzeal Detonator
+Sangen Kaimen
+Sangen Summoning
+Sekka's Light
+Set Rotation
+Skill Drain
+Sky Striker Mecha - Hornet Drones
+Slash Draw
+Solemn Judgment
+Striker Dragon
+Substitoad
+Summon Sorceress
+Sunavalon Dryas
+Sunvine Healer
+Superdreadnought Rail Cannon Gustav Max
+Synchro Overtake
+T.G. Hyper Librarian
+Tearlaments Havnis
+Tearlaments Merrli
+Tearlaments Scheiren
+Tenpai Dragon Chundra
+Terraforming
+That Grass Looks Greener
+Toon Bookmark
+Toon Table of Contents
+Vanquish Soul Hollie Sue
+Yummy★Snatchy
+Zoodiac Ratpier
+
+#semi-limited
+Dracotail Arthalion
+Dracotail Lukias
+Ice Ryzeal
+Maliss in Underground
+Purrely Sleepy Memory
+Sky Striker Mobilize - Engage!
+Sword Ryzeal
+
