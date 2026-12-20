@@ -8,11 +8,13 @@ A free, multilingual Windows desktop app for exploring Yu-Gi-Oh! releases, openi
 
 Run **Veylpack_Setup.exe** for a per-user installation with a Desktop shortcut. **Veylpack.exe** is the portable launcher. It extracts the same application once to `%LOCALAPPDATA%\Veylpack\app`. Both versions share one profile on the current PC. Close Veylpack before upgrading.
 
-The first run needs internet access to obtain the catalog. Cards are stored locally at full resolution as they download. Leave the app open to complete the offline library. Downloaded cards and saved sessions remain usable offline. Product art is cached on demand. An unavailable image or a partial checklist may still need a later online refresh. Choose the desired language and operating mode in Settings. Speed reduces the thumbnail texture budget and rendering concurrency. Performance keeps more textures resident. Both retain full detail in the viewer.
+[Download the Windows installer](https://github.com/xHenryxx/Veylpack/releases/latest/download/Veylpack_Setup.exe) or [browse releases](https://github.com/xHenryxx/Veylpack/releases). The standalone launcher shares its runtime and user profile with the installer.
 
-* **PACKS** supports TCG, OCG and Master Duel filters. Products marked INFO have checklists only. A fraction shows how many source prints were matched. Unresolved dates, identities and rarities may leave gaps.
-* **Rarity Gallery** groups equivalent names. SIM means simulated. EST indicates an estimate. KONAMI is reserved for identified official slot rules. MD figures cover one separately purchased pack and its relevant slots. They exclude bundles and guarantees across multiple packs. MD rarity grades do not identify a surface finish. On cards with multiple illustrations, the viewer can browse the artwork library. This does not change a saved print or establish a set association.
-* **DECK** supports search, import, editing and saving. Back up your profile with the app closed. Externally saved decks stay in their chosen folder.
+The public app obtains English card data and images directly from their providers. The catalog becomes usable while images continue to cache. Keep Veylpack open to finish offline access. Only products with available packaging images appear in PACKS. Checklists without covers remain searchable in the Rarity Gallery. Select TCG, OCG or MD above the product list. [How simulated draws work](docs/PULL_RATES.md).
+
+Each copy added to the main or extra deck becomes gray in the pool. Rarity display, sort, language and performance preferences survive restarts. Additional card translations are retrieved in Settings. Localized faces render when viewed and reuse the artwork on disk. A missing translation falls back to English.
+
+Updates are checked against the public stable release. A verified upgrade installs after normal exit and restarts the app. A failed launch restores the previous runtime. The first upgrade from 3.0 requires running the new installer. Windows may show an unknown publisher warning because there is no Authenticode certificate. See [release verification and backup instructions](RELEASE.md).
 
 The profile is in `%LOCALAPPDATA%\Veylpack\profile`. A detected legacy YGOPRODeck Drafter profile is moved on the same drive when a new profile does not already exist. Two existing profiles are kept separate to avoid overwriting data. Migration may take longer on the first launch. The uninstaller offers to keep local data by default. A portable launcher kept elsewhere must be removed separately.
 

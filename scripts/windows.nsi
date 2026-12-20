@@ -1,6 +1,8 @@
 Unicode true
 RequestExecutionLevel user
 !include "LogicLib.nsh"
+!include "FileFunc.nsh"
+Var Updating
 !ifdef SETUP
 !include "MUI2.nsh"
 !endif
@@ -49,6 +51,13 @@ Section
  ${If} $1 == 183
    Abort
  ${EndIf}
+ ${GetParameters} $0
+ ClearErrors
+ ${GetOptions} $0 "/UPDATE" $1
+ ${IfNot} ${Errors}
+  StrCpy $Updating "1"
+ ${EndIf}
+ ClearErrors
  CreateDirectory "$INSTDIR"
  IfFileExists "$INSTDIR\app\Veylpack.exe" inspect
  IfFileExists "$INSTDIR\.previous\.veylpack-runtime" 0 stage
@@ -88,7 +97,14 @@ Section
  SetErrorLevel 1
  Quit
  done:
- !insertmacro CleanManaged ".previous"
+ ${If} $Updating != "1"
+  !insertmacro CleanManaged ".previous"
+  IfFileExists "$EXEDIR\Veylpack_Data\offline.json.sig" 0 noKit
+  FileOpen $4 "$INSTDIR\offline-source" w
+  FileWriteUTF16LE $4 "$EXEDIR\Veylpack_Data"
+  FileClose $4
+  noKit:
+ ${EndIf}
  SetOutPath "$INSTDIR\app"
 !ifdef SETUP
  WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -104,6 +120,7 @@ Section
  WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
 !else
  System::Call 'kernel32::SetEnvironmentVariableW(w "VEYLPACK_PORTABLE",w "$EXEPATH") i.r1'
+ StrCmp $Updating 1 +2
  Exec '"$INSTDIR\app\Veylpack.exe"'
 !endif
 SectionEnd
@@ -129,6 +146,7 @@ Section "Uninstall"
  MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "Permanently delete your collection, saved session, preferences, downloads and all local Veylpack data? Choose No to keep them." /SD IDNO IDNO keep
  RMDir /r "$INSTDIR\profile"
  keep:
+ Delete "$INSTDIR\offline-source"
  Delete "$INSTDIR\Uninstall.exe"
  RMDir "$INSTDIR"
 SectionEnd

@@ -45,7 +45,7 @@ export function DownloadStatus({ status }) {
   const pending=Object.entries(images).map(([code,e])=>({...e,code})).filter(e=>e.completed<e.total);
   if(pending.length)return <div className="download-status" role="status">{pending.map(e=><div key={e.code}>{t('Preparing images')} · {e.code.toUpperCase()} {e.completed}/{e.total}<progress value={e.completed} max={e.total}/></div>)}</div>;
   if (!visible||!status) return null;
-  return <div className={`download-status phase-${status.phase}`} role="status">{status.phase === 'images' ? `${t('carte')} ${status.cardsCompleted || 0}/${status.cardsTotal || 0} · Packs ${status.productsCompleted || 0}/${status.productsTotal || 0}` : status.phase === 'partial' ? t('Immagini non disponibili')+' · '+status.failures : status.phase === 'complete' ? t("Completato \u2705") : status.phase === 'offline' ? t("Offline \xB7 i contenuti locali restano disponibili") : t("Controllo aggiornamenti\u2026")}</div>;
+  return <div className={`download-status phase-${status.phase}`} role="status">{status.phase === 'installing' ? t('Preparing images')+' · '+status.completed+'/'+status.total : status.phase === 'images' ? `${t('carte')} ${status.cardsCompleted || 0}/${status.cardsTotal || 0} · Packs ${status.productsCompleted || 0}/${status.productsTotal || 0}` : status.phase === 'partial' ? t('Immagini non disponibili')+' · '+status.failures : status.phase === 'complete' ? t("Completato \u2705") : status.phase === 'offline' ? t("Offline \xB7 i contenuti locali restano disponibili") : t("Controllo aggiornamenti\u2026")}</div>;
 }
 export function useFoilVisibility() {
   useEffect(() => {

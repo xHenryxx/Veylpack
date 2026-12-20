@@ -31,23 +31,12 @@ function OperatingProfile(){
    {['speed','performance'].map(value=><button key={value} disabled={pending} aria-pressed={mode===value} onClick={()=>change(value)}>{t(value==='speed'?'Velocità':'Prestazioni')}</button>)}
   </div>
   {failed&&<span role="alert">{t('Errore')}</span>}
-  <button className="coffee" onClick={()=>window.electronAPI.support()} title="Ko-fi · xhenryx">☕ Buy me a coffee <span>♥</span></button>
+  <button className="coffee" onClick={()=>window.electronAPI.support()} title="Ko-fi · xhenryx"><svg width="26" height="22" viewBox="0 0 32 25" aria-hidden="true"><path fill="#fff" d="M2 3h22a7 7 0 0 1 0 14h-2a7 7 0 0 1-7 6H9a7 7 0 0 1-7-7zM23 7v6h1a3 3 0 0 0 0-6Z" fillRule="evenodd"/><path fill="#ff5864" d="M12 18 6 12c-3-5 3-8 6-4 3-4 9-1 6 4Z"/></svg>Buy me a coffee</button>
  </div>;
-}
-function DiskUsage({storage:s}){
- if(!s)return null;
- const fields=[['Applicazione',s.runtime],['EXE portatile',s.portable],['Database',s.english],['Immagini',s.cards+s.products],['Cache',s.cache],['Altri dati',s.other]];
- return <details className="disk-details">
-  <summary>{s.missed?t('Misura parziale'):s.allocated==null?t('Dimensione logica'):t('Spazio su disco')+' · '+formatBytes(s.allocated)}</summary>
-  <div>{fields.filter(([,size])=>size>0).map(([label,size])=><span key={label}>{t(label)} <b>{formatBytes(size)}</b></span>)}
-   {Object.entries(s.languages).map(([code,size])=><span key={code}><Flag code={code}/> {code.toUpperCase()} <b>{formatBytes(size)}</b></span>)}
-   <span>{t('Dimensione logica')} <b>{formatBytes(s.bytes)}</b></span>
-  </div>
- </details>;
 }
 function Tile({kind,icon,label,value,storage}){
  const rows=!storage?[]:kind==='cards'?[['en',storage.cards+storage.english],...Object.entries(storage.languages)]:[['',kind==='other'?storage.cache+storage.other:kind==='runtime'?storage.runtime+storage.portable:storage[kind]]];
- return <div tabIndex={0} className={'metric '+kind}><div><Icon kind={icon}/><b>{value}</b>{t(label)}</div><div className="weights">{rows.map(([code,n])=><span key={code}>{code&&<Flag code={code}/>}{n>=1e9?formatBytes(n):(n/1e6).toLocaleString(locale(),{maximumFractionDigits:2})+' MB'}</span>)}</div></div>
+ return <div tabIndex={0} className={'metric '+kind}><div><Icon kind={icon}/><b>{value}</b>{t(label)}</div><div className="weights">{rows.map(([code,n])=><span key={code}>{code&&<Flag code={code}/>}{n>=1e9?formatBytes(n):(n/1e6).toLocaleString(locale(),{maximumFractionDigits:0})+' MB'}</span>)}</div></div>
 }
 export default function SettingsDropdown({anchor,onUpdateOfflineData,offlineUpdateStatus='',isUpdatingOffline=false,close}){
  useLanguage();const position=useAnchoredPanel(anchor,{wide:true}),[stats,setStats]=useState(cachedStats),dialog=useRef(null);
@@ -71,6 +60,6 @@ export default function SettingsDropdown({anchor,onUpdateOfflineData,offlineUpda
  <OperatingProfile/>
  <div className="management-row"><div className="total-data"><Icon kind="database"/><span><b>{stats?formatBytes(stats.bytes):'…'}</b>{t('Dati totali Veylpack')}</span></div>
  <div><button className="settings-update-btn" onClick={onUpdateOfflineData} disabled={isUpdatingOffline}><Icon kind="refresh"/>{isUpdatingOffline?t('Aggiornamento…'):t('Controlla aggiornamenti')}</button><small>{t('Ultimo check:')} {stats?.checkedAt?new Date(stats.checkedAt).toLocaleDateString(locale()):'—'}</small></div></div>
- <div className="prefs-tiles">{[['cards','cards','carte',stats?.cards],['products','cube','prodotti',stats?.products],['runtime','code','file runtime',stats?.storage?.runtimeFiles],['other','more','altri file',stats?.storage?.otherFiles]].map(([kind,icon,label,n])=><Tile key={kind} {...{kind,icon,label}} value={stats?count(n):'…'} storage={stats?.storage}/>)}<button className="metric folder" onClick={()=>window.electronAPI?.openYgoDataFolder()}><Icon kind="external"/>{t('Apri cartella')}</button></div><DiskUsage storage={stats?.storage}/></section>
+ <div className="prefs-tiles">{[['cards','cards','carte',stats?.cards],['products','cube','prodotti',stats?.products],['runtime','code','file runtime',stats?.storage?.runtimeFiles],['other','more','altri file',stats?.storage?.otherFiles]].map(([kind,icon,label,n])=><Tile key={kind} {...{kind,icon,label}} value={stats?count(n):'…'} storage={stats?.storage}/>)}<button className="metric folder" onClick={()=>window.electronAPI?.openYgoDataFolder()}><Icon kind="external"/>{t('Apri cartella')}</button></div></section>
  </div></div>,document.body);
 }

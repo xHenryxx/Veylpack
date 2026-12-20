@@ -319,14 +319,25 @@ const sortCardsSmart = (cards, sortByRarity = false) => {
   });
 };
 
+function UpdateNotice(){
+ const [info,setInfo]=useState(null);
+ const {language}=useLanguage();
+ useEffect(()=>window.electronAPI?.onAppUpdate?.(setInfo),[]);
+ if(!info)return null;
+ const ready={en:'Restarts on exit',it:'Riavvio alla chiusura',de:'Neustart beim Beenden',fr:'Redémarrage à la fermeture',pt:'Reinício ao fechar'};
+ return <aside className="version-notice" role="status"><b>Veylpack {info.version}</b> {info.ready?ready[language]:info.percent+'%'}
+ <progress max={100} value={info.percent}/></aside>;
+}
 function App() {
   const {revision:languageRevision}=useLanguage();useEffect(() => initializeLanguage(), []);
   useAppearance();
   useHoverBadges();
   useScrollbars();
   useFoilVisibility();
-  const [showRarities, setShowRarities] = useState(false);
-  const [sortByRarity, setSortByRarity] = useState(false);
+  const [showRarities, setShowRarities] = useState(()=>localStorage.getItem('deck.showRarities')==='true');
+  const [sortByRarity, setSortByRarity] = useState(()=>localStorage.getItem('deck.sortByRarity')==='true');
+  useEffect(()=>{localStorage.setItem('deck.showRarities',String(showRarities));},[showRarities]);
+  useEffect(()=>{localStorage.setItem('deck.sortByRarity',String(sortByRarity));},[sortByRarity]);
   const [selectedBanlist, setSelectedBanlist] = useState("");
   const [banlistData, setBanlistData] = useState({ byId: {}, byName: {}, updatedAt: "" });
   const [banlistUpdatedAt, setBanlistUpdatedAt] = useState("");
@@ -903,6 +914,7 @@ function App() {
 
   return (
     <div className={`app-shell section-${activeSection}`}>
+      <UpdateNotice/>
       <DownloadStatus status={cacheStatus} />
       {offlineDb&&!offlineDb.cards.length&&<div className="library-start" role="status">
         <h2>Veylpack</h2>
@@ -1124,7 +1136,7 @@ function App() {
                                 zIndex: tooltipIndex === `main-${index}` ? 100 : 1
                               }}
                             >
-                        <div className="card-art-layer" onPointerMove={(e) => {if(adaptive||document.documentElement.dataset.graphics!=='high')return;const r = e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--light-x', `${(e.clientX - r.left) / r.width * 100}%`);e.currentTarget.style.setProperty('--light-y', `${(e.clientY - r.top) / r.height * 100}%`);}}>
+                        <div className="card-art-layer" data-used={isCardInDeck || undefined} onPointerMove={(e) => {if(adaptive||document.documentElement.dataset.graphics!=='high')return;const r = e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--light-x', `${(e.clientX - r.left) / r.width * 100}%`);e.currentTarget.style.setProperty('--light-y', `${(e.clientY - r.top) / r.height * 100}%`);}}>
                           {!adaptive && showRarities && getRarityOrderValue(card.rarity) >= 6 && <div className="foil-spotlight" />}
                           <LocalizedImage foil={foil} card={
 
@@ -1148,9 +1160,6 @@ function App() {
                                   boxShadow:
                                   !adaptive && showRarities && card.rarity ?
                                   getRarityStyle(card.rarity).boxShadow :
-                                  "none",
-                                  filter: isCardInDeck ?
-                                  "grayscale(80%) opacity(50%)" :
                                   "none",
                                   backgroundColor: isCardInDeck ?
                                   "#333" :

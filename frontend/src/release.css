@@ -46,3 +46,18 @@
 .library-start h2{margin:0;color:#d2c7ff;letter-spacing:.04em}
 .library-start p{margin:14px 0;color:#d1cee3}
 .library-start button{background:#a7e5df;border:0;border-radius:9px;color:#152436;font-weight:650;padding:9px 18px;cursor:pointer}
+
+.card-cell .card-art-layer[data-used=true]{filter:grayscale(1) brightness(.53)!important}
+.unified-navbar .market-bar{animation:none;transition:opacity .28s,translate .32s ease,visibility 0s}
+.unified-navbar .market-bar[aria-hidden=true]{opacity:0;pointer-events:none;translate:0 -7px;visibility:hidden;transition-delay:0s,0s,.32s}
+.unified-navbar.nav-transition-drag .market-bar{opacity:calc(1 - var(--deck-presence));visibility:visible;translate:0 calc(-7px * var(--deck-presence));transition:none}
+.operation-row button.coffee{display:inline-flex;align-items:center;justify-content:center;gap:.45em;background:linear-gradient(115deg,#244266,#274d6a);color:#f4fbff;border:1px solid #78ccf466;border-radius:999px;font-weight:650;padding:.55em 1em;box-shadow:inset 0 1px #ffffff18;transition:background .22s,box-shadow .22s}
+.operation-row button.coffee:hover{background:#285e83;box-shadow:0 2px 12px #51b9ff24}
+.inspector-combat>span:has(.card-symbol){display:grid!important;grid-template-columns: minmax(0,1.05fr) minmax(0,1.5fr)!important;align-content:center;gap:0 .25em!important}
+.inspector-combat>span .card-symbol{grid-column:1;grid-row:1/3;max-width:100%;align-self:center;justify-self:end}
+.inspector-combat>span:has(.card-symbol)>:is(b,small){grid-column:2;justify-self:start}
+
+html body,body button,body input,body select,body .unified-navbar,body .market-bar,body .app-tab,body .settings-dropdown,body .inspector-effects{font-family:'Inter Variable',sans-serif!important}
+
+.version-notice{position:fixed;right:1.5em;bottom:1.5em;z-index:9999;display:grid;grid-template-columns:1fr auto;gap:.45em 1em;color:#e5fff9;background:#151930f5;padding:1em 1.25em;border-radius:1em;border:1px solid #78ddd86b;box-shadow:0 6px 24px #08071880;font-size:14px;pointer-events:none}
+.version-notice progress{grid-column:1/-1;width:100%;height:.38em;accent-color:#79dcd7}

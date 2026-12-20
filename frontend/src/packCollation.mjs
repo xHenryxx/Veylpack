@@ -11,7 +11,35 @@ export function resolvePackModel(groups,profile={},setName=''){
  const foil=(n,values,remainder)=>{const v={...values},sum=Object.entries(v).reduce((s,[r,w])=>s+(counts[r]?w:0),0);if(remainder&&counts[remainder])v[remainder]=(v[remainder]||0)+Math.max(0,1-sum);add(n,v);};
  const name=setName.toLowerCase();
  const upgrades=names.filter(r=>/Ultimate|Collector/.test(r)),upgradeWeights=Object.fromEntries(upgrades.map(r=>[r,(1/6)/upgrades.length]));
- if(/^(ots tournament|astral|ultimate tournament) pack/.test(name)){family='tournament-foil';source='community_estimate_ygoprog';common(2);foil(1,{'Ultimate Rare':name.startsWith('ultimate')?.1:.05},'Super Rare');}
+ const market=profile.market;
+ if(market==='MD'){
+  const selection=profile.mdType==='Selection',secret=profile.mdType==='Secret';
+  const base={'MD N':.55,'MD R':.35,'MD SR':.075,'MD UR':.025};
+  const documented=(selection||secret)&&names.length===4&&names.every(r=>base[r])&&!profile.incomplete;
+  family=secret?'featured':'digital';
+  source=documented?'documented_md':'simulated_digital';
+  const any=Object.fromEntries(names.map(r=>[r,base[r]||estimatedWeight(r)]));
+  // A Secret Pack's other four draws are from an unrelated pool. Offer only
+  // its four featured draws. No guaranteed bundle or pity counter is implied.
+  if(secret||selection||/master pack/.test(name)){
+   add(secret?3:7,any);
+   add(1,counts['MD R']?{'MD R':.90,'MD SR':.075,'MD UR':.025}:any);
+  }else add(/reward|result/.test(name)?1:Math.min(8,Object.values(counts).reduce((a,b)=>a+b,0)),any);
+ }else if(market==='OCG'||profile.catalogOnly){
+  family=market==='OCG'?'ocg':'supplement';
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
+  const any=Object.fromEntries(names.map(r=>[r,estimatedWeight(r)]));
+  const size=/promo|prize|giveaway|preview|magazine|duel terminal|jump|attendance|bonus card/.test(name)?1:Math.min(total,market==='OCG'?5:9);
+  source='simulated_slots';
+  if(market==='OCG'&&size===5&&counts.Common&&counts.Rare&&counts['Super Rare']&&counts['Ultra Rare']){
+   common(3);
+   add(1,{Common:.8,'Super Rare':.2});
+   foil(1,{'Ultra Rare':3/30,'Ultimate Rare':1/30,'Secret Rare':1/30},'Rare');
+  }else if(size>1&&Object.keys(commons).length&&names.some(r=>!COMMONS.has(r))){
+   common(size-1);
+   add(1,Object.fromEntries(Object.entries(any).filter(([r])=>!COMMONS.has(r))));
+  }else add(size,any);
+ }else if(/^(ots tournament|astral|ultimate tournament) pack/.test(name)){family='tournament-foil';source='community_estimate_ygoprog';common(2);foil(1,{'Ultimate Rare':name.startsWith('ultimate')?.1:.05},'Super Rare');}
  else if(/^tournament pack/.test(name)){family='tournament';source='community_estimate_ygoprog';common(2);foil(1,{'Rare':1/3,'Super Rare':1/18,'Ultra Rare':1/108},'Common');}
  else if(/^(champion|turbo) pack/.test(name)){family='tournament';source='community_estimate_ygoprog';common(2);foil(1,{'Super Rare':1/12,'Ultra Rare':name.startsWith('turbo')?1/32:1/48,...(name.startsWith('turbo')?{'Ultimate Rare':1/32}:{})},'Rare');}
  else if(/^battle pack(?::| [23]:)/.test(name)){family='battle';source='official_slots';common(3);rare(1);add(1,{'Starfoil Rare':1,'Mosaic Rare':1,'Shatterfoil Rare':1});}

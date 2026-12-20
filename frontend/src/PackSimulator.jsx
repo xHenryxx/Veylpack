@@ -1,9 +1,9 @@
 import {scope} from './markets.mjs';
 import Gallery,{Viewer} from './Gallery.jsx';
-import {finish,displayMeta,rateKind,mdOdds,prefetchGallery} from './gallery.mjs';
+import {finish,displayMeta,rateKind,prefetchGallery} from './gallery.mjs';
 import { cardText,term,locale,useLanguage } from './i18n';
 import LocalizedImage from './i18n/LocalizedImage';
-import { t } from "./i18n";import { parseSettingsFile, parseProductPullRates, getProfileForPack, isFixedProduct } from './packProfiles.mjs';
+import { t } from "./i18n";import { parseSettingsFile, parseProductPullRates, productProfile, isFixedProduct } from './packProfiles.mjs';
 import { getRarityMeta, getRarityOrderValue, getRarityShort, getRarityClassName } from './packMetadata.mjs';
 import { resolvePackModel, samplePack } from './packCollation.mjs';
 import { packRarityRates } from './packRates.mjs';
@@ -66,7 +66,7 @@ const parseFormatSettings = (text) => {
 };
 
 const getCardRarity = (card, setName) => {
-  if (card.pulledRarity) return getRarityMeta(card.pulledRarity).name;
+  if (card.pulledRarity) return displayMeta(card.pulledRarity).name;
   const wanted = normalizeName(setName);
   const setInfo = card.card_sets?.find((s) => normalizeName(s.set_name) === wanted);
   return getRarityMeta(setInfo?.set_rarity).name;
@@ -108,7 +108,7 @@ const buildPoolByRarity = (cards, setName) => {
   const seen = new Set();
 
   cards.forEach((card) => {
-    const rarity = getRarityMeta(getCardRarity(card, setName)).name;
+    const rarity = getCardRarity(card,setName);
     const key = `${rarity}:${card.id || normalizeName(card.name)}`;
     if (seen.has(key)) return;
     seen.add(key);
@@ -121,7 +121,7 @@ const buildPoolByRarity = (cards, setName) => {
   map(([rarity, list]) => [rarity, list.sort((a, b) => a.name.localeCompare(b.name))]);
 };
 
-const isSimulatedProduct = pack=>!pack.catalogOnly;
+const imageId=pack=>pack.cover?pack.cover+'.webp':pack.set_code+'.jpg';
 
 export default function PackSimulator({
   onOpenPacks,
@@ -136,6 +136,21 @@ export default function PackSimulator({
   const offlineDb=useMemo(()=>scope(fullDb,markets),[fullDb,markets]);
   const {revision}=useLanguage();
   const search=useMemo(()=>new WeakMap(),[offlineDb,revision]);
+  const [available,setAvailable]=useState(null);
+  useEffect(()=>{
+    let active=true,timer;
+    async function check(){
+      const images=await window.electronAPI?.productImages?.();
+      if(active&&images)setAvailable(new Set(images));
+    }
+    function rescan(){
+      if(timer)return;
+      timer=setTimeout(()=>{timer=null;check();setFailedImages(new Set());},1200);
+    }
+    check();
+    const off=window.electronAPI?.onCacheStatus?.(s=>{if(s.productAvailable||s.coverReady)rescan();});
+    return ()=>{active=false;clearTimeout(timer);off?.()};
+  },[offlineDb]);
   const [failedImages, setFailedImages] = useState(new Set());
   useEffect(() => window.electronAPI?.onCacheStatus((status) => {if (status.productAvailable) {
       setFailedImages((prev) => {if (!prev.has(status.productAvailable)) return prev;const next = new Set(prev);next.delete(status.productAvailable);return next;});
@@ -233,9 +248,10 @@ export default function PackSimulator({
     return ()=>{cancelIdleCallback(handle);cancel?.()};
   },[activePage,packs,offlineDb,search,productProfiles]);
 
+  const visiblePacks=useMemo(()=>packs.filter(pack=>getLocalProductImage(pack)&&!failedImages.has(pack.set_code)&&(!window.electronAPI?.productImages||available?.has(imageId(pack)))),[packs,available,failedImages]);
   const filteredPacks = useMemo(() => {
     const query = packSearch.trim().toLowerCase();
-    return packs.filter((pack) => {
+    return visiblePacks.filter((pack) => {
       
       
       if (repeatOnly) return Number(lastSelection[pack.set_name] || 0) > 0;
@@ -244,7 +260,7 @@ export default function PackSimulator({
       if (!selectedFormat) return true;
       return selectedFormat.normalizedProductNames.has(normalizeName(pack.set_name));
     });
-  }, [packs, packSearch, selectedFormat, repeatOnly, lastSelection, offlineDb, search]);
+  }, [visiblePacks, packSearch, selectedFormat, repeatOnly, lastSelection, offlineDb, search]);
 
   const grouped = useMemo(() => {
     return [...filteredPacks].sort((a, b) => (yearOrder === "asc" ? 1 : -1) * (a.tcg_date||'').localeCompare(b.tcg_date||'') || a.set_name.localeCompare(b.set_name)).reduce((acc, pack) => {
@@ -277,7 +293,7 @@ export default function PackSimulator({
     setRepeatOnly(false);
     setSelected((prev) => {
       const updated = { ...prev };
-      filteredPacks.forEach((pack) => {if(pack.catalogOnly)return;updated[pack.set_name] = (updated[pack.set_name] || 0) + 1;});
+      filteredPacks.forEach((pack) => {updated[pack.set_name] = (updated[pack.set_name] || 0) + 1;});
       return updated;
     });
   };
@@ -286,7 +302,7 @@ export default function PackSimulator({
     setRepeatOnly(false);
     setSelected((prev) => {
       const updated = { ...prev };
-      filteredPacks.forEach((pack) => {if(pack.catalogOnly)return;updated[pack.set_name] = Math.max(0, (updated[pack.set_name] || 0) - 1);});
+      filteredPacks.forEach((pack) => {updated[pack.set_name] = Math.max(0, (updated[pack.set_name] || 0) - 1);});
       return updated;
     });
   };
@@ -331,7 +347,7 @@ export default function PackSimulator({
   const getCardsForSet = async (setName) => {
     const key = normalizeName(setName);
     if (cardCacheRef.current[key]) return cardCacheRef.current[key];
-    const cards = getCardsForSetOffline(offlineDb, setName).filter(c=>!c.source||c.source!=='YGOJSON');
+    const cards = getCardsForSetOffline(offlineDb, setName);
     cardCacheRef.current[key] = cards;
     return cards;
   };
@@ -357,8 +373,7 @@ export default function PackSimulator({
         const packInfo = packs.find((p) => normalizeName(p.set_name) === normalizeName(setName));
         const realSetName = packInfo?.set_name || setName;
         const cards = await getCardsForSet(realSetName);
-        const year = new Date(packInfo?.tcg_date).getFullYear() || productProfiles[normalizeName(setName)]?.year || 2002;
-        const profile = getProfileForPack(realSetName, year, productProfiles);
+        const profile = productProfile(packInfo,productProfiles);
         const fixedProduct = isFixedProduct(profile, realSetName);
         for (let i = 0; i < amount; i += 1) {
           const openedCards = fixedProduct ?
@@ -386,7 +401,8 @@ export default function PackSimulator({
     }, 350);
   };
 
-  const eligible=Object.entries(selected).filter(([name,n])=>n>0&&offlineDb?.productsByName.has(normalizeName(name))&&isSimulatedProduct(offlineDb.productsByName.get(normalizeName(name))));
+  const allowed=useMemo(()=>new Set(visiblePacks.map(p=>normalizeName(p.set_name))),[visiblePacks]);
+  const eligible=Object.entries(selected).filter(([name,n])=>n>0&&allowed.has(normalizeName(name)));
   const totalSelected=eligible.reduce((a,[,n])=>a+n,0);
 
   const handlePageScroll = () => {
@@ -405,16 +421,16 @@ export default function PackSimulator({
         <div className="packs-grid" style={styles.grid}>
               {grouped[year].map((pack) =>
           <div key={pack.set_name} ref={(el) => {if (el) tileRefs.current.set(pack.set_name, el);else tileRefs.current.delete(pack.set_name);}} data-date={pack.tcg_date} className="pack-product-tile" data-image-ready={!getLocalProductImage(pack)||failedImages.has(pack.set_code)?"true":undefined} style={styles.productTile}
-          onClick={(e) => {if(pack.catalogOnly||e.target.closest('button,input,.pack-pool-popover'))return;changePackAmount(pack.set_name, (selected[pack.set_name] || 0) + 1);}}
-          onContextMenu={(e) => {if(pack.catalogOnly||e.target.closest('button,input,.pack-pool-popover'))return;e.preventDefault();changePackAmount(pack.set_name, (selected[pack.set_name] || 0) - 1);}}>
+          onClick={(e) => {if(e.target.closest('button,input,.pack-pool-popover'))return;changePackAmount(pack.set_name, (selected[pack.set_name] || 0) + 1);}}
+          onContextMenu={(e) => {if(e.target.closest('button,input,.pack-pool-popover'))return;e.preventDefault();changePackAmount(pack.set_name, (selected[pack.set_name] || 0) - 1);}}>
                   <button className="pack-info-btn" style={styles.infoButton} onClick={(e) => openInfoPopover(e, pack)}>i</button>
                    {(!getLocalProductImage(pack)||failedImages.has(pack.set_code))?<div className="missing-cover">{pack.format||'TCG'}<small>{t('Non disponibile')}</small></div>:<img className="pack-product-image"  onLoad={(e) => {e.currentTarget.parentElement.dataset.imageReady = "true";}} src={getLocalProductImage(pack)} alt={pack.set_name} loading="lazy" decoding="async" style={styles.packImage} onError={() => setFailedImages(prev=>prev.has(pack.set_code)?prev:new Set([...prev,pack.set_code]))} />}
                   <div className="pack-caption" style={styles.packCaption}>{pack.set_name}</div>
-                  {pack.catalogOnly?<small>{pack.format} · INFO {pack.coverage}</small>:<div className="pack-counter" style={styles.counter}>
+                  <div className="pack-counter" style={styles.counter}>
                     <button style={styles.counterButton} onClick={() => changePackAmount(pack.set_name, (selected[pack.set_name] || 0) - 1)}>-</button>
                     <input className="pack-counter-input" type="number" min="0" value={selected[pack.set_name] || 0} onChange={(e) => changePackAmount(pack.set_name, Number(e.target.value || 0))} />
                     <button style={styles.counterButton} onClick={() => changePackAmount(pack.set_name, (selected[pack.set_name] || 0) + 1)}>+</button>
-                  </div>}
+                  </div>
 
 
                 </div>
@@ -427,9 +443,10 @@ export default function PackSimulator({
   const infoCards = infoPack ? getCardsForSetOffline(offlineDb, infoPack.set_name) : [];
   const poolByRarity = Object.entries(Object.groupBy(infoCards,c=>displayMeta(c.pulledRarity).name)).sort(([a],[b])=>displayMeta(b).order-displayMeta(a).order||a.localeCompare(b));
 
-  const infoProfile = infoPack ? getProfileForPack(infoPack.set_name, new Date(infoPack.tcg_date).getFullYear() || productProfiles[normalizeName(infoPack.set_name)]?.year || 2002, productProfiles) : {};
-  const infoModel=infoPack&&!infoPack.catalogOnly?resolvePackModel(buildPoolByRarity(infoCards.filter(c=>c.source!=="YGOJSON"),infoPack.set_name),infoProfile,infoPack.set_name):null;
-  const infoRates = !infoPack||infoPack.catalogOnly?{}:packRarityRates(buildPoolByRarity(infoCards.filter(c=>c.source!=="YGOJSON"),infoPack.set_name), infoProfile, isFixedProduct(infoProfile, infoPack?.set_name), infoPack?.set_name);
+  const infoProfile=infoPack?productProfile(infoPack,productProfiles):{};
+  const groups=infoPack?buildPoolByRarity(infoCards,infoPack.set_name):[];
+  const infoModel=infoPack?resolvePackModel(groups,infoProfile,infoPack.set_name):null;
+  const infoRates=infoPack?packRarityRates(groups,infoProfile,isFixedProduct(infoProfile,infoPack.set_name),infoPack.set_name):{};
     return {poolByRarity,infoModel,infoRates};
   },[infoPack,offlineDb,productProfiles]);
   const hoveredPoolCard=hoveredPrint||poolByRarity[0]?.[1][0];
@@ -479,7 +496,7 @@ export default function PackSimulator({
                           {poolByRarity.length === 0 && <div style={styles.poolEmpty}>{t("Nessuna carta trovata per questo prodotto.")}</div>}
                           {poolByRarity.map(([rarity, cards]) =>
                     <div key={rarity} className={`pack-rarity-block ${getRarityClassName(rarity)}`} style={styles.rarityBlock}>
-                              <div className="pack-rarity-title" style={styles.rarityTitle}><span><b>{displayMeta(rarity).short}</b> {term(rarity)}</span> <span className="pack-rarity-metrics"><strong>{cards.length}{t("carte")}</strong><b className="pack-pull-rate">{infoPack.format==='MD'?(mdOdds(infoPack,rarity)?mdOdds(infoPack,rarity).kind+' · '+percent(mdOdds(infoPack,rarity).rate):'N/D'):infoRates[rarity]&&!cards.some(c=>c.source==="YGOJSON")?rateKind(infoModel,rarity,infoRates[rarity].pull,infoPack.set_name)+" · "+percent(infoRates[rarity].pull):"N/D"}</b></span></div>
+                              <div className="pack-rarity-title" style={styles.rarityTitle}><span><b>{displayMeta(rarity).short}</b> {term(rarity)}</span> <span className="pack-rarity-metrics"><strong>{cards.length}{t("carte")}</strong><b className="pack-pull-rate">{infoRates[rarity]?rateKind(infoModel,rarity,infoRates[rarity].pull,infoPack.set_name)+" · "+percent(infoRates[rarity].pull):"N/D"}</b></span></div>
                               <div className="pool-thumbs" style={styles.poolCardsGrid}>
                                 {cards.map((card) =>
                         <span className="print-wrap" key={[rarity,card.id,card.pulledSetCode,card.artRef].join(":")}>

@@ -1,0 +1,44 @@
+name: Publish signed build
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+concurrency: stable-delivery
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'xHenryxx/Veylpack' && github.actor == 'xHenryxx'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate signed artifacts and publish the verified draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = $env:GITHUB_REPOSITORY
+          $sha = $env:GITHUB_SHA
+          $pass = gh api "repos/$repo/actions/workflows/windows.yml/runs?head_sha=$sha&event=push&status=success" | ConvertFrom-Json
+          if (-not ($pass.workflow_runs | Where-Object { $_.head_branch -eq 'main' -and $_.head_sha -eq $sha })) {throw 'No successful Windows run for this commit'}
+          $tag = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $releases = gh api "repos/$repo/releases" | ConvertFrom-Json
+          $draft = @($releases | Where-Object { $_.draft -and $_.tag_name -eq $tag -and $_.target_commitish -eq $sha })
+          if ($draft.Count -ne 1) {throw 'Expected one verified draft'}
+          New-Item -ItemType Directory -Force distribution/public | Out-Null
+          foreach ($item in $draft[0].assets) {
+            if ($item.name -cnotmatch '^(Veylpack(_Setup)?\.exe|Veylpack_Source\.zip|release\.json(\.sig)?|SHA256SUMS\.txt|packages\.json(\.sig)?|(catalog|assets|lang-(en|de|it|fr|pt))-\d+-[a-f0-9]{16}\.vpk)$') {throw 'Unexpected file'}
+            $dir = if ($item.name -match '(^packages\.|\.vpk$)') {'distribution/public'} else {'distribution'}
+            $target = Join-Path $dir $item.name
+            gh api "repos/$repo/releases/assets/$($item.id)" -H "Accept: application/octet-stream" > $target
+            if ($LASTEXITCODE -or (Get-Item $target).Length -ne $item.size) {throw 'Download failed'}
+          }
+          node scripts/release.cjs verify
+          if ($LASTEXITCODE) {throw 'Signature or artifact failed verification'}
+          if ((gh api "repos/$repo/commits/main" --jq .sha) -ne $sha) {throw 'Source changed during verification'}
+          gh api --method PATCH "repos/$repo/releases/$($draft[0].id)" -F draft=false -F prerelease=false -f make_latest=true --jq .html_url

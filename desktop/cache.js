@@ -52,7 +52,8 @@ class DataCache {
   }
   async ensureImage(type, filename) {
     if (type !== 'cards' || !/^\d+\.jpg$/.test(filename)) return null;
-    const key = `${type}/${filename}`;
+    if(this.transfer)await this.transfer;
+    const key = type+'/'+filename;
     if (this.pendingImages.has(key)) return this.pendingImages.get(key);
     // Visible content gets its own single slot, alongside the sequential background queue.
     const previous = this.visibleRequest || Promise.resolve();
@@ -131,7 +132,10 @@ class DataCache {
 
       this.emit({ phase: 'images', total: jobs.size, completed: 0, cardsCompleted:0, productsCompleted:0, cardsTotal:[...jobs.keys()].filter(k=>k.startsWith('cards/')).length, productsTotal:[...jobs.keys()].filter(k=>k.startsWith('products/')).length });
       let failures = 0, consecutive = 0, dirty = 0;
-      for (const [relative, url] of jobs) {
+      const entries=[...jobs];let next=0;
+      const worker=async()=>{
+      while(next<entries.length){
+        const [relative,url]=entries[next++];
         const target = path.join(this.root, relative);
         const seeded = path.join(this.seed, relative);
         const localStat=await fs.stat(target).catch(()=>null);const local=Boolean(localStat);const info=localStat||await fs.stat(seeded).catch(()=>null);const expected=manifest.images[relative]||(!local?seedImages[relative]:null);
@@ -154,7 +158,7 @@ class DataCache {
             manifest.images[relative] = { sha256: crypto.createHash('sha256').update(bytes).digest('hex'), size: bytes.length,mtimeMs:(await fs.stat(target)).mtimeMs };
           } catch (error) { failures++; consecutive=error.missing?0:consecutive+1; await this.log(`${relative}: ${error.message}`); }
           if(dirty>=64){await atomicWrite(path.join(this.root,'manifest.json'),JSON.stringify(manifest));dirty=0;}
-          await new Promise(resolve => setTimeout(resolve, 200));
+          await new Promise(resolve => setTimeout(resolve, 480));
           if (consecutive >= 3) throw new Error('Download paused: network unavailable. Resuming at next launch.');
         }
         if(available&&!valid&&relative.startsWith('cards/'))this.onImage?.(Number(path.basename(relative,'.jpg')));
@@ -163,6 +167,10 @@ class DataCache {
         if(relative.startsWith('products/') && available && !valid) this.emit({ productAvailable:path.basename(relative,'.jpg') });
         if (this.status.completed % 100 === 0) this.emit({});
       }
+      };
+      const results=await Promise.allSettled([worker(),worker(),worker()]);
+      const failed=results.find(r=>r.status==='rejected');
+      if(failed)throw failed.reason;
       await atomicWrite(path.join(this.root,'manifest.json'),JSON.stringify(manifest));
       if (consecutive && failures===jobs.size) throw new Error('Network unavailable. Resuming at next launch.');
       this.emit({ phase: failures ? 'partial' : 'complete', failures });

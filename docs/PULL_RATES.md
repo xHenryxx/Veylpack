@@ -1,0 +1,10 @@
+# Pack simulation
+
+A percentage in product information is the probability of at least one print of that grade in one simulated opening. For independent slots with grade probabilities p₁ through pₙ, it is 1 − ∏(1 − pᵢ). Sampling is with replacement inside a grade. Fixed products return each known print once. Only resolved records belonging to the selected checklist are eligible. Missing grades are removed and the remaining slot weights are normalized.
+
+* **KONAMI** indicates an explicitly documented guaranteed slot. [Maximum Gold](https://www.yugioh-card.com/en/products/mago/) specifies five gold-letter Rares and two Premium Gold Rares. This label says nothing about relative scarcity inside a grade.
+* **DOC** indicates a documented single-pack distribution. For [Master Duel](https://outof.games/realms/yu-gi-oh/guides/139-how-to-best-spend-your-yu-gi-oh-master-duel-gems-on-card-packs-whats-worth-it/) the first seven slots use N/R/SR/UR weights of 55/35/7.5/2.5 percent. Slot eight uses 0/90/7.5/2.5. [Selection Packs](https://yugipedia.com/wiki/Selection_Pack) draw eight. [Secret Packs](https://yugipedia.com/wiki/Secret_Pack) draw only the four featured slots here, indicated by 4/8. The four unrelated Master Pack cards, multi-purchase guarantees and pity counters are excluded.
+* **EST** identifies estimates from existing community profiles.
+* **SIM** identifies inferred weights, supplemental checklists, missing grades or an adapted product structure. The five-card OCG model uses the [Basic Pack](https://yugipedia.com/wiki/Basic_Pack) family as a reference. It starts with three common slots, a fourth slot with a 20 percent Super chance and a final weighted slot. These are assumptions across eras. Promos and very small sets can use a single draw. A partial checklist cannot reproduce missing prints or physical box collation.
+
+The same slot model is used in the opener and the info panel. A grade on a Master Duel card does not define a physical foil treatment. The gallery can omit individual-card odds when the underlying checklist is ambiguous.

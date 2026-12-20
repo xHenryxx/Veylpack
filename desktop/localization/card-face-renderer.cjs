@@ -2,7 +2,9 @@ const sharp=require('sharp');const terms=require('./terms.json');
 const path=require('node:path');
 const media=process.env.VEYLPACK_MEDIA;
 const metrics=require('./font-metrics.cjs');
-const fonts=media?readGlyphs():null;
+const published=process.env.VEYLPACK_PUBLISHED;
+const bundled=published&&require('node:fs').existsSync(path.join(published,'card-glyphs.json'))?published:path.join(__dirname,'..','..','public-media');
+const fonts=readGlyphs()||require(path.join(bundled,'card-glyphs.json'));
 function readGlyphs(){
  try{return JSON.parse(require('node:fs').readFileSync(path.join(media,'card-glyphs.json'),'utf8'));}
  catch{return null;}
@@ -108,7 +110,8 @@ async function renderFace({card,translation,sourceBytes,language}){
  const layers=[{input:overlay}];
  const attribute=spell?(type.includes('Spell')?'SPELL':'TRAP'):card.attribute;
  if(['it','fr','de','pt'].includes(language)&&['WIND','WATER','EARTH','FIRE','DARK','LIGHT','DIVINE','SPELL','TRAP'].includes(attribute)){
-  const file=media&&path.join(media,'attributes',language,attribute+'.png');
+  const custom=media&&path.join(media,'attributes',language,attribute+'.png');
+  const file=custom&&require('node:fs').existsSync(custom)?custom:path.join(bundled,'attributes',language,attribute+'.png');
   if(file&&require('node:fs').existsSync(file)){
   // Rebuild the title plate under the transparent margins of the new icon.
   // Interpolate between clear strips on either side of the old medallion.

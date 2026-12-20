@@ -10,7 +10,8 @@ let bytes=0,compact=false;
 const locations=new Map();
 function loc(n){if(!locations.has(n))locations.set(n,gl.getUniformLocation(program,n));return locations.get(n)}
 let program,active,stamp,disabled=false;
-surface.addEventListener('webglcontextrestored',()=>{program=null;active=null;resident.clear();bytes=0;});
+surface.addEventListener('webglcontextlost',event=>{event.preventDefault();disabled=true;});
+surface.addEventListener('webglcontextrestored',()=>{disabled=false;locations.clear();program=null;active=null;resident.clear();bytes=0;});
 function shader(type,src){
  const s=gl.createShader(type);
  gl.shaderSource(s,src);gl.compileShader(s);

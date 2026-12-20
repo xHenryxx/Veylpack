@@ -15,7 +15,10 @@ function include(dir,pattern){
   if(f.isFile()&&pattern.test(f.name))add(dir+'/'+f.name);
  }
 }
-for(const f of ['.gitignore','README.md','CHANGELOG.md','RELEASE.md','LICENSE','THIRD_PARTY.txt',
+for(const f of ['.gitignore','.gitattributes','YGOJSON-LICENSE.txt','desktop/release.pub','AGENTS.md',
+ '.github/workflows/windows.yml','.github/workflows/publish.yml','.github/dependabot.yml','docs/PULL_RATES.md',
+ 'scripts/sign.cjs','scripts/sign.ps1','scripts/records.cjs','scripts/packages.cjs','scripts/private-kit.cjs',
+ 'scripts/release.cjs','scripts/smoke.cjs','scripts/media.cjs','scripts/Update.cs','README.md','CHANGELOG.md','RELEASE.md','LICENSE','THIRD_PARTY.txt',
  'main.js','preload.js','package.json','package-lock.json','assets/icon.png','assets/icon.ico','assets/brand/veylpack.svg',
  'frontend/package.json','frontend/package-lock.json','frontend/index.html','frontend/vite.config.mjs',
  'scripts/Storage.cs','scripts/build-desktop.cjs','scripts/source.cjs','scripts/windows.nsi',
@@ -27,7 +30,7 @@ include('frontend/src/foil',/\.(js|jsx|css|frag)$/);
 include('frontend/src/i18n',/\.(js|jsx|json)$/);
 include('frontend/src/banlist',/\.txt$/);
 include('frontend/public/packs_settings',/^(format_pack_settings|product_pull_rates)\.txt$/);
-include('tests',/^(banlist-dates|card-filters|core|identity|filters-v213|gallery-v226|gallery-v227|localization-v218|pack-collation|pack-rates|performance-v215|presentation|updates-v220|release)\.test\.cjs$/);
+include('tests',/^(banlist-dates|card-filters|core|identity|filters-v213|gallery-v226|gallery-v227|localization-v218|pack-collation|pack-rates|performance-v215|presentation|updates-v220|distribution|release)\.test\.cjs$/);
 const output=zipSync(entries,{level:9,mtime:new Date(2026,0,1)});
 const unpacked=unzipSync(output);
 for(const [file,original] of Object.entries(entries)){

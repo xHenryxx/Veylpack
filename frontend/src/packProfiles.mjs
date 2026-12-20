@@ -72,7 +72,13 @@ const getProfileForPack = (setName, year, productProfiles) =>
 
 const isFixedProduct = (profile, setName = "") => {
   const text = `${profile?.type || ""} ${profile?.source || ""} ${setName}`.toLowerCase();
-  return /\b(starter|structure|deck|preconstructed|fixed|complete)\b/.test(text);
+  if(profile?.market==='MD')return false;
+  return /\b(starter|structure|deck|preconstructed|fixed|complete)\b/.test(text)&&!/\bdeck (build|construction|custom|modification)|deck[ -]builder/.test(text);
 };
 
 export {getFallbackProfile,normalizeName,parseSettingsFile,parseProductPullRates,getProfileForPack,isFixedProduct};
+
+export function productProfile(product,profiles){
+ const year=Number(product.tcg_date?.slice(0,4))||profiles[normalizeName(product.set_name)]?.year||2002;
+ return {...getProfileForPack(product.set_name,year,profiles),market:product.format||'TCG',catalogOnly:!!product.catalogOnly,mdType:product.mdType,incomplete:!!product.coverage};
+}

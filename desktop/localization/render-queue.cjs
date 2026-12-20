@@ -1,3 +1,4 @@
+const faceVersion=process.env.VEYLPACK_MEDIA&&require('node:fs').existsSync(require('node:path').join(process.env.VEYLPACK_MEDIA,'card-glyphs.json'))?'original-face-4':'portable-face-1';
 const {Worker}=require('node:worker_threads');
 const path=require('node:path');const fs=require('node:fs/promises');const {hash}=require('./store.cjs');
 class RenderQueue{
@@ -16,7 +17,7 @@ class RenderQueue{
   if(this.requests.has(key)){if(priority){const index=this.queue.findIndex(j=>j.key===key);if(index>=0)this.queue.unshift(...this.queue.splice(index,1));}return this.requests.get(key);}
   const promise=this.prepare(key,code,card,translation,priority,artId,repair).catch(()=>null).finally(()=>this.requests.delete(key));this.requests.set(key,promise);return promise;
  }
- async prepare(key,code,card,translation,priority,artId,repair){if(this.closed)return null;const source=await this.source(artId);if(!source)return null;const original=await fs.stat(source);const version=hash(JSON.stringify([card.id,artId,translation,original.size,original.mtimeMs,'renderer-4','original-face-4'])).slice(0,20);const target=path.join(this.root,code,'images',`${card.id}-${artId}-${version}.webp`);if(!repair)try{const stat=await fs.stat(target);if(stat.size>500){const file=await fs.open(target,'r');try{const head=Buffer.alloc(12);await file.read(head,0,12,0);if(head.toString('ascii',0,4)==='RIFF'&&head.toString('ascii',8,12)==='WEBP'&&head.readUInt32LE(4)+8===stat.size)return target;}finally{await file.close();}}}catch{}
+ async prepare(key,code,card,translation,priority,artId,repair){if(this.closed)return null;const source=await this.source(artId);if(!source)return null;const original=await fs.stat(source);const version=hash(JSON.stringify([card.id,artId,translation,original.size,original.mtimeMs,'renderer-4',faceVersion])).slice(0,20);const target=path.join(this.root,code,'images',`${card.id}-${artId}-${version}.webp`);if(!repair)try{const stat=await fs.stat(target);if(stat.size>500){const file=await fs.open(target,'r');try{const head=Buffer.alloc(12);await file.read(head,0,12,0);if(head.toString('ascii',0,4)==='RIFF'&&head.toString('ascii',8,12)==='WEBP'&&head.readUInt32LE(4)+8===stat.size)return target;}finally{await file.close();}}}catch{}
   return new Promise(done=>{const job={key,id:target,artId,card,translation,source,target,language:code,done};priority?this.queue.unshift(job):this.queue.push(job);this.tick();});
  }
  // One lazy producer per pack: never enqueue thousands of promises/filesystem calls.
@@ -28,7 +29,7 @@ class RenderQueue{
   await Promise.allSettled([...this.requests].filter(([key])=>JSON.parse(key)[0]===code).map(([,p])=>p));
  }
  async schedule(code,pack,cards){
-  const version=hash(JSON.stringify(['original-face-4',pack.meta.hash,[...cards.keys()]]));
+  const version=hash(JSON.stringify([faceVersion,pack.meta.hash,[...cards.keys()]]));
   if(this.background.get(code)?.version===version)return;
   const state={version,completed:0,total:0,failed:0};this.background.set(code,state);
   const valid=()=>!this.closed&&this.background.get(code)===state;
@@ -39,7 +40,7 @@ class RenderQueue{
   const checkpoint=()=>require('../cache').atomicWrite(file,JSON.stringify({version,ready,signatures}));
   for(const card of cards.values()){
    if(!pack.cards[card.id])continue;
-   const signature=hash(JSON.stringify(['original-face-4',card.type,card.attribute,card.typeline,card.race,pack.cards[card.id]])).slice(0,20);
+   const signature=hash(JSON.stringify([faceVersion,card.type,card.attribute,card.typeline,card.race,pack.cards[card.id]])).slice(0,20);
    signatures[card.id]=signature;
    for(const art of card.card_images?.length?card.card_images:[card]){
     state.total++;const key=card.id+'-'+art.id;
@@ -49,6 +50,7 @@ class RenderQueue{
   }
   if(!valid())return;
   this.faces.set(code,ready);
+  if(this.lazy){this.background.delete(code);return;}
   if(!jobs.length){
    if(!index?.signatures||index.version!==version)await checkpoint();
    if(valid())await require('../profile.cjs').pruneFaces(path.dirname(file),ready);

@@ -39,10 +39,18 @@ import './foil.css';
 
 let atlas;
 function startRenderer(){
- const renderer=new Renderer(),img=new Image();
- if(marksURL)img.src=marksURL;
- const load=marksURL?img.decode().then(()=>createImageBitmap(img)).catch(neutralMarks):Promise.resolve(neutralMarks());
- atlas=load.then(m=>renderer.postMessage({marks:m},[m]));
+ const renderer=new Renderer();
+ // A bitmap decoded from an image on ygo-data: is tainted in the file: document.
+ // Decode the bounded, fixed IPC payload locally to make the transfer origin-clean.
+ atlas=(async()=>{
+   if(marksURL)try{
+     const bytes=await window.electronAPI.foilAtlas();
+     const m=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+     renderer.postMessage({marks:m},[m]);return;
+   }catch(error){console.warn('Using built-in foil pattern',error);}
+   const m=neutralMarks();
+   renderer.postMessage({marks:m},[m]);
+ })();
  return renderer;
 }
 let worker,active,seq=0,scheduled=false;
@@ -93,12 +101,23 @@ function paint(item){
   scheduled=true;requestAnimationFrame(()=>{scheduled=false;pump()});
  }
 }
+let timeout;
+function recover(renderer,error){
+ if(worker!==renderer)return;
+ clearTimeout(timeout);
+ console.warn('Restarting foil renderer',error);
+ const target=active?.target;
+ active=null;worker=null;renderer.terminate();
+ if(target?.visible)pending.add(target);
+ setTimeout(pump,250);
+}
 function pump(){
  if(active||!pending.size)return;
  const item=[...pending].find(x=>x.priority)||pending.values().next().value;
  pending.delete(item);
  if(!worker){
   worker=startRenderer();
+  const renderer=worker;
   worker.onmessage=async({data})=>{
    const job=active;
    if(!job||data.id!==job.id){data.bitmap?.close();return;}
@@ -106,9 +125,11 @@ function pump(){
    if(data.need&&target.visible&&target.key===request.key){
     try{
      request.blob=await bytes(request.key);
-     worker.postMessage(request);return;
+     if(worker===renderer&&active===job)renderer.postMessage(request);return;
     }catch(error){console.warn(error);}
    }
+   if(active!==job)return;
+   try{
    if(data.error)console.warn(data.error);
    if(data.bitmap){
     if(target.visible&&target.key===request.key&&quality()!=='off'){
@@ -124,13 +145,15 @@ function pump(){
     }
     data.bitmap.close();
    }
-   active=null;pump();
+   }finally{clearTimeout(timeout);active=null;pump();}
   };
-  worker.onerror=e=>{console.warn(e.message);active=null;worker.terminate();worker=null;};
+  worker.onerror=worker.onmessageerror=e=>recover(renderer,e.message);
  }
  const width=item.width,request={compact:compact(),id:++seq,seed:item.seed,key:item.key,rarity:item.rarity,layout:item.layout,width,height:Math.round(width*1185/813),tilt:lighting(item)};
  active={id:seq,target:item,request};
- atlas.then(()=>worker.postMessage(request));
+ const renderer=worker;
+ timeout=setTimeout(()=>recover(renderer,'Timeout'),15000);
+ atlas.then(()=>{if(worker===renderer)renderer.postMessage(request);}).catch(e=>recover(renderer,e));
 }
 function copyDrag(t){
  const c=t.drag;

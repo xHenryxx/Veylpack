@@ -24,3 +24,8 @@ desktop/localization/card-glyphs.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+/public-media/
+/private/
+*.pem
+*.dpapi

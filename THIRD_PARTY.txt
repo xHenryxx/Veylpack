@@ -1,6 +1,8 @@
-Veylpack 3.0 • acknowledgements and notices
+Veylpack 3.1 • acknowledgements and notices
 
 Veylpack is an independent fan project, unaffiliated with Konami. GPL-3.0-only applies to the project's original code. No rights in the card game, artwork, translations, scans, trademarks, product packaging, logos or proprietary fonts are granted by the project.
+
+Alegreya SC, Source Serif 4 and Inter are supplied via Fontsource with their SIL Open Font Licenses. Lucide icons are used under ISC and MIT terms. The distribution includes the original notices in public-media/LICENSE-*.txt. Public metadata contains factual print references derived from YGOJSON. See YGOJSON-LICENSE.txt. Veylpack packaging does not relicense third-party work.
 
 Catalog APIs and references
 YGOPRODeck https://ygoprodeck.com/api-guide/ (checklists, card images, translations, DB versions)
@@ -141,7 +143,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-fflate 0.8.2 (MIT)
+fflate 0.8.4 (MIT)
 
 MIT License
 

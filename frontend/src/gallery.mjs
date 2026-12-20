@@ -1,6 +1,6 @@
 import {RARITY_DEFINITIONS as pool,getRarityMeta,normalizeRarityKey as key} from './packMetadata.mjs';
 import {resolvePackModel} from './packCollation.mjs';
-import {normalizeName,isFixedProduct} from './packProfiles.mjs';
+import {normalizeName,isFixedProduct,productProfile} from './packProfiles.mjs';
 export const categories={
  'PREMIUM':{
   'Ultimate Rare':'Ultimate',
@@ -143,6 +143,7 @@ export const official={
 };
 export function rateKind(model,rarity,p,name){
  if(!model||model.repaired.includes(rarity))return 'SIM';
+ if(model.source==='documented_md')return model.family==='featured'?'DOC · 4/8':'DOC';
  if(model.source==='official_slots'&&p===1&&official[name])return 'KONAMI';
  if(model.source==='community_estimate_ygoprog')return 'EST · YGOProG';
  return 'SIM';
@@ -183,8 +184,8 @@ function* compileGallery(db,profiles,buildPool){
  for(const [id,cards] of db?.cardsBySet||[]){
   yield;
   const product=db.productsByName.get(id)||{set_name:cards[0]?.card_sets?.find(s=>s.set_code===cards[0].pulledSetCode)?.set_name||id};
-  const name=product.set_name,profile=profiles[normalizeName(name)];
-  const groups=product.catalogOnly?[]:buildPool(cards.filter(c=>c.source!=="YGOJSON"),name),model=product.catalogOnly?null:resolvePackModel(groups,profile||{},name);
+  const name=product.set_name,profile=productProfile(product,profiles);
+  const groups=buildPool(cards,name),model=resolvePackModel(groups,profile,name);
   const comparable=!product.catalogOnly&&!!product.tcg_date&&cards.length>=20&&!isFixedProduct(profile,name)&&
     !/promo|prize|giveaway|special edition|box set|sneak peek|preview|tournament prize|championship series|duel terminal|advent calendar/i.test(name)&&
     (profile?.type==='core_booster'||['tournament','battle','rarity-collection','gold','mega','speed-tournament','duelist'].includes(model.family));
@@ -201,9 +202,17 @@ function* compileGallery(db,profiles,buildPool){
    sets.get(k).cards.push(card);row.cards.push(card);
   }
   for(const [k,set] of sets){
-   const md=mdOdds(product,set.cards[0].pulledRarity,set.cards.length);
-   if(md){Object.assign(set,md);continue}
-   const r=getRarityMeta(set.cards[0].pulledRarity).name;
+   const r=displayMeta(set.cards[0].pulledRarity).name;
+   if(product.catalogOnly||product.format==='MD'||product.format==='OCG'){
+    const n=groups.find(([a])=>a===r)?.[1]?.length;
+    if(!n)continue;
+    const chance=f=>1-model.slots.reduce((v,s)=>v*(1-(s.probabilities[r]||0)*f)**s.count,1);
+    set.rate=isFixedProduct(profile,name)?1:chance(1);
+    set.kind=rateKind(model,r,set.rate,name);
+    if(!product.coverage)set.single=isFixedProduct(profile,name)?1:chance(1/n);
+    set.source=model.source;
+    continue;
+   }
    const group=groups.find(([a])=>a===r)?.[1];
    if(set.cards.some(c=>c.source==="YGOJSON")||!comparable||!group||model.repaired.includes(r)||rows.get(k).group==='NEW'||r==='Common'&&k!=='common')continue;
    const ids=new Set(set.cards.map(c=>c.id));

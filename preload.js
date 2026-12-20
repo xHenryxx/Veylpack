@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
+  foilAtlas:()=>ipcRenderer.invoke('foil-atlas'),
   foilSource:url=>ipcRenderer.invoke('foil-source',url),
   localizedImage:request=>ipcRenderer.invoke('localized-image',request),
   onLocalizedImage:callback=>{const handler=(_e,status)=>callback(status);ipcRenderer.on('localized-image-ready',handler);return()=>ipcRenderer.removeListener('localized-image-ready',handler);},
@@ -11,6 +12,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   languageRemove:code=>ipcRenderer.invoke('language-remove',code),
   languageCancel:code=>ipcRenderer.invoke('language-cancel',code),
   onLanguageStatus:callback=>{const handler=(_e,status)=>callback(status);ipcRenderer.on('language-status',handler);return()=>ipcRenderer.removeListener('language-status',handler);},
+  onAppUpdate:callback=>{
+    const handler=(_event,data)=>callback(data);
+    ipcRenderer.on('app-update',handler);
+    return ()=>ipcRenderer.removeListener('app-update',handler);
+  },
   startup: ipcRenderer.sendSync('startup-options'),
   operationMode: value=>ipcRenderer.invoke('operation-mode',value),
   support: ()=>ipcRenderer.invoke('support'),

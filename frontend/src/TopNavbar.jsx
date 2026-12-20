@@ -108,7 +108,7 @@ const TopNavbar = ({
       }}
     >
       {/* SINISTRA: tab cambio sezione */}
-      {activePage==='packs'&&<div className="market-bar">{['TCG','OCG','MD'].map(m=><label key={m} title={m==='MD'?'Master Duel':m}><input type="checkbox" checked={markets.includes(m)} onChange={()=>setMarkets(prev=>prev.includes(m)?prev.filter(v=>v!==m):[...prev,m])}/>{m}</label>)}<button aria-label="Rarity Gallery" className="rg-switch"  role="switch" aria-checked={gallery} onClick={toggleGallery}><i/> <span>RARITY GALLERY</span></button></div>}
+      <div className="market-bar" inert={activePage!=='packs'?'':undefined} aria-hidden={activePage!=='packs'}>{['TCG','OCG','MD'].map(m=><label key={m} title={m==='MD'?'Master Duel':m}><input type="checkbox" checked={markets.includes(m)} onChange={()=>setMarkets(prev=>prev.includes(m)?prev.filter(v=>v!==m):[...prev,m])}/>{m}</label>)}<button aria-label="Rarity Gallery" className="rg-switch"  role="switch" aria-checked={gallery} onClick={toggleGallery}><i/> <span>RARITY GALLERY</span></button></div>
       <div className={`app-tabs tabs-${activePage}`} onPointerDown={tabDown} onPointerMove={tabMove} onPointerUp={tabUp} onPointerCancel={tabUp} onLostPointerCapture={tabUp} onClickCapture={(e) => {if (suppressTabClick.current) {suppressTabClick.current = false;e.preventDefault();e.stopPropagation();}}}>
         <button
           className={`app-tab ${activePage === "packs" ? "active" : ""}`}

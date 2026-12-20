@@ -48,4 +48,21 @@ async function obtain(root,name){
  }
  return pending.get(target);
 }
-module.exports={register,obtain};
+let fetching;
+function sync(root,index,notify){
+ if(fetching)return fetching;
+ const work=async()=>{
+  const existing=new Set(await fs.readdir(path.join(root,'covers')).catch(()=>[]));
+  const queue=[...new Set(Object.values(index))].filter(id=>!existing.has(id+'.webp')&&urls.has(id));
+  async function next(){
+   while(queue.length){
+    const id=queue.shift();
+    if(await obtain(root,id+'.webp'))notify(id);
+    await new Promise(resolve=>setTimeout(resolve,300));
+   }
+  }
+  await Promise.all([next(),next()]);
+ };
+ return fetching=work().finally(()=>{fetching=null});
+}
+module.exports={register,obtain,sync};

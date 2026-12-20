@@ -1,7 +1,7 @@
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {app,session}=require('electron');
-module.exports=async function selfTest(win,started) {
+module.exports=async function selfTest(win,started,transfer) {
   // Block main-process requests too, not only renderer traffic.
   global.fetch = async () => { throw new Error('Offline packaged verification'); };
   const output=path.join(app.getPath('userData'),'verification');
@@ -18,6 +18,7 @@ module.exports=async function selfTest(win,started) {
     await until(()=>run(`document.querySelectorAll('.pack-product-tile').length>0`),'product catalog');
     const startupMs=Date.now()-started;
     const mode=await run('document.documentElement.dataset.operation');
+    await transfer;
     const storage=await run('window.electronAPI.getLibraryStats().then(s=>s.storage)');
     if(!storage?.bytes||!storage.runtime||!storage.allocated)throw Error('Windows allocation report unavailable');
     await run("window.electronAPI.operationMode('speed')");
