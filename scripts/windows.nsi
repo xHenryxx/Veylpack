@@ -97,8 +97,8 @@ Section
  SetErrorLevel 1
  Quit
  done:
+ !insertmacro CleanManaged ".previous"
  ${If} $Updating != "1"
-  !insertmacro CleanManaged ".previous"
   IfFileExists "$EXEDIR\Veylpack_Data\offline.json.sig" 0 noKit
   FileOpen $4 "$INSTDIR\offline-source" w
   FileWriteUTF16LE $4 "$EXEDIR\Veylpack_Data"
