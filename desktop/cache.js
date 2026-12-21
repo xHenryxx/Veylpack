@@ -22,6 +22,13 @@ async function atomicWrite(file, data) {
 async function readJson(file, fallback) {
   try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return fallback; }
 }
+// DDS and SDY use WebP inside a URL ending in .jpg.
+function validPicture(bytes) {
+  if(!bytes||bytes.length<100)return false;
+  return (bytes[0]===255&&bytes[1]===216&&bytes.at(-2)===255&&bytes.at(-1)===217)||
+    (bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'&&bytes.readUInt32LE(4)+8===bytes.length)||
+    (bytes.toString('hex',0,8)==='89504e470d0a1a0a'&&bytes.toString('ascii',bytes.length-8,bytes.length-4)==='IEND');
+}
 const list = (value) => Array.isArray(value) ? value : value?.data || [];
 const safeName = (value) => String(value).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(0, 180);
 class DataCache {
@@ -51,8 +58,12 @@ class DataCache {
     return task;
   }
   async ensureImage(type, filename) {
+    if(this.lookup){
+      const file=await this.lookup(type+'/'+filename).catch(()=>null);
+      if(file)return file;
+    }
     if (type !== 'cards' || !/^\d+\.jpg$/.test(filename)) return null;
-    if(this.transfer)await this.transfer;
+
     const key = type+'/'+filename;
     if (this.pendingImages.has(key)) return this.pendingImages.get(key);
     // Visible content gets its own single slot, alongside the sequential background queue.
@@ -82,7 +93,7 @@ class DataCache {
         }
         if (!image) return await response.json();
         const bytes = Buffer.from(await response.arrayBuffer());
-        if (bytes.length < 100 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9) throw new Error('Incomplete JPEG');
+        if (!validPicture(bytes)) throw new Error('Incomplete picture');
         return bytes;
       } catch (error) {
         if (error.missing || attempt === 2) throw error;
@@ -107,7 +118,7 @@ class DataCache {
         const sets = await this.request('https://db.ygoprodeck.com/api/v7/cardsets.php');
         if(!Array.isArray(sets)||!sets.length)throw Error('Invalid product catalog');
         const setsHash=crypto.createHash('sha256').update(JSON.stringify(sets)).digest('hex');
-        if (force || !cards.length || !products.length || manifest.schema!==3 || setsHash!==manifest.setsHash || JSON.stringify(version) !== JSON.stringify(manifest.version)) {
+        if (!cards.length || !products.length || manifest.schema!==3 || setsHash!==manifest.setsHash || JSON.stringify(version) !== JSON.stringify(manifest.version)) {
           const payload = await this.request('https://db.ygoprodeck.com/api/v7/cardinfo.php?misc=yes');
           manifest.setsHash=setsHash;
           if (!Array.isArray(payload.data) || !payload.data.length || !Array.isArray(sets) || !sets.length) throw new Error('Invalid remote database');
@@ -140,7 +151,7 @@ class DataCache {
         const seeded = path.join(this.seed, relative);
         const localStat=await fs.stat(target).catch(()=>null);const local=Boolean(localStat);const info=localStat||await fs.stat(seeded).catch(()=>null);const expected=manifest.images[relative]||(!local?seedImages[relative]:null);
         let valid=!force&&info?.size>100&&expected?.size===info.size&&(!local||expected.mtimeMs===info.mtimeMs);
-        if(!valid){const existing=await fs.readFile(local?target:seeded).catch(()=>null);const digest=existing&&crypto.createHash('sha256').update(existing).digest('hex');valid=existing?.length>100&&existing[0]===0xff&&existing[1]===0xd8&&existing.at(-2)===0xff&&existing.at(-1)===0xd9&&(!expected||expected.sha256===digest);if(valid&&local)manifest.images[relative]={sha256:digest,size:info.size,mtimeMs:info.mtimeMs};}
+        if(!valid){const existing=await fs.readFile(local?target:seeded).catch(()=>null);const digest=existing&&crypto.createHash('sha256').update(existing).digest('hex');valid=validPicture(existing)&&(!expected||expected.sha256===digest);if(valid&&local)manifest.images[relative]={sha256:digest,size:info.size,mtimeMs:info.mtimeMs};}
         let available = valid;
         if (!valid) {
           try {
@@ -182,7 +193,7 @@ class DataCache {
     return this.status;
   }
 }
-module.exports = { DataCache, atomicWrite, readJson };
+module.exports = { DataCache, atomicWrite, readJson, validPicture };
 
 async function displayCard(bytes) {
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return bytes;

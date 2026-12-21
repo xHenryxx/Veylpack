@@ -3,6 +3,8 @@ const fs=require('node:fs'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {verify,hash,allowed,validate,decodePublished,compare,latest}=require('../desktop/distribution.cjs');
 const {version}=require('../package.json');
+const library=require('../desktop/content.json');
+const {blocks}=require('../desktop/installer.cjs');
 const repo='xHenryxx/Veylpack',tag='v'+version;
 const folder=path.resolve('distribution'),pub=path.join(folder,'public');
 const read=f=>fs.readFileSync(f);
@@ -13,7 +15,7 @@ const required=['Veylpack.exe','Veylpack_Setup.exe','Veylpack_Source.zip','packa
 const url='https://github.com/'+repo+'/releases/download/'+tag+'/';
 function describe(file){
  const value=bytes(file);
- return {file,url:url+file,sha256:hash(value),size:value.length};
+ return {file,url:url+file,sha256:hash(value),size:value.length,...(file.endsWith('.exe')?{blocks:blocks(value)}:{})};
 }
 function git(...args){return execFileSync('git',args,{encoding:'utf8'}).trim();}
 function sign(file){
@@ -35,6 +37,8 @@ function checkPackage(p){
 function versionInfo(){
  const info=readSigned('release.json');
  const packages=readSigned('packages.json').packages;
+ if(JSON.stringify(info.library)!==JSON.stringify(library))throw Error('Different published library');
+ for(const a of [library.manifest,...library.files])allowed(a);
  if(info.version!==version||info.commit!==git('rev-parse','HEAD'))throw Error('Different commit or version');
  if(parts.some(id=>!packages.some(p=>p.id===id)))throw Error('Missing packages');
  const wanted=new Set([...required,...packages.map(p=>p.file)]);
@@ -45,6 +49,7 @@ function versionInfo(){
   if(p&&(p.url!==f.url||p.sha256!==f.sha256))throw Error('Different package');
   if(f.url===url+f.file){
    if(hash(bytes(f.file))!==f.sha256||bytes(f.file).length!==f.size)throw Error('File changed');
+   if(f.file.endsWith('.exe')&&JSON.stringify(f.blocks)!==JSON.stringify(blocks(bytes(f.file))))throw Error('Incorrect installer blocks');
    if(p)checkPackage(p);
   }else if(!p)throw Error('Old executable');
  }
@@ -68,7 +73,7 @@ async function prepare(){
  fs.writeFileSync(artifact('packages.json'),JSON.stringify(meta));
  sign('packages.json');
  const files=required.map(describe).concat(meta.packages.map(({file,url,sha256,size})=>({file,url,sha256,size})));
- fs.writeFileSync(artifact('release.json'),JSON.stringify({application:'Veylpack',channel:'release',version,schema:1,commit:git('rev-parse','HEAD'),files}));
+ fs.writeFileSync(artifact('release.json'),JSON.stringify({application:'Veylpack',channel:'release',version,schema:1,commit:git('rev-parse','HEAD'),library,files}));
  sign('release.json');
  versionInfo();
  fs.writeFileSync(artifact('SHA256SUMS.txt'),[...files,describe('release.json'),describe('release.json.sig')].map(f=>f.sha256+'  '+f.file).join('\n')+'\n');

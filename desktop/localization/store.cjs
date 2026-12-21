@@ -35,7 +35,17 @@ class LanguageStore{
  async cancel(code){this.jobs.get(code)?.abort();this.state.jobs[code]={phase:'cancelled'};await this.save();}
  async install(code,{refresh=false}={}){const language=manifest.languages.find(l=>l.code===code&&!l.bundled);if(!language)throw Error('Unsupported language.');if(this.jobs.has(code))return;if(this.packs.has(code)&&!refresh)return this.activate(code);
  const controller=new AbortController();this.jobs.set(code,controller);const previous=this.packs.get(code),dir=path.join(this.root,code);await fs.mkdir(dir,{recursive:true});const partial=path.join(dir,'download.part');let received=0;
- try{try{received=(await fs.stat(partial)).size;}catch{}this.state.jobs[code]={phase:'downloading',received,total:null};await this.save();
+ try{
+ if(!refresh&&this.restore){
+  await this.restore(code);
+  const meta=await read(path.join(dir,'manifest.json'));
+  const bytes=await fs.readFile(path.join(dir,meta.cardsFile));
+  if(hash(bytes)!==meta.hash)throw Error('Incorrect local language');
+  const pack={meta,cards:JSON.parse(bytes)};
+  this.packs.set(code,pack);this.audit(code,pack);this.state.jobs[code]={phase:'complete'};
+  return await this.activate(code);
+ }
+ try{received=(await fs.stat(partial)).size;}catch{}this.state.jobs[code]={phase:'downloading',received,total:null};await this.save();
  const headers={'Accept-Encoding':'identity'};if(received){headers.Range=`bytes=${received}-`;const resume=await read(path.join(dir,'download.json'));if(resume?.etag)headers['If-Range']=resume.etag;}else if(refresh&&previous?.meta.etag)headers['If-None-Match']=previous.meta.etag;
  const response=await this.fetch(language.endpoint,{headers,signal:AbortSignal.any([controller.signal,AbortSignal.timeout(180000)])});if(response.status===304){this.state.jobs[code]={phase:'complete'};await this.save();return;}
  if(!response.ok)throw Error(`Download failed (${response.status}).`);if(response.status!==206)received=0;else if(!response.headers.get('content-range')?.startsWith(`bytes ${received}-`))throw Error('Invalid download resume range.');await write(path.join(dir,'download.json'),{etag:response.headers.get('etag')});

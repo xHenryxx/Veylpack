@@ -45,7 +45,7 @@ function dates(html){
 }
 const wiki=require('./wiki.cjs');
 function load(root){
- for(const file of [path.join(root,'editions.json'),process.env.VEYLPACK_PUBLISHED&&path.join(process.env.VEYLPACK_PUBLISHED,'index.json'),process.env.YGO_TEST&&path.join(__dirname,'editions.json')]){
+ for(const file of [path.join(root,'editions.json'),process.env.YGO_TEST&&path.join(__dirname,'editions.json')]){
   if(!file)continue;
   try{const db=JSON.parse(fs.readFileSync(file,'utf8'));if(db.sets?.length)return db}catch{}
  }

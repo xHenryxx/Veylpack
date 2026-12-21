@@ -75,7 +75,6 @@ function generatedTree(dir,relative='') {
 async function importLegacy(profile,builds) {
   if (!builds.length || !process.versions.electron) return;
   const root=path.join(profile,'ygo-data');
-  const media=path.join(root,'media');
   if(!directDirectory(root))throw Error('Invalid legacy data root');
   const {archive}=builds[0];
   const old=path.join(archive,'frontend','build');
@@ -84,20 +83,6 @@ async function importLegacy(profile,builds) {
   if (!fs.existsSync(path.join(data,'cards.json'))) throw Error('Unreadable legacy catalog');
   await copyMissing(data,root,/^(cards|products|supplemental-cards)\.json$/);
   await copyMissing(source,root,/^editions\.json$/);
-  await copyMissing(source,media,/^(covers|md-types)\.json$/);
-  await copyMissing(path.join(source,'localization'),media,/^card-glyphs\.json$/);
-  for(const code of ['de','fr','it','pt'])await copyMissing(path.join(source,'attributes',code),path.join(media,'attributes',code),/^[A-Z]+\.png$/);
-  for(const folder of ['12_SYMBOLS','25_MONSTER_TYPES','6_SOTTOTIPI','8_TIPOLOGIE','SPELL-TRAP']){
-    await copyMissing(path.join(old,'ui','icons',folder),path.join(media,'icons',folder),/\.png$/i);
-  }
-  const assets=path.join(old,'assets');
-  for(const file of await fs.promises.readdir(assets)){
-    const match=/^(back|marks)-[\w-]+\.(webp|png)$/.exec(file);
-    if(match){
-      const target=path.join(media,match[1]+'.'+match[2]);
-      if(!native.existsSync(target))await atomicWrite(target,await fs.promises.readFile(path.join(assets,file)));
-    }
-  }
   await copyMissing(path.join(source,'covers'),path.join(root,'covers'),/^[a-f0-9]{20}\.webp$/);
   await copyMissing(path.join(data,'products'),path.join(root,'products'),/^[^\\/]+\.jpg$/i);
   await copyMissing(path.join(data,'cards'),path.join(root,'cards'),/^\d+\.(jpg|png)$/);

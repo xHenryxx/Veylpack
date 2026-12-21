@@ -2,14 +2,17 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {app,session}=require('electron');
 module.exports=async function selfTest(win,started,transfer) {
-  // Block main-process requests too, not only renderer traffic.
-  global.fetch = async () => { throw new Error('Offline packaged verification'); };
+  const publicTest=process.env.VEYLPACK_PUBLIC_TEST==='1';
   const output=path.join(app.getPath('userData'),'verification');
   await fs.mkdir(output,{recursive:true});
-  session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_d,cb)=>cb({cancel:true}));
+  const offline=()=>{
+    global.fetch=async()=>{throw new Error('Offline packaged verification');};
+    session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_d,cb)=>cb({cancel:true}));
+  };
+  if(!publicTest)offline();
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const run=code=>win.webContents.executeJavaScript(code,true);
-  const until=async(check,label)=>{for(let i=0;i<200;i++){if(await check())return;await sleep(100);}throw Error('Timed out: '+label);};
+  const until=async(check,label)=>{for(let i=0;i<(publicTest?1200:200);i++){if(await check())return;await sleep(100);}throw Error('Timed out: '+label);};
   const errors=[];
   win.webContents.on('console-message',e=>{if(e.level==='error')errors.push(e.message);});
   try {
@@ -18,7 +21,35 @@ module.exports=async function selfTest(win,started,transfer) {
     await until(()=>run(`document.querySelectorAll('.pack-product-tile').length>0`),'product catalog');
     const startupMs=Date.now()-started;
     const mode=await run('document.documentElement.dataset.operation');
+    await fs.writeFile(path.join(output,'startup.json'),JSON.stringify({startupMs,mode}));
     await transfer;
+    const libraryMs=Date.now()-started;
+    let library=null;
+    if(publicTest){
+      offline();
+      const state=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'ygo-data','library','state.json')));
+      const packs=state.pin.files.filter(p=>/^(card|product)-images-/.test(p.file));
+      if(!state.complete||state.failures.length||!packs.every(p=>state.done.includes(p.sha256)))throw Error('Incomplete library');
+      const status=await run('window.electronAPI.languageStatus()');
+      const langs=status.languages.filter(l=>l.installed).map(l=>l.code);
+      if(langs.length!==5)throw Error('Missing local languages');
+      library={version:state.pin.version,libraryMs,images:packs.length,langs};
+    }
+    const hashes={};
+    const media=path.join(__dirname,'..','public-media');
+    async function inspect(dir){
+      for(const entry of await fs.readdir(dir,{withFileTypes:true})){
+        const source=path.join(dir,entry.name);
+        if(entry.isDirectory())await inspect(source);
+        else hashes[path.relative(media,source).split(path.sep).join('/')]=require('./distribution.cjs').hash(await fs.readFile(source));
+      }
+    }
+    await inspect(media);
+    await fs.writeFile(path.join(output,'artwork.json'),JSON.stringify(hashes));
+    const artwork=Object.keys(hashes).filter(f=>!f.startsWith('attributes/')&&!f.endsWith('.json'));
+    if(artwork.length!==160)throw Error('Incomplete artwork');
+    await run('Promise.all('+JSON.stringify(artwork)+'.map(async file=>{const img=new Image();img.src="ygo-data://media/"+file;await img.decode();if(!img.naturalWidth)throw Error(file);})).then(()=>true)');
+    await run('window.electronAPI.foilAtlas().then(bytes=>createImageBitmap(new Blob([bytes],{type:"image/png"}))).then(m=>{if(m.width!==2048)throw Error("Invalid atlas");m.close();})');
     const storage=await run('window.electronAPI.getLibraryStats().then(s=>s.storage)');
     if(!storage?.bytes||!storage.runtime||!storage.allocated)throw Error('Windows allocation report unavailable');
     await run("window.electronAPI.operationMode('speed')");
@@ -32,6 +63,16 @@ module.exports=async function selfTest(win,started,transfer) {
     await until(()=>run(`Array.from(document.querySelectorAll('.card-grid img')).filter(i=>i.complete&&i.naturalWidth>0).length>=9`),'grid images');
     const images=await run(`Array.from(document.querySelectorAll('.card-grid img')).filter(i=>i.complete&&i.naturalWidth>0).length`);
     await fs.writeFile(path.join(output,'exe.png'),(await win.webContents.capturePage()).toPNG());
+    let material=null;
+    if(publicTest){
+      await run('document.querySelector(".rarity-reveal:not(.active) input")?.click()');
+      await until(()=>run('!!document.querySelector("canvas.material-face[data-backend]")'),'animated material');
+      const frame=()=>run('({...document.querySelector("canvas.material-face[data-backend]").dataset})');
+      material=await frame();
+      await until(async()=>(await frame()).inclination!==material.inclination,'foil movement');
+      await fs.writeFile(path.join(output,'foil.png'),(await win.webContents.capturePage()).toPNG());
+      await run('document.querySelector(".rarity-reveal.active input")?.click()');
+    }
     let edison=null;
     if(process.env.YGO_IMPORT_TEST_FILE){
       const text=await fs.readFile(process.env.YGO_IMPORT_TEST_FILE,'utf8');const ids=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>/^\d+$/.test(s)).map(Number);const expected=Object.fromEntries([...new Set(ids)].map(id=>[id,ids.filter(n=>n===id).length]));await run(`document.querySelector('.action-import').click()`);await sleep(100);
@@ -46,14 +87,19 @@ module.exports=async function selfTest(win,started,transfer) {
     let localization=null;
     if(process.env.YGO_LOCALIZATION_TEST==='1'){
       const initial=await run(`window.electronAPI.languageData()`);if(initial.code!=='en')throw Error('First launch must be English');
-      await run(`window.electronAPI.languageActivate('it')`);await sleep(250);
+      if(publicTest)for(const locale of ['de','fr','pt']){
+        await run('window.electronAPI.languageActivate("'+locale+'")');
+        const result=await run('window.electronAPI.localizedImage({code:"'+locale+'",id:46986414,artId:46986414})');
+        if(!result)throw Error('Missing localized image for '+locale);
+      }
+      await run(`window.electronAPI.languageActivate('it')`);await sleep(publicTest?2700:250);
       const image=await run(`window.electronAPI.localizedImage({code:'it',id:46986414,artId:46986414})`);if(!image)throw Error('Packaged native renderer failed');
       const decoded=await run(`new Promise(resolve=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight});image.onerror=()=>resolve(null);image.src=${JSON.stringify(image)};})`);if(!decoded||decoded.width!==650)throw Error('Localized image failed to decode');
       const spright=await run(`window.electronAPI.localizedImage({code:'it',id:54498517,artId:54498517})`);
       if(!spright)throw Error('Gigantic Spright failed to render');
       localization={spright,language:await run(`document.documentElement.lang`),image,decoded};await fs.writeFile(path.join(output,'localized.png'),(await win.webContents.capturePage()).toPNG());await run(`window.electronAPI.languageActivate('en')`);
     }
-    await fs.writeFile(path.join(output,'result.json'),JSON.stringify({mode,bytes:storage.bytes,allocated:storage.allocated,portable:storage.portable,localization,edison,packaged:app.isPackaged,startupMs,before,after,openedNine:after-before===9,images,offline:true,errors},null,2));
+    await fs.writeFile(path.join(output,'result.json'),JSON.stringify({mode,artwork:artwork.length,material,library,bytes:storage.bytes,allocated:storage.allocated,portable:storage.portable,localization,edison,packaged:app.isPackaged,startupMs,before,after,openedNine:after-before===9,images,offline:true,errors},null,2));
     await sleep(500);
   } catch(e) {await fs.writeFile(path.join(output,'grid.json'),JSON.stringify({errors,grid:await run(`[...document.querySelectorAll('.card-grid img')].map(i=>[i.src,i.naturalWidth])`)}));await fs.writeFile(path.join(output,'error.txt'),e.stack);await fs.writeFile(path.join(output,'error-ui.txt'),await run(`document.body.innerText`).catch(()=>''));app.exit(1);return;}
   app.exit();

@@ -1,4 +1,4 @@
-const faceVersion=process.env.VEYLPACK_MEDIA&&require('node:fs').existsSync(require('node:path').join(process.env.VEYLPACK_MEDIA,'card-glyphs.json'))?'original-face-4':'portable-face-1';
+const faceVersion='original-'+require('../content.json').files.find(f=>f.file==='graphics.zip').sha256;
 const {Worker}=require('node:worker_threads');
 const path=require('node:path');const fs=require('node:fs/promises');const {hash}=require('./store.cjs');
 class RenderQueue{

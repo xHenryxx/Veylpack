@@ -4,11 +4,11 @@ import {cardText,t,locale} from './i18n';
 import LocalizedImage from './i18n/LocalizedImage';
 import {getLocalCardImage,getLocalProductImage} from './offlineYgoData';
 import {categories,indexGallery,matches,finish} from './gallery.mjs';
-const back=window.electronAPI?.startup?.back?'ygo-data://media/back.webp':null;
+const back='ygo-data://media/back.webp';
 import './Gallery.css';
 
 const reverse=new Image();
-if(back){reverse.src=back;reverse.decode().catch(()=>{});}
+reverse.src=back;reverse.decode().catch(()=>{});
 const pct=(v,kind='SIM')=>v>0?kind+' · '+v.toLocaleString(locale(),{style:'percent',maximumFractionDigits:Math.max(2,Math.min(10,-Math.floor(Math.log10(v))))}):'N/D';
 const previous=new Map();
 function pick(row){
@@ -97,7 +97,7 @@ export function Viewer({card,close}){
   return ()=>{el.onpointerdown=null;window.removeEventListener("pointermove",move,true);cancelAnimationFrame(raf);ends.forEach(type=>window.removeEventListener(type,up,type!=='blur'))};
  },[]);
  return createPortal(<div role="dialog" aria-modal="true" className="rg-view" onPointerDown={e=>{if(e.target===e.currentTarget&&e.button===0)close()}} onMouseDown={e=>e.stopPropagation()}>
- <div ref={ref} className="rg-turn"><div className="rg-front" onErrorCapture={e=>{if(e.target instanceof HTMLImageElement && !e.target.dataset.localized)fail(index)}}><Face card={current}/></div><i/><div className="rg-back">{back?<img src={back} alt="" draggable={false}/>:<div className="vp-reverse"><span>▽</span>Veylpack</div>}<i className="back-gloss"/></div></div>
+ <div ref={ref} className="rg-turn"><div className="rg-front" onErrorCapture={e=>{if(e.target instanceof HTMLImageElement && !e.target.dataset.localized)fail(index)}}><Face card={current}/></div><i/><div className="rg-back"><img src={back} alt="" draggable={false}/><i className="back-gloss"/></div></div>
  {arts.length>1&&<div className="rg-arts" role="group" aria-label={t('Illustrazioni della carta')}>
   <button type="button" onClick={()=>step(-1)} aria-label={'← '+t('Illustrazioni della carta')}>‹</button>
   <span aria-live="polite">{t(failed===index?'Immagine non disponibile':'Illustrazioni della carta')} · {index+1} / {arts.length}</span>

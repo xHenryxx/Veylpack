@@ -1,39 +1,7 @@
 import React,{useEffect,useRef} from 'react';
 import Renderer from './engine.worker.js?worker&inline';
-const marksURL=window.electronAPI?.startup?.marks?'ygo-data://media/marks.png':null;
-if(marksURL)document.documentElement.style.setProperty('--stamp','url("'+marksURL+'")');
-function neutralMarks(){
- const canvas=new OffscreenCanvas(1024,1024),ctx=canvas.getContext('2d');
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='white';
- ctx.font='bold 260px Segoe UI';ctx.fillText('25',256,245);
- ctx.font='bold 180px Segoe UI';ctx.fillText('10000',768,245,500);
- // Original line work for fresh profiles. No proprietary mark is shipped.
- ctx.save();ctx.translate(0,512);
- ctx.strokeStyle='#fff';ctx.lineCap='round';
- for(const [start,count] of [[0,14],[512,7]]){
-  const pitch=512/count;
-  ctx.lineWidth=pitch*.043;
-  for(let col=0;col<count;col++){
-   const x=start+col*pitch;
-   ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,512);ctx.stroke();
-   for(let j=0;j<20;j++){
-    const y=j*pitch*.73;
-    const px=x+pitch*.5,py=y+pitch*.38;
-    ctx.beginPath();
-    switch((j*7+col*13+(j%3)*col)%5){
-     case 0:ctx.ellipse(px,py,pitch*.3,pitch*.12,0,0,Math.PI*2);ctx.moveTo(px,py);ctx.arc(px,py,pitch*.083,0,Math.PI*2);break;
-     case 1:ctx.moveTo(px,py-pitch*.22);ctx.lineTo(px,py+pitch*.24);ctx.moveTo(px-pitch*.23,py);ctx.lineTo(px+pitch*.23,py);ctx.moveTo(px,py);ctx.arc(px,py-pitch*.18,pitch*.096,0,Math.PI*2);break;
-     case 2:ctx.moveTo(px-pitch*.34,py);ctx.quadraticCurveTo(px,py-pitch*.34,px+pitch*.3,py);ctx.lineTo(px-pitch*.18,py+pitch*.19);break;
-     case 3:ctx.rect(px-pitch*.27,py-pitch*.12,pitch*.54,pitch*.24);break;
-     default:ctx.moveTo(px-pitch*.25,py-pitch*.13);ctx.lineTo(px,py+pitch*.15);ctx.lineTo(px+pitch*.25,py-pitch*.13);
-    }
-    ctx.stroke();
-   }
-  }
- }
- ctx.restore();
- return canvas.transferToImageBitmap();
-}
+const marksURL='ygo-data://media/marks.png';
+document.documentElement.style.setProperty('--stamp','url("'+marksURL+'")');
 import {geometry,profiles,seedFor} from './materials';
 import './foil.css';
 
@@ -43,13 +11,11 @@ function startRenderer(){
  // A bitmap decoded from an image on ygo-data: is tainted in the file: document.
  // Decode the bounded, fixed IPC payload locally to make the transfer origin-clean.
  atlas=(async()=>{
-   if(marksURL)try{
+   try{
      const bytes=await window.electronAPI.foilAtlas();
      const m=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
      renderer.postMessage({marks:m},[m]);return;
-   }catch(error){console.warn('Using built-in foil pattern',error);}
-   const m=neutralMarks();
-   renderer.postMessage({marks:m},[m]);
+   }catch(error){console.error('Original foil atlas unavailable',error);}
  })();
  return renderer;
 }

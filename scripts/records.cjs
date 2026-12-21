@@ -9,8 +9,8 @@ const bytes=value=>Buffer.isBuffer(value)?value:Buffer.from(JSON.stringify(value
 function writer(dir,offline){
 fs.mkdirSync(dir,{recursive:true});
 const packages=[];
-function build(id,depends,produce){
- let part=0,length=0,all=[],records=[];
+function build(id,depends,produce,start=0){
+ let part=start,length=0,all=[],records=[];
  const emit=()=>{
   if(!length)return;
   const data=Buffer.concat(all),hash=digest(data),file=id+'-'+part+++'-'+hash.slice(0,16)+'.vpk';

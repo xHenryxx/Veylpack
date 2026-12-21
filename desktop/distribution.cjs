@@ -19,6 +19,12 @@ function verify(data,sig,channel='release',key=require('node:fs').readFileSync(p
 function allowed(item){
  const {file,size,url,sha256}=item;
  if(!Number.isSafeInteger(size)||size<=0||size>512*1024*1024||!/^[a-f0-9]{64}$/.test(sha256))throw Error('Invalid size or digest');
+ const tag=url?.slice(origin.length).split('/')[1];
+ if(tag?.startsWith('library-')){
+  if(!semver.test(tag.slice(8))||url!==origin+'download/'+tag+'/'+file||
+    !/^(?:library\.json\.gz|graphics\.zip|(?:card-images|product-images|catalog|lang-(?:en|it|fr|de|pt))-\d+-[a-f0-9]{16}\.vpk)$/.test(file))throw Error('Untrusted library address');
+  return;
+ }
  if(!/^(?:Veylpack(?:_Setup)?\.exe|Veylpack_Source\.zip|packages\.json(?:\.sig)?|(?:catalog|assets|lang-(?:en|it|fr|de|pt))-\d+-[a-f0-9]{16}\.vpk)$/.test(file))throw Error('Unknown asset');
  const version=url?.slice(origin.length).split('/')[1]?.slice(1);
  if(!semver.test(version)||url!==origin+'download/v'+version+'/'+file)throw Error('Untrusted release address');
@@ -186,4 +192,4 @@ async function syncPublic(root,release){
  }
  return true;
 }
-module.exports={hash,verify,allowed,compare,latest,download,parallel,delta,unpack,validate,syncPublic,decodePublished};
+module.exports={request,hash,verify,allowed,compare,latest,download,parallel,delta,unpack,validate,syncPublic,decodePublished};

@@ -1,16 +1,19 @@
-Veylpack 3.1 • acknowledgements and notices
+Veylpack 3.2 • acknowledgements and notices
 
 Veylpack is an independent fan project, unaffiliated with Konami. GPL-3.0-only applies to the project's original code. No rights in the card game, artwork, translations, scans, trademarks, product packaging, logos or proprietary fonts are granted by the project.
 
-Alegreya SC, Source Serif 4 and Inter are supplied via Fontsource with their SIL Open Font Licenses. Lucide icons are used under ISC and MIT terms. The distribution includes the original notices in public-media/LICENSE-*.txt. Public metadata contains factual print references derived from YGOJSON. See YGOJSON-LICENSE.txt. Veylpack packaging does not relicense third-party work.
+Yu-Gi-Oh! and the associated cards, illustrations, packaging, card back, symbols, wordmarks and promotional marks belong to their respective owners, including Studio Dice, SHUEISHA, TV TOKYO and KONAMI. The original application graphics include the provided icons, emblems, holographic masks, Millennium and Pharaoh's motifs and anniversary marks. The prepared card lettering includes Matrix and ITC Stone Serif designs. Font and type design rights remain with their respective owners. Interface typography uses the Windows system stack.
+
+YGOJSON regional records and available localized card text accompany the public library. See YGOJSON-LICENSE.txt. Veylpack packaging does not relicense third-party work.
 
 Catalog APIs and references
 YGOPRODeck https://ygoprodeck.com/api-guide/ (checklists, card images, translations, DB versions)
-YGOJSON https://github.com/iconmaster5326/YGOJSON (regional and print metadata)
+YGOJSON https://github.com/iconmaster5326/YGOJSON (regional records, print metadata and supplemental translations)
 Yugipedia contributors https://yugipedia.com/wiki/Rarity https://yugipedia.com/wiki/Secret_Pack https://yugipedia.com/wiki/Selection_Pack
 Yu-Gi-Oh! Wiki contributors https://yugioh.fandom.com/wiki/Category:TCG_Booster_Packs
 YGOResources https://db.ygoresources.com/ (supplementary translations)
 Konami https://www.db.yugioh-card.com/ https://www.yugioh-card.com/en/products/ (dates and announcements)
+Technical references include Project Ignis / EDOPro, DuelingBook and Armytille's EDOPro HD Pics Downloader https://github.com/Armytille/EDOPro-HD-Pics-Downloader
 Historical format ID and limit references follow the Project Ignis lflist conventions. Pack rules are independent models with estimates including YGOProG community profiles. URLs are references only. Media rights remain with their respective owners. Wiki text where applicable is subject to the contributor licenses of the linked sites. Consult the corresponding file page for the rights of an individual image.
 
 The Electron binary carries LICENSE.electron.txt and LICENSES.chromium.html. Electron sources and versioned binary notices: https://github.com/electron/electron/releases/tag/v45.5.0

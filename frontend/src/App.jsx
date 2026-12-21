@@ -31,9 +31,8 @@ import {
 const getLimitationIconSrc = (value, forbidden=false) => {
   const number=Number(value);
   if(!forbidden && !Number.isInteger(number))return null;
-  const text=forbidden?'×':number;
-  const color=forbidden?'#b53150':number===1?'#e06b36':'#5647ae';
-  return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="22" fill="'+color+'" stroke="white" stroke-width="2"/><text x="24" y="33" font-family="Segoe UI" text-anchor="middle" fill="white" font-size="'+(number>=100?19:27)+'" font-weight="bold">'+text+'</text></svg>');
+  if(!forbidden&&(number<1||number>100))return null;
+  return 'ygo-data://media/limits/'+(forbidden?'forbidden':number)+'.png';
 };
 import modernBanlistUrl from "./banlist/MODERN.txt?url";
 import genesysBanlistUrl from "./banlist/GENESYS.txt?url";

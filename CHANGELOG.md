@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.0
+
+* Restored the original card lettering, attribute emblems, deck icons, banlist badges, back, watermark atlas and animated rarity materials. The installer and standalone launcher share these resources on every PC.
+* Start with a precompiled 14,735-card database, 569 TCG cover images and five language packs. Regional covers and 14,907 card images including alternative artwork download in the background. Keep Veylpack open for the initial transfer of about 2.6 GB.
+* Added more than 8,500 localized records across Italian, French, German and Portuguese. Corrected English Pendulum text in 283 entries per language. Cards with no available translation retain the English text.
+* Signed, versioned data packs reuse unchanged files. The updater can rebuild the next Windows installer or launcher from unchanged local blocks and verified byte ranges. Existing collections remain in place.
+
+[Windows installer](https://github.com/xHenryxx/Veylpack/releases/download/v3.2.0/Veylpack_Setup.exe) · [Standalone launcher](https://github.com/xHenryxx/Veylpack/releases/download/v3.2.0/Veylpack.exe) · [Source archive](https://github.com/xHenryxx/Veylpack/releases/download/v3.2.0/Veylpack_Source.zip)
+
+Independent fan project. All respective rights and source credits are listed in [THIRD_PARTY.txt](https://github.com/xHenryxx/Veylpack/blob/v3.2.0/THIRD_PARTY.txt). The Windows binaries use signed manifests and have no Authenticode certificate.
+
 ## 3.1.0
 
 * Restored animated foils on migrated Windows profiles. Added bundled open fonts, card emblems, interface icons and original watermark patterns.

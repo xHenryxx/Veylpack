@@ -1,37 +1,14 @@
 const sharp=require('sharp');const terms=require('./terms.json');
 const path=require('node:path');
-const media=process.env.VEYLPACK_MEDIA;
-const metrics=require('./font-metrics.cjs');
-const published=process.env.VEYLPACK_PUBLISHED;
-const bundled=published&&require('node:fs').existsSync(path.join(published,'card-glyphs.json'))?published:path.join(__dirname,'..','..','public-media');
-const fonts=readGlyphs()||require(path.join(bundled,'card-glyphs.json'));
-function readGlyphs(){
- try{return JSON.parse(require('node:fs').readFileSync(path.join(media,'card-glyphs.json'),'utf8'));}
- catch{return null;}
-}
-function fallbackRole(role){
- return role==='FLAVOURTEXT'?'italic':role==='KIND'?'bold':'normal';
-}
-function fallbackText(text,role){
- return ['NAME','KIND'].includes(role)?String(text).toUpperCase():text;
-}
-function fallbackSize(size,role){
- return role==='NAME'?size*.77:size;
-}
-
+const bundled=path.join(__dirname,'..','..','public-media');
+const fonts=require('../../public-media/card-glyphs.json');
 function glyph(font,c){return font.g[c]||font.g[c.normalize('NFD')[0]]||font.g['?'];}
 function width(text,size,role){
- if(!fonts?.[role])return metrics.width(fallbackText(text,role),fallbackSize(size,role),fallbackRole(role));
  const font=fonts[role];let n=0;
  for(const c of text)n+=glyph(font,c)[0];
  return n*size/font.em;
 }
 function ink(text,x,y,size,role,max,color='#090909',gap=0){
- if(!fonts?.[role]){
-  const escaped=fallbackText(text,role).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  const stretch=Math.min(1,max/Math.max(1,width(text,size,role)+gap*(text.split(' ').length-1)));
-  return '<text transform="translate('+x+' '+y+') scale('+stretch+' 1)" font-family="Times New Roman, serif" font-size="'+fallbackSize(size,role)+'" font-weight="'+(role==='KIND'?700:400)+'" font-style="'+(role==='FLAVOURTEXT'?'italic':'normal')+'" word-spacing="'+gap+'" fill="'+color+'">'+escaped+'</text>';
- }
  const font=fonts[role],sy=size/font.em;
  let advance=0,paths='';
  for(const c of text){
@@ -110,9 +87,7 @@ async function renderFace({card,translation,sourceBytes,language}){
  const layers=[{input:overlay}];
  const attribute=spell?(type.includes('Spell')?'SPELL':'TRAP'):card.attribute;
  if(['it','fr','de','pt'].includes(language)&&['WIND','WATER','EARTH','FIRE','DARK','LIGHT','DIVINE','SPELL','TRAP'].includes(attribute)){
-  const custom=media&&path.join(media,'attributes',language,attribute+'.png');
-  const file=custom&&require('node:fs').existsSync(custom)?custom:path.join(bundled,'attributes',language,attribute+'.png');
-  if(file&&require('node:fs').existsSync(file)){
+  const file=path.join(bundled,'attributes',language,attribute+'.png');
   // Rebuild the title plate under the transparent margins of the new icon.
   // Interpolate between clear strips on either side of the old medallion.
   for(let y=49;y<=131;y++)for(let x=676;x<=759;x++){
@@ -131,14 +106,6 @@ async function renderFace({card,translation,sourceBytes,language}){
   icons.set(file,input);
   }
   layers.push({input:icons.get(file),left:679,top:51});
-  } else {
-   const translated=term(attribute);
-   const name=String(translated).replace(/[^\p{L} -]/gu,'').toUpperCase();
-   if(name&&name!==attribute){
-    const text=ink(name,3,14,13,'KIND',69,'white');
-    layers.push({input:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="75" height="19"><rect width="75" height="19" rx="8" fill="#17172d"/>'+text+'</svg>'),left:681,top:53});
-   }
-  }
  }
  require('../print-band.cjs')(raw,{width:W,height:H,channels:4});
  const composed=await sharp(raw,{raw:{width:W,height:H,channels:4}}).composite(layers).raw().toBuffer();const image=await sharp(composed,{raw:{width:W,height:H,channels:4}}).resize(650,948).webp({quality:94,effort:1}).toBuffer();return {image,edited,fontSize:layout.size};

@@ -99,8 +99,6 @@ body .deck-workspace .card-inspector{min-width:0;overflow-x:hidden!important;ove
 .pack-pool-popover .pool-preview strong{height:4.2em;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;width:100%}
 .missing-cover{height:calc(clamp(140px,12vw,320px)*var(--content-scale));aspect-ratio:.69;display:grid;align-content:center;justify-items:center;gap:.6em;background:linear-gradient(150deg,#313054,#17162b);border:1px dashed #78719a;border-radius:8px;color:#acaacc}
 
-.vp-reverse{background:radial-gradient(ellipse at 60% 44%,#4c3578,transparent 58%),repeating-radial-gradient(ellipse at 40% 55%,#16152d 0 7px,#393466 8px,#191837 10px);box-shadow:inset 0 0 0 10px #18132a,inset 0 0 0 12px #9683de;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;height:100%;color:#e3ddff;font:600 36px 'Segoe UI';letter-spacing:.04em}
-.vp-reverse span{font-size:100px;color:#8ce5e7}
 
 .rg-arts{position:absolute;bottom:2.1dvh;display:flex;align-items:center;gap:12px;padding:3px;border:1px solid #bba8ff55;background:#171931f5;color:#e3ddff;border-radius:22px;font-size:clamp(11px,1.55dvh,15px);font-variant-numeric:tabular-nums}
 .rg-arts button{border:0;border-radius:50%;width:clamp(26px,4.2dvh,36px);aspect-ratio:1;background:#bbb0f426;color:inherit;font:23px/1 system-ui;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}

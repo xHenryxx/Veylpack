@@ -27,6 +27,18 @@ jobs:
           $pass = gh api "repos/$repo/actions/workflows/windows.yml/runs?head_sha=$sha&event=push&status=success" | ConvertFrom-Json
           if (-not ($pass.workflow_runs | Where-Object { $_.head_branch -eq 'main' -and $_.head_sha -eq $sha })) {throw 'No successful Windows run for this commit'}
           $tag = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $pin = Get-Content desktop/content.json -Raw | ConvertFrom-Json
+          $libraries = @{}
+          foreach ($part in @($pin.manifest) + @($pin.files)) {
+            if ($part.url -cnotmatch '^https://github\.com/xHenryxx/Veylpack/releases/download/(library-\d+\.\d+\.\d+)/') {throw 'Unexpected library address'}
+            $label = $Matches[1]
+            if (-not $libraries.ContainsKey($label)) {
+              $libraries[$label] = gh api "repos/$repo/releases/tags/$label" | ConvertFrom-Json
+              if ($LASTEXITCODE -or $libraries[$label].draft) {throw 'Library is unavailable'}
+            }
+            $asset = @($libraries[$label].assets | Where-Object { $_.name -ceq $part.file })
+            if ($asset.Count -ne 1 -or $asset[0].size -ne $part.size -or $asset[0].digest -cne "sha256:$($part.sha256)") {throw "Unverified library item $($part.file)"}
+          }
           $releases = gh api "repos/$repo/releases" | ConvertFrom-Json
           $draft = @($releases | Where-Object { $_.draft -and $_.tag_name -eq $tag -and $_.target_commitish -eq $sha })
           if ($draft.Count -ne 1) {throw 'Expected one verified draft'}

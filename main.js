@@ -57,17 +57,9 @@ function startupLanguage(){
  const code=readJsonSafe(path.join(profile,'ygo-data','languages','state.json'),{}).active;
  return ['it','fr','pt','de'].includes(code)?code:'en';
 }
-const mediaDir = path.join(profile,'ygo-data','media');
-process.env.VEYLPACK_MEDIA=mediaDir;
 const updater=require('./desktop/updater.cjs');
 const builtInMedia=path.join(__dirname,'public-media');
-function mediaPath(file){
- const privateFile=safeJoin(mediaDir,file);
- if(fs.existsSync(privateFile))return privateFile;
- const published=publishedDir&&safeJoin(publishedDir,file);
- return published&&fs.existsSync(published)?published:safeJoin(builtInMedia,file);
-}
-const readMedia = file => readJsonSafe(path.join(mediaDir,file),{});
+const mediaPath=file=>safeJoin(builtInMedia,file);
 const getSeedPacksSettingsDir = () => path.join(getBuildDir(), 'packs_settings');
 const getDynamicBanlistDir = () => path.join(app.getPath('userData'), 'dynamic-banlists');
 
@@ -114,11 +106,12 @@ function registerLocalDataProtocol() {
       const type = rawUrl.hostname;
       const fileName = decodeURIComponent(rawUrl.pathname.replace(/^\/+/, ''));
 
-      if(type==='media' && /^(?:back\.webp|marks\.png|icons\/[\w-]+\/[\p{L}\w -]+\.png)$/u.test(fileName)){
+      if(type==='media' && /^(?:back\.webp|marks\.png|limits\/(?:forbidden|[1-9]\d?|100)\.png|icons\/[\w-]+\/[\p{L}\w -]+\.png)$/u.test(fileName)){
         callback({path:mediaPath(fileName)});return;
       }
       if(type==='covers'&&/^[a-f0-9]{20}\.webp$/.test(fileName)){
-        const cover=await require('./desktop/covers.cjs').obtain(getUserDataDir(),fileName);
+        const cover=await dataCache?.lookup?.('covers/'+fileName).catch(()=>null)
+          ||await require('./desktop/covers.cjs').obtain(getUserDataDir(),fileName);
         callback(cover?{path:cover}:{error:-6});return;
       }
       if (!['cards', 'products'].includes(type) || !fileName) {
@@ -287,15 +280,6 @@ async function updateDynamicBanlists() {
   return { banlists, lastChecked };
 }
 
-let publishedDir;
-function reloadPackages(){
- const dir=path.join(getUserDataDir(),'published');
- const {sha256}=readJsonSafe(path.join(dir,'state.json'),{});
- if(!/^[a-f0-9]{64}$/.test(sha256))return;
- publishedDir=path.join(dir,sha256);
- process.env.VEYLPACK_PUBLISHED=publishedDir;
-}
-reloadPackages();
 const {RenderQueue}=require('./desktop/localization/render-queue.cjs');
 app.whenReady().then(async () => {
   if (!instanceLock) return;
@@ -307,12 +291,24 @@ app.whenReady().then(async () => {
   dataCache = new DataCache(getUserDataDir(), getSeedDataDir(), status => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('cache-status', status);
   });
-  if(process.env.YGO_SELF_TEST==='1')global.fetch=async()=>{throw new Error('Offline packaged verification');};
-  const kit=process.env.YGO_KIT_PATH||(!customProfile&&await fsp.readFile(path.join(local,'Veylpack','offline-source'),'utf16le').catch(()=>''));
-  const transfer=kit&&await require('./desktop/offline-kit.cjs').bootstrap(getUserDataDir(),kit,s=>dataCache.emit({phase:'installing',...s})).catch(e=>{console.warn(e.message);return null});
-  if(transfer)dataCache.transfer=transfer.finish.catch(console.warn).finally(()=>{dataCache.transfer=null;dataCache.emit({phase:'complete',coverReady:true});});
+  const selfTest=process.env.YGO_SELF_TEST==='1';
+  const publicTest=selfTest&&process.env.VEYLPACK_PUBLIC_TEST==='1';
+  if(selfTest&&!publicTest)global.fetch=async()=>{throw new Error('Offline packaged verification');};
+  if(!process.env.YGO_TEST&&(!selfTest||publicTest)){
+    try{
+      const library=await require('./desktop/library.cjs').bootstrap(getUserDataDir(),s=>dataCache.emit(s));
+      dataCache.central=true;
+      if(library){
+        dataCache.lookup=library.ensure;
+        dataCache.transfer=library.finish.then(()=>dataCache.emit({phase:'complete',coverReady:true}),
+          error=>{console.warn(error.message);dataCache.emit({phase:'partial',failures:1,coverReady:true});}
+        ).finally(()=>{dataCache.lookup=null;});
+      }
+    }catch(error){console.warn('Retaining installed catalog',error.message);}
+  }
   languages=new LanguageStore(getUserDataDir(),status=>{for(const win of BrowserWindow.getAllWindows())win.webContents.send('language-status',status);});
   const cardsLoaded=dataCache.read('cards.json');
+  if(dataCache.central)languages.restore=code=>require('./desktop/library.cjs').restoreLanguage(getUserDataDir(),code);
   await languages.init();
   catalogCards=await cardsLoaded;
   languageCards=new Map(normalizePayloadArray(catalogCards).map(c=>[c.id,c]));
@@ -345,9 +341,7 @@ app.whenReady().then(async () => {
   if (!process.env.YGO_TEST && !process.env.YGO_SELF_TEST) {
     mainWindow.webContents.once('did-finish-load',async()=>{
       const send=(event,value)=>{if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send(event,value);};
-      if(!customProfile)updater.check(app,getUserDataDir(),s=>send('app-update',s),()=>{
-        reloadPackages();send('editions-changed');
-      }).catch(e=>console.warn('Keeping installed release:',e.message));
+      if(!customProfile)updater.check(app,getUserDataDir(),s=>send('app-update',s)).catch(e=>console.warn('Keeping installed release:',e.message));
       await dataCache.transfer;
       refreshCatalog(false).catch(console.warn);
     });
@@ -397,7 +391,7 @@ ipcMain.handle('read-ygo-offline-data', async () => {
 
   return {
     cards,
-    editions:require('./desktop/editions.cjs').client(userDir,readMedia('covers.json')),
+    editions:require('./desktop/editions.cjs').client(userDir,{}),
     products,
     meta: {
       cardsUpdatedAt: cardsPayload?.updatedAt || cardsPayload?.meta?.updatedAt || null,
@@ -426,11 +420,26 @@ ipcMain.handle('open-ygo-data-folder', async () => {
 ipcMain.handle('update-dynamic-banlists', async () => updateDynamicBanlists());
 ipcMain.handle('update-ygo-offline-data', () => refreshCatalog(true));
 async function refreshCatalog(manual){
+  await dataCache.transfer;
+  if(dataCache.central){
+    if(!manual)return dataCache.status;
+    const library=await require('./desktop/library.cjs').bootstrap(getUserDataDir(),s=>dataCache.emit(s),undefined,true);
+    if(library){
+      dataCache.lookup=library.ensure;
+      dataCache.transfer=library.finish.finally(()=>{dataCache.lookup=null;});
+      try{await dataCache.transfer;dataCache.emit({phase:'complete',coverReady:true,failures:0});}
+      catch(e){dataCache.emit({phase:'partial',coverReady:true,failures:1});}
+      finally{dataCache.transfer=null;}
+    }
+    await languages.supplements.updateInstalled([...languages.packs.keys()]);
+    if(!customProfile)await updater.check(app,getUserDataDir(),s=>mainWindow?.webContents.send('app-update',s));
+    return dataCache.status;
+  }
   const editions = require('./desktop/editions.cjs').refresh(getUserDataDir()).then(changed=>{
     if(changed && mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('editions-changed');
   }).catch(console.warn);
   editions.then(()=>{
-    const extra=require('./desktop/editions.cjs').client(getUserDataDir(),readMedia('covers.json'));
+    const extra=require('./desktop/editions.cjs').client(getUserDataDir(),{});
     return require('./desktop/covers.cjs').sync(getUserDataDir(),extra.covers,()=>{
       if(mainWindow&&!mainWindow.isDestroyed()) mainWindow.webContents.send('cache-status',{...dataCache.status,coverReady:true});
     });
@@ -464,7 +473,7 @@ ipcMain.handle('finish-close', async () => { await Promise.all([sessionWrites,mo
 
 ipcMain.handle('support',()=>shell.openExternal('https://ko-fi.com/xhenryx'));
 ipcMain.on('startup-options',event=>{
-  event.returnValue={mode,language:startupLanguage(),media:fs.existsSync(mediaPath('icons')),back:fs.existsSync(path.join(mediaDir,'back.webp')),marks:fs.existsSync(mediaPath('marks.png'))};
+  event.returnValue={mode,language:startupLanguage(),media:fs.existsSync(mediaPath('icons')),back:fs.existsSync(mediaPath('back.webp')),marks:fs.existsSync(mediaPath('marks.png'))};
 });
 let modeChange=Promise.resolve();
 ipcMain.handle('operation-mode',(_event,value)=>{
@@ -501,7 +510,7 @@ ipcMain.handle('supplement-historical',async(_event,{folder,requests=[]}={})=>{
 ipcMain.handle('language-status',()=>({...languages.status(),images:Object.fromEntries(imageQueue.background)}));
 ipcMain.handle('language-data',()=>{
  const data=languages.data();
- return {...data,dictionary:publishedDir&&readJsonSafe(path.join(publishedDir,'dictionaries.json'),{})[data.code]};
+ return data;
 });
 ipcMain.handle('language-activate',(_e,code)=>languages.activate(code));
 ipcMain.handle('language-install',(_e,code)=>{languages.install(code).catch(()=>{});return true;});

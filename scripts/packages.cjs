@@ -1,8 +1,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const {version}=require('../package.json');
 const languages=['en','de','fr','it','pt'];
-// This build never reads a Windows profile. Only public YGOJSON identifiers
-// and generated free media are accepted. Source scans and card text are excluded.
+// Compatibility packages for installed 3.1 clients. The independent, signed
+// library carries full published text, illustrations and versioned artwork.
 const dir=path.resolve('distribution/public');
 const {packages,build,key,read}=require('./records.cjs').writer(dir,false);
 const buffer=fs.readFileSync('build-cache/public-ygojson.zip');

@@ -98,15 +98,11 @@ Section
  Quit
  done:
  !insertmacro CleanManaged ".previous"
- ${If} $Updating != "1"
-  IfFileExists "$EXEDIR\Veylpack_Data\offline.json.sig" 0 noKit
-  FileOpen $4 "$INSTDIR\offline-source" w
-  FileWriteUTF16LE $4 "$EXEDIR\Veylpack_Data"
-  FileClose $4
-  noKit:
- ${EndIf}
  SetOutPath "$INSTDIR\app"
 !ifdef SETUP
+ ; The verified installer supplies unchanged blocks to the next upgrade.
+ CreateDirectory "$INSTDIR\updates"
+ System::Call 'kernel32::CopyFileW(w "$EXEPATH", w "$INSTDIR\updates\setup.base", i 0) i.r1'
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  CreateShortcut "$DESKTOP\Veylpack.lnk" "$INSTDIR\app\Veylpack.exe"
  CreateShortcut "$SMPROGRAMS\Veylpack.lnk" "$INSTDIR\app\Veylpack.exe"
@@ -146,6 +142,7 @@ Section "Uninstall"
  MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "Permanently delete your collection, saved session, preferences, downloads and all local Veylpack data? Choose No to keep them." /SD IDNO IDNO keep
  RMDir /r "$INSTDIR\profile"
  keep:
+ Delete "$INSTDIR\updates\setup.base"
  Delete "$INSTDIR\offline-source"
  Delete "$INSTDIR\Uninstall.exe"
  RMDir "$INSTDIR"

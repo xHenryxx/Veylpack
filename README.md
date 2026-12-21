@@ -10,9 +10,11 @@ Run **Veylpack_Setup.exe** for a per-user installation with a Desktop shortcut. 
 
 [Download the Windows installer](https://github.com/xHenryxx/Veylpack/releases/latest/download/Veylpack_Setup.exe) or [browse releases](https://github.com/xHenryxx/Veylpack/releases). The standalone launcher shares its runtime and user profile with the installer.
 
-The public app obtains English card data and images directly from their providers. The catalog becomes usable while images continue to cache. Keep Veylpack open to finish offline access. Only products with available packaging images appear in PACKS. Checklists without covers remain searchable in the Rarity Gallery. Select TCG, OCG or MD above the product list. [How simulated draws work](docs/PULL_RATES.md).
+The Windows installer and launcher include the same original Veylpack graphics, precompiled English catalog, TCG cover starter, and five language modules. No font installation or additional kit is required. Leave the app open during the first online session to cache regional packaging and card illustrations (about 2.6 GB). Completed packs are retained when a transfer is interrupted. Visible cards have priority. After the transfer the catalog and opening simulator work offline.
 
-Each copy added to the main or extra deck becomes gray in the pool. Rarity display, sort, language and performance preferences survive restarts. Additional card translations are retrieved in Settings. Localized faces render when viewed and reuse the artwork on disk. A missing translation falls back to English.
+Select TCG, OCG or MD above the product list. Only products with available packaging images appear in PACKS. Checklists without covers remain searchable in the Rarity Gallery. [How simulated draws work](docs/PULL_RATES.md).
+
+Each copy added to the main or extra deck becomes gray in the pool. Rarity display, sort, language and performance preferences survive restarts. Switch between English, Italian, French, German and Portuguese in Settings. Localized faces render when viewed and reuse artwork on disk. A card without a matching translation uses its English text until verified text becomes available.
 
 Updates are checked against the public stable release. A verified upgrade installs after normal exit and restarts the app. A failed launch restores the previous runtime. The first upgrade from 3.0 requires running the new installer. Windows may show an unknown publisher warning because there is no Authenticode certificate. See [release verification and backup instructions](RELEASE.md).
 
@@ -30,7 +32,7 @@ npm.cmd run dist
 npm.cmd run source
 ```
 
-The two executables and source archive appear in `distribution`. For local development run `npm.cmd run build:react` then `npm.cmd run electron`. Set the environment variable `YGO_PROFILE` to an empty absolute directory to test independently of a real collection. The packaged runtime includes Electron, React and the native image library. Building uses electron-builder and NSIS. The source archive uses an explicit inclusion list and validates decompression. Compiling it requires no private data, existing build or artwork cache. Windows PE metadata can vary between builds.
+The two executables and source archive appear in `distribution`. For local development run `npm.cmd run build:react` then `npm.cmd run electron`. Set the environment variable `YGO_PROFILE` to an empty absolute directory to test independently of a real collection. The packaged runtime includes Electron, React and the native image library. Building uses electron-builder and NSIS. The source archive uses an explicit inclusion list and validates decompression. The first build fetches the signed content index, graphics and starter archives from the GitHub release URLs in `desktop/content.json` and checks their digests. Subsequent builds reuse matching bytes in `build-cache`. Windows PE metadata can vary between builds.
 
 ## Implementation and contributions
 
@@ -40,6 +42,6 @@ Add regression tests for catalog aliases, slot probabilities and cache transitio
 
 ## License and support
 
-Original Veylpack code is licensed under [GPL-3.0-only](LICENSE). Distributing a modified build carries the corresponding source obligations of GPLv3. Provide the matching complete source alongside binaries. Third-party components retain their own licenses. The public package excludes downloaded catalogs, card or product scans, third-party card backs, trademark watermarks and proprietary fonts. Migrated local artwork may differ from the original neutral artwork and system typography used on fresh installs.
+Original Veylpack code is licensed under [GPL-3.0-only](LICENSE). Distributing a modified build carries the corresponding source obligations of GPLv3. Provide the matching complete source alongside binaries. Third-party components retain their own licenses. The source archive, application artwork and catalog archives are separate downloads. The installer includes the original prepared graphics and typography. Artwork, card data, product packaging, game marks and font designs remain subject to the rights of their respective owners. See [credits and sources](THIRD_PARTY.txt).
 
 [Buy me a coffee](https://ko-fi.com/xhenryx) if you would like to support development. Every feature is free.

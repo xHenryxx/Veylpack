@@ -17,7 +17,8 @@ function include(dir,pattern){
 }
 for(const f of ['.gitignore','.gitattributes','YGOJSON-LICENSE.txt','desktop/release.pub','AGENTS.md',
  '.github/workflows/windows.yml','.github/workflows/publish.yml','.github/dependabot.yml','docs/PULL_RATES.md',
- 'scripts/sign.cjs','scripts/sign.ps1','scripts/records.cjs','scripts/packages.cjs','scripts/private-kit.cjs',
+ 'scripts/sign.cjs','scripts/sign.ps1','scripts/records.cjs','scripts/packages.cjs','scripts/collect.cjs','scripts/graphics.cjs',
+ 'scripts/library.cjs','scripts/translations.cjs','scripts/publish-library.cjs','desktop/content.json',
  'scripts/release.cjs','scripts/smoke.cjs','scripts/media.cjs','scripts/Update.cs','README.md','CHANGELOG.md','RELEASE.md','LICENSE','THIRD_PARTY.txt',
  'main.js','preload.js','package.json','package-lock.json','assets/icon.png','assets/icon.ico','assets/brand/veylpack.svg',
  'frontend/package.json','frontend/package-lock.json','frontend/index.html','frontend/vite.config.mjs',

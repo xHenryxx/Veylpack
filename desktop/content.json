@@ -1,0 +1,396 @@
+{
+  "version": "3.2.1",
+  "manifest": {
+    "file": "library.json.gz",
+    "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/library.json.gz",
+    "size": 4711099,
+    "sha256": "d67f459d481568d6ab88e1976f0a908b0b77d854d2df17b7a2d1e2658d750ac7"
+  },
+  "signature": "XsazZ4WIlYqG8JlbK80OpuEY0+6mf3QaYwMH3wC5rv9OAs0Wu83CALiFUCzLHE95b3Di0KYMzo7tIoj192lqDw==",
+  "files": [
+    {
+      "file": "graphics.zip",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/graphics.zip",
+      "size": 23448107,
+      "sha256": "174ea2e9b96ebffc6ec318f35a9f33f62e7fe139072733acca76a4e5f583eac7"
+    },
+    {
+      "file": "catalog-0-b1cd18909c37a21f.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/catalog-0-b1cd18909c37a21f.vpk",
+      "size": 3089006,
+      "sha256": "b1cd18909c37a21fb391afbd15b6ece7066f911dd95ec69970237b1778771ccf"
+    },
+    {
+      "file": "lang-en-0-62aacd7363895121.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/lang-en-0-62aacd7363895121.vpk",
+      "size": 10960531,
+      "sha256": "62aacd73638951214b2e0addffd0d6c257677361b6177b6c10b68f4462c58f19"
+    },
+    {
+      "file": "lang-it-0-e0b27f0a2af6cc60.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/lang-it-0-e0b27f0a2af6cc60.vpk",
+      "size": 3248575,
+      "sha256": "e0b27f0a2af6cc60ccf4bc9939ebd027bcc449b02d280eaccc7958b85a117af7"
+    },
+    {
+      "file": "lang-fr-0-187051c632b77f0a.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/lang-fr-0-187051c632b77f0a.vpk",
+      "size": 3475623,
+      "sha256": "187051c632b77f0a5b0cb259e2261dd46eb04d574f4303b4f5c087223208d43c"
+    },
+    {
+      "file": "lang-de-0-614ae69bcf6437d9.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/lang-de-0-614ae69bcf6437d9.vpk",
+      "size": 3674973,
+      "sha256": "614ae69bcf6437d9cc02ba1e8ddc5bac8e3272c583e573b697f4a9e0dc45cbbb"
+    },
+    {
+      "file": "lang-pt-0-28d9f3ec35cbcfe1.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/lang-pt-0-28d9f3ec35cbcfe1.vpk",
+      "size": 3257633,
+      "sha256": "28d9f3ec35cbcfe155647a80277ac9b75e0307f85c7b54271f243bf93c5278fe"
+    },
+    {
+      "file": "product-images-0-7973e905d87cf470.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-0-7973e905d87cf470.vpk",
+      "size": 9655107,
+      "sha256": "7973e905d87cf470b9b8cda8ea16e50a583af87e6f16ac92e240c6b21cafcbd8"
+    },
+    {
+      "file": "product-images-100-de24fe6fb1554b99.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-100-de24fe6fb1554b99.vpk",
+      "size": 17584264,
+      "sha256": "de24fe6fb1554b99af1353336e3bb0a7eeb37a6ad4b10e127afc0a5dfdca6373"
+    },
+    {
+      "file": "product-images-200-ac13c26a41afa037.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-200-ac13c26a41afa037.vpk",
+      "size": 18287500,
+      "sha256": "ac13c26a41afa03780b72293bcc4ceac8344cb97d281241f28120799ec25ab34"
+    },
+    {
+      "file": "product-images-300-90dc5167d692e59b.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-300-90dc5167d692e59b.vpk",
+      "size": 19931500,
+      "sha256": "90dc5167d692e59bc09dd5e3365a02dd78a96a443dcac377632607f9557a3516"
+    },
+    {
+      "file": "product-images-400-f9f2c607e05db378.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-400-f9f2c607e05db378.vpk",
+      "size": 19480618,
+      "sha256": "f9f2c607e05db378c766745e58be683b367abb919d3378d13776e7ed8fef03aa"
+    },
+    {
+      "file": "product-images-500-a159c27737b608dc.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-500-a159c27737b608dc.vpk",
+      "size": 18263770,
+      "sha256": "a159c27737b608dcc3778ff1825009443d0f232bdad9aa44ff2b44a6b8df59a1"
+    },
+    {
+      "file": "product-images-600-605da7a9702556f3.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-600-605da7a9702556f3.vpk",
+      "size": 20610490,
+      "sha256": "605da7a9702556f318ad0a508d2b6dc17142484a8bd93f5c2760108fbebb34e6"
+    },
+    {
+      "file": "product-images-700-916cfeffeafc0201.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-700-916cfeffeafc0201.vpk",
+      "size": 21196520,
+      "sha256": "916cfeffeafc020195ffab8705afba72a310a3f59450e46c3afdf8f9bc14909d"
+    },
+    {
+      "file": "product-images-800-7e44d186ab893398.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.1/product-images-800-7e44d186ab893398.vpk",
+      "size": 21187350,
+      "sha256": "7e44d186ab8933984cd533b635449a4c7e6a11e93b811f4a0cf7ff4a0518ad7c"
+    },
+    {
+      "file": "card-images-0-8ab7b2de43ea4cf7.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-0-8ab7b2de43ea4cf7.vpk",
+      "size": 54765553,
+      "sha256": "8ab7b2de43ea4cf7aaf79855c0650f2ee3ad93ce80c353ea1f526ee13e0e2bf3"
+    },
+    {
+      "file": "card-images-100-0559a8d04a66857b.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-100-0559a8d04a66857b.vpk",
+      "size": 46945774,
+      "sha256": "0559a8d04a66857b4698f9dee383fcbf213c7ed2ab54a72a7ca68bc86ac353ac"
+    },
+    {
+      "file": "card-images-200-9446e0557458036a.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-200-9446e0557458036a.vpk",
+      "size": 50840112,
+      "sha256": "9446e0557458036ada0469e6b65b8c8f77d713ebb1b5ea9db9a9f935808c785a"
+    },
+    {
+      "file": "card-images-300-144199e46941df16.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-300-144199e46941df16.vpk",
+      "size": 52297841,
+      "sha256": "144199e46941df169f87894ef1683adfc9ac5929afabe4c02044f5b25248d2fa"
+    },
+    {
+      "file": "card-images-400-be15254f2977ddce.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-400-be15254f2977ddce.vpk",
+      "size": 48625407,
+      "sha256": "be15254f2977ddce04e72bbb73fa7fae63f2ffedd55a4df9321e254d8c5f3d9c"
+    },
+    {
+      "file": "card-images-500-d98e94bfa2c6e3e0.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-500-d98e94bfa2c6e3e0.vpk",
+      "size": 45210249,
+      "sha256": "d98e94bfa2c6e3e01f8a8fb53621c28bac81564d3fce1403e5e06949a6edd449"
+    },
+    {
+      "file": "card-images-600-8ccc8ab9b99736a9.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-600-8ccc8ab9b99736a9.vpk",
+      "size": 52770041,
+      "sha256": "8ccc8ab9b99736a990cbcf4f702c0836421d2c2dd8dbe058ae3145cdb77df9cc"
+    },
+    {
+      "file": "card-images-700-c46d9e1b1e433a16.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-700-c46d9e1b1e433a16.vpk",
+      "size": 44470634,
+      "sha256": "c46d9e1b1e433a164d4c00e6952cc6bf1a8d6967bc67ef6f22eba20129acd274"
+    },
+    {
+      "file": "card-images-800-a1b84f09e19f8ea5.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-800-a1b84f09e19f8ea5.vpk",
+      "size": 50636943,
+      "sha256": "a1b84f09e19f8ea5edeca3db18763faf8769c24b6df236658a2d2375a8ba1094"
+    },
+    {
+      "file": "card-images-900-721f04a049808576.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-900-721f04a049808576.vpk",
+      "size": 52562690,
+      "sha256": "721f04a049808576e61d5e2cb1f576abed5e9fad39ffa17512719f9b1c2a4ab2"
+    },
+    {
+      "file": "card-images-1000-86c2a27b2a3a2a0e.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1000-86c2a27b2a3a2a0e.vpk",
+      "size": 52839526,
+      "sha256": "86c2a27b2a3a2a0eb29996034b125fd6783416964fd8d86d9271829fc99b82d4"
+    },
+    {
+      "file": "card-images-1100-69dc3871bf13b8bd.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1100-69dc3871bf13b8bd.vpk",
+      "size": 49464950,
+      "sha256": "69dc3871bf13b8bd50dfd89dd473fb48e43d4af0400a492b8b24cc05ec2103a7"
+    },
+    {
+      "file": "card-images-1200-e925ed73d672653c.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1200-e925ed73d672653c.vpk",
+      "size": 51162310,
+      "sha256": "e925ed73d672653caefdbe436fc320ce9e4000734f8ac4f8e50dc5893535e441"
+    },
+    {
+      "file": "card-images-1300-d1a5144ced6d0740.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1300-d1a5144ced6d0740.vpk",
+      "size": 49120826,
+      "sha256": "d1a5144ced6d074048a9680a4e00718381b529096d2b5611ae0194dc9dacd545"
+    },
+    {
+      "file": "card-images-1400-e1a8c010ac9d862c.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1400-e1a8c010ac9d862c.vpk",
+      "size": 47584934,
+      "sha256": "e1a8c010ac9d862ce813a4628d29226f22e0f127c26fb6f4ccd3f4dc153d7c59"
+    },
+    {
+      "file": "card-images-1500-2d094929a1bd978b.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1500-2d094929a1bd978b.vpk",
+      "size": 47892365,
+      "sha256": "2d094929a1bd978bff1a8ab1a3cbc5ba5ad0a51f1cdf6d0ac0a46e7ff13cac90"
+    },
+    {
+      "file": "card-images-1600-33c0f2b83de749cd.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1600-33c0f2b83de749cd.vpk",
+      "size": 57344998,
+      "sha256": "33c0f2b83de749cd7aa45c4a935a7c09f7f7062f6cb9395026a8b54ae71bff06"
+    },
+    {
+      "file": "card-images-1700-409740203245a172.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1700-409740203245a172.vpk",
+      "size": 53280130,
+      "sha256": "409740203245a1724f3d05a751a60c092dfa3331f168501425d5a3e271fc8ca3"
+    },
+    {
+      "file": "card-images-1800-d5c69bccad0ab20b.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1800-d5c69bccad0ab20b.vpk",
+      "size": 52259035,
+      "sha256": "d5c69bccad0ab20b03ea5d4408f64500b67b2eea257381656a6d8703ef9b1e41"
+    },
+    {
+      "file": "card-images-1900-613e7a899416fa25.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-1900-613e7a899416fa25.vpk",
+      "size": 48820077,
+      "sha256": "613e7a899416fa253bcc8a55d8985d8ea242579b8d96bee025f74dd389993089"
+    },
+    {
+      "file": "card-images-2000-2afe00729cd3ee32.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2000-2afe00729cd3ee32.vpk",
+      "size": 49618351,
+      "sha256": "2afe00729cd3ee3278ed377b2fb369f751e2b047e5c567e727b355f44c0f2cc2"
+    },
+    {
+      "file": "card-images-2100-a15786348710b671.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2100-a15786348710b671.vpk",
+      "size": 49280992,
+      "sha256": "a15786348710b67106fc1194433141a4acccdb6b692a13681703f3b959b00ed0"
+    },
+    {
+      "file": "card-images-2200-d61bbf1170cab160.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2200-d61bbf1170cab160.vpk",
+      "size": 52548673,
+      "sha256": "d61bbf1170cab16043a3dc7a6fce1b52e934e27cef22f50d095334a1e8902601"
+    },
+    {
+      "file": "card-images-2300-8337c9a500d13b6a.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2300-8337c9a500d13b6a.vpk",
+      "size": 51056142,
+      "sha256": "8337c9a500d13b6a2082fe123eb988ac7a0ac1f5eeba55ddd686d4b49744072d"
+    },
+    {
+      "file": "card-images-2400-8f78639028f178ea.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2400-8f78639028f178ea.vpk",
+      "size": 52373293,
+      "sha256": "8f78639028f178ea240c69b8c48cdc6a12aed8d707025a4fee01b9dddc547fc7"
+    },
+    {
+      "file": "card-images-2500-e163b3c6ac48a474.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2500-e163b3c6ac48a474.vpk",
+      "size": 53288487,
+      "sha256": "e163b3c6ac48a474441f84dcf3f1534c62ef0311c863c7697369123ecc3b0e7e"
+    },
+    {
+      "file": "card-images-2600-b9ffdb1342866246.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2600-b9ffdb1342866246.vpk",
+      "size": 49768396,
+      "sha256": "b9ffdb13428662467a4e081d778cb2798926cfe9fca03eacbcfb0dcb012973ac"
+    },
+    {
+      "file": "card-images-2700-384743f68f17b8e3.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2700-384743f68f17b8e3.vpk",
+      "size": 49697979,
+      "sha256": "384743f68f17b8e327b2c41bfce69dba42bfe4ac9737c9a391706994d2fcf160"
+    },
+    {
+      "file": "card-images-2800-9841dcb6f8cbcb33.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2800-9841dcb6f8cbcb33.vpk",
+      "size": 50987693,
+      "sha256": "9841dcb6f8cbcb336c37229d4026815662300a49cd65d926a5ea3e97bc103481"
+    },
+    {
+      "file": "card-images-2900-f1777620e7e3e0e4.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-2900-f1777620e7e3e0e4.vpk",
+      "size": 50816790,
+      "sha256": "f1777620e7e3e0e4e6aeaac509010843826f79748df0a1f63f10ba083bcf3e61"
+    },
+    {
+      "file": "card-images-3000-10a7faa55966a2ed.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3000-10a7faa55966a2ed.vpk",
+      "size": 48198131,
+      "sha256": "10a7faa55966a2ed945ac311d8e8e54fd4378799ac3f9814a564b814d3aeaba0"
+    },
+    {
+      "file": "card-images-3100-f581cd5581327bfb.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3100-f581cd5581327bfb.vpk",
+      "size": 50891704,
+      "sha256": "f581cd5581327bfbfa723dbd82719f7501cf707f2992d3590fa096d95a43ec23"
+    },
+    {
+      "file": "card-images-3200-8620c067f8126f7e.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3200-8620c067f8126f7e.vpk",
+      "size": 47421130,
+      "sha256": "8620c067f8126f7efb04026f20c123f6cbb2e4a0feb4501238b5e12c67fae91b"
+    },
+    {
+      "file": "card-images-3300-493d876231dc3b14.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3300-493d876231dc3b14.vpk",
+      "size": 53560568,
+      "sha256": "493d876231dc3b1449643f196c60e6def40eb1c19dc06f0e623fa7e6f9e9cb0d"
+    },
+    {
+      "file": "card-images-3400-3755f5df21c5b0a9.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3400-3755f5df21c5b0a9.vpk",
+      "size": 53676587,
+      "sha256": "3755f5df21c5b0a9b8387bee8689d905bb4b914422292d99e5591e55f34ed97d"
+    },
+    {
+      "file": "card-images-3500-c7c30353286cacc6.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3500-c7c30353286cacc6.vpk",
+      "size": 48236682,
+      "sha256": "c7c30353286cacc6e6ab53aa971577c853ac0677df8e97c83a014c8f4d42b9bb"
+    },
+    {
+      "file": "card-images-3600-de3041a46b852cfb.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3600-de3041a46b852cfb.vpk",
+      "size": 52482346,
+      "sha256": "de3041a46b852cfb53cdd3b756378d0bdf16a613944ddfb2e1f208d0877211bb"
+    },
+    {
+      "file": "card-images-3700-535375b63ad8f58a.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3700-535375b63ad8f58a.vpk",
+      "size": 49000588,
+      "sha256": "535375b63ad8f58a0f61c8c3d654a7dd89dc7012c8ea7737d242a67c14426422"
+    },
+    {
+      "file": "card-images-3800-1efcc1be4f271a09.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3800-1efcc1be4f271a09.vpk",
+      "size": 51877642,
+      "sha256": "1efcc1be4f271a09b7c464b370b46fd64855f788b6b664622168ac6459ae5d54"
+    },
+    {
+      "file": "card-images-3900-83534c00a623a7b3.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-3900-83534c00a623a7b3.vpk",
+      "size": 51942317,
+      "sha256": "83534c00a623a7b3cdfdb711a685ae54d8b80aa4543e2b93858d4c3e43788d49"
+    },
+    {
+      "file": "card-images-4000-7d430261f0e29dc7.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-4000-7d430261f0e29dc7.vpk",
+      "size": 51209662,
+      "sha256": "7d430261f0e29dc76bfad6b4cd3a361d4c27eec537258c74291e0e216e32f234"
+    },
+    {
+      "file": "card-images-4100-9327e15f88a237a0.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-4100-9327e15f88a237a0.vpk",
+      "size": 57760493,
+      "sha256": "9327e15f88a237a0abbfdc975449fc6434894c1e1ce110662459b4887f09563c"
+    },
+    {
+      "file": "card-images-4200-3ce7799dbe62bb80.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-4200-3ce7799dbe62bb80.vpk",
+      "size": 53555554,
+      "sha256": "3ce7799dbe62bb80169966eae11983dc9603d340fe6f45b543288bed11d12cc3"
+    },
+    {
+      "file": "card-images-4300-9fba3c1a4a9b4bc3.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-4300-9fba3c1a4a9b4bc3.vpk",
+      "size": 48319721,
+      "sha256": "9fba3c1a4a9b4bc314acc4275300321814de6350fe1f1c3f24c913c82b9c4d2e"
+    },
+    {
+      "file": "card-images-4400-0c52fe0cbfaa402d.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-4400-0c52fe0cbfaa402d.vpk",
+      "size": 51584257,
+      "sha256": "0c52fe0cbfaa402d11462c3cf5ad9c27af52800b778316c87bc9eb46dc68cc9e"
+    },
+    {
+      "file": "card-images-4500-7b0ea569800f8358.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-4500-7b0ea569800f8358.vpk",
+      "size": 48795321,
+      "sha256": "7b0ea569800f835804d609c9a3b4b1359d2989f0d64562a66d3fff202f83ee09"
+    },
+    {
+      "file": "card-images-4600-c32d1cf3755c3adb.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-4600-c32d1cf3755c3adb.vpk",
+      "size": 48212202,
+      "sha256": "c32d1cf3755c3adbdde56420824ebf7d45fbbb4cd31e08f3c5bb940134096cbe"
+    },
+    {
+      "file": "card-images-4700-e2c44e062fe5d67a.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/card-images-4700-e2c44e062fe5d67a.vpk",
+      "size": 51990371,
+      "sha256": "e2c44e062fe5d67aefe50cac65df3db08b0cb1ba18e0566b0f0c4883523b5623"
+    }
+  ]
+}
