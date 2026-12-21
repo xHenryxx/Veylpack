@@ -145,3 +145,17 @@ test('a white Synchro frame cannot invert an otherwise dark title mask',async()=
  assert.equal(mask[20*w+12],255);
  assert.equal(mask[20*w+164],0);
 });
+
+test('disconnected illustration fragments on full-bleed scans never receive title foil',async()=>{
+ const {titleBox,titleMask}=await import('../frontend/src/foil/masks.js');
+ const [,,w,h]=titleBox;
+ const pixels=new Uint8ClampedArray(w*h*4).fill(168);
+ const stroke=(x,y,n)=>{for(let j=y;j<y+n;j++)for(let dx=0;dx<4;dx++)pixels.set([8,8,8,255],4*(j*w+x+dx));};
+ stroke(18,10,42);
+ stroke(360,11,45);
+ assert.ok(!titleMask(pixels,false).some(Boolean));
+ pixels.fill(168);
+ stroke(18,1,29);
+ stroke(40,33,36);
+ assert.ok(!titleMask(pixels,false).some(Boolean));
+});

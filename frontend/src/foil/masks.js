@@ -57,8 +57,28 @@ export function titleMask(rgba,light){
   else covered+=end;
  }
  // A patterned reverse or full-bleed illustration is not a title plate.
- if(covered>n*.45||black>n*.42&&!light)ink.fill(0);
+ if(covered>n*.45||black>n*.42&&!light||!coherentTitle(ink))ink.fill(0);
  return ink;
+}
+
+// Avoid coating pieces of an illustration on borderless or misaligned
+// scans. A printed name starts on the left, its words are separated by
+// less than one line height and it stays inside the top and bottom bevels.
+function coherentTitle(ink){
+ const occupied=new Uint8Array(width);
+ let top=0,bottom=0,gap=0;
+ for(let i=0;i<ink.length;i++)if(ink[i]){
+  occupied[i%width]=1;
+  if(i<width*4)top++;
+  if(i>=width*(height-4))bottom++;
+ }
+ if(top>=12&&bottom>=12)return false;
+ for(const column of occupied){
+  if(!column){gap++;continue;}
+  if(gap>height)return false;
+  gap=0;
+ }
+ return true;
 }
 
 // A transparent guard band on each isolated layer keeps minified text-box
