@@ -45,7 +45,7 @@ class DataCache {
   async read(name) {
     return await readJson(path.join(this.root, name), null) || await readJson(path.join(this.seed, name), []);
   }
-  async englishFace(source) {
+  async englishFace(source,background=false) {
     const name=path.basename(source);
     if(!/^\d+\.jpg$/.test(name)||path.dirname(source)!==path.join(this.root,'cards'))return source;
     const stat=await fs.stat(source);
@@ -53,6 +53,7 @@ class DataCache {
     if(this.pendingImages.has(target))return this.pendingImages.get(target);
     const task=fs.access(target).catch(async()=>{
       await atomicWrite(target,await displayCard(await fs.readFile(source)));
+      if(background)await new Promise(resolve=>setTimeout(resolve,12));
     }).then(()=>target).finally(()=>this.pendingImages.delete(target));
     this.pendingImages.set(target,task);
     return task;

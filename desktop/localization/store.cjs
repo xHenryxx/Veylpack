@@ -10,15 +10,15 @@ class LanguageStore{
 
  async setCatalog(cards){this.catalog=cards;for(const [code,pack] of this.packs){await this.supplements.init(code,cards);this.audit(code,pack);}this.merged.clear();}
  primary(pack,card){if(!pack)return;return pack.cards[card.id]||(card.historicalAlias?undefined:card.card_images?.map(i=>pack.cards[i.id]).find(Boolean));}
- renderPack(code){const pack=this.packs.get(code);return {...pack,translation:card=>this.translation(code,card),cards:Object.fromEntries([...this.catalog.values()].map(card=>[card.id,this.translation(code,card)]))};}
+ renderPack(code){return {...this.packs.get(code),translation:card=>this.translation(code,card)};}
  audit(code,pack){if(!this.catalog)return;const missing=[],unchangedEffect=[],englishPendulum=[];const normalize=s=>String(s||'').replace(/\s+/g,' ').trim();const pend=c=>c.pend_desc||c.desc?.match(/\[\s*Pendulum Effect\s*\]\s*([\s\S]*?)\[\s*Monster Effect\s*\]/i)?.[1];for(const card of this.catalog.values()){const translation=this.primary(pack,card);if(!translation?.name||!translation?.desc){missing.push(card.id);continue;}if(normalize(card.desc)===normalize(translation.desc))unchangedEffect.push(card.id);if(pend(card)&&normalize(pend(card))===normalize(pend(translation)))englishPendulum.push(card.id);}pack.audit={catalog:this.catalog.size,matched:this.catalog.size-missing.length,coverage:(this.catalog.size-missing.length)/this.catalog.size,unchangedEffect:unchangedEffect.length,englishPendulum:englishPendulum.length};write(path.join(this.root,code,'coverage.json'),{...pack.audit,sourceHash:pack.meta.sourceHash,missing,unchangedEffect,englishPendulum}).catch(()=>{});}
  status(){return {...manifest,active:this.state.active,languages:manifest.languages.map(l=>({...l,...this.packs.get(l.code)?.audit,installed:l.bundled||this.packs.has(l.code),local:this.packs.has(l.code)?{...this.packs.get(l.code).meta,supplementRevision:this.supplements.revision}:undefined,job:this.state.jobs[l.code]}))};}
  async save(){const snapshot=JSON.parse(JSON.stringify(this.state));this.saving=(this.saving||Promise.resolve()).catch(()=>{}).then(()=>write(path.join(this.root,'state.json'),snapshot));await this.saving;this.emit(this.status());}
- async activate(code){if(code!=='en'&&!this.packs.has(code))throw Error('Language pack is not installed.');this.state.active=code;await this.save();return this.data();}
+ async activate(code){if(code!=='en'&&!this.packs.has(code))throw Error('Language pack is not installed.');this.state.active=code;delete this.state.requested;this.onSelection?.(code);await this.save();return this.data();}
  data(){const code=this.state.active,pack=this.packs.get(code);if(!pack)return {code,cards:{}};const key=code+':'+pack.meta.hash+':'+this.supplements.revision;if(!this.merged.has(key)){const cards={...pack.cards};for(const card of this.catalog?.values()||[]){const translated=this.translation(code,card);if(translated){cards[card.id]=translated;if(!card.historicalAlias)for(const image of card.card_images||[])if(!this.catalog.has(image.id)||image.id===card.id)cards[image.id]=translated;}}this.merged.clear();this.merged.set(key,cards);}return {code,cards:this.merged.get(key)};}
  translation(code,card){const primary=this.primary(this.packs.get(code),card);return this.supplements.get(code,card,primary)||primary;}
  supplement(code,card){if(!this.packs.has(code))return;const revision=this.supplements.revision;this.supplements.request(code,card,this.primary(this.packs.get(code),card)).then(result=>{if(result&&this.supplements.revision!==revision){this.merged.clear();this.emit(this.status());}}).catch(()=>{});}
- async resume(){for(const [code,job] of Object.entries(this.state.jobs))if(['downloading','verifying','queued','error'].includes(job.phase))this.install(code).catch(()=>{});}
+ async resume(){const code=this.state.requested;if(code&&['downloading','verifying','queued','error'].includes(this.state.jobs[code]?.phase))this.install(code).catch(()=>{});}
  async remove(code,queue){
   if(!manifest.languages.some(l=>l.code===code&&!l.bundled)||!this.packs.has(code)||this.jobs.has(code))throw Error('Unavailable language');
   const dir=path.resolve(this.root,code);
@@ -32,8 +32,9 @@ class LanguageStore{
   for(const collection of [this.supplements.entries,this.supplements.attempted])for(const key of collection.keys())if(key.startsWith(prefix))collection.delete(key);
   await fs.rm(dir,{recursive:true,force:true,maxRetries:3});this.emit(this.status());
  }
- async cancel(code){this.jobs.get(code)?.abort();this.state.jobs[code]={phase:'cancelled'};await this.save();}
+ async cancel(code){if(this.state.requested===code)delete this.state.requested;this.jobs.get(code)?.abort();this.state.jobs[code]={phase:'cancelled'};await this.save();}
  async install(code,{refresh=false}={}){const language=manifest.languages.find(l=>l.code===code&&!l.bundled);if(!language)throw Error('Unsupported language.');if(this.jobs.has(code))return;if(this.packs.has(code)&&!refresh)return this.activate(code);
+ if(!refresh)this.state.requested=code;
  const controller=new AbortController();this.jobs.set(code,controller);const previous=this.packs.get(code),dir=path.join(this.root,code);await fs.mkdir(dir,{recursive:true});const partial=path.join(dir,'download.part');let received=0;
  try{
  if(!refresh&&this.restore){
@@ -43,7 +44,8 @@ class LanguageStore{
   if(hash(bytes)!==meta.hash)throw Error('Incorrect local language');
   const pack={meta,cards:JSON.parse(bytes)};
   this.packs.set(code,pack);this.audit(code,pack);this.state.jobs[code]={phase:'complete'};
-  return await this.activate(code);
+  if(this.state.requested===code)return await this.activate(code);
+  return await this.save();
  }
  try{received=(await fs.stat(partial)).size;}catch{}this.state.jobs[code]={phase:'downloading',received,total:null};await this.save();
  const headers={'Accept-Encoding':'identity'};if(received){headers.Range=`bytes=${received}-`;const resume=await read(path.join(dir,'download.json'));if(resume?.etag)headers['If-Range']=resume.etag;}else if(refresh&&previous?.meta.etag)headers['If-None-Match']=previous.meta.etag;
@@ -52,8 +54,8 @@ class LanguageStore{
  const total=response.headers.get('content-encoding')&&!['identity'].includes(response.headers.get('content-encoding'))?null:Number(response.headers.get('content-length'))||null;const handle=await fs.open(partial,received?'a':'w');let last=0;
  try{for await(const chunk of response.body){await handle.write(chunk);received+=chunk.length;if(Date.now()-last>150){last=Date.now();this.state.jobs[code]={phase:'downloading',received,total:response.status===206?(Number(response.headers.get('content-range')?.split('/')[1])||null):total};this.emit(this.status());}}}finally{await handle.close();}
  this.state.jobs[code]={phase:'verifying',received,total:received};await this.save();const bytes=await fs.readFile(partial);const parsed=JSON.parse(bytes);if(!Array.isArray(parsed.data)||parsed.data.length<100)throw Error('Invalid language catalog.');const cards={};for(const c of parsed.data){if(!Number.isSafeInteger(c.id)||c.id<=0||typeof c.name!=='string'||typeof c.desc!=='string')throw Error('Invalid card identifiers or text.');if(cards[c.id])throw Error('Duplicate card identifier.');cards[c.id]={name:c.name,desc:c.desc,pend_desc:c.pend_desc,monster_desc:c.monster_desc};}
- const encoded=Buffer.from(JSON.stringify(cards));const meta={cardsFile:'cards-'+hash(encoded).slice(0,20)+'.json',hash:hash(encoded),sourceHash:hash(bytes),bytes:encoded.length,downloadBytes:received,records:Object.keys(cards).length,etag:response.headers.get('etag'),updatedAt:new Date().toISOString()};await write(path.join(dir,meta.cardsFile),cards);await write(path.join(dir,'manifest.json'),meta);await fs.unlink(partial);await fs.unlink(path.join(dir,'download.json')).catch(()=>{});if(previous?.meta.cardsFile&&previous.meta.cardsFile!==meta.cardsFile)await fs.unlink(path.join(dir,previous.meta.cardsFile)).catch(()=>{});this.packs.set(code,{cards,meta});this.audit(code,this.packs.get(code));this.state.jobs[code]={phase:'complete'};if(!refresh)this.state.active=code;await this.save();return this.data();
+ const encoded=Buffer.from(JSON.stringify(cards));const meta={cardsFile:'cards-'+hash(encoded).slice(0,20)+'.json',hash:hash(encoded),sourceHash:hash(bytes),bytes:encoded.length,downloadBytes:received,records:Object.keys(cards).length,etag:response.headers.get('etag'),updatedAt:new Date().toISOString()};await write(path.join(dir,meta.cardsFile),cards);await write(path.join(dir,'manifest.json'),meta);await fs.unlink(partial);await fs.unlink(path.join(dir,'download.json')).catch(()=>{});if(previous?.meta.cardsFile&&previous.meta.cardsFile!==meta.cardsFile)await fs.unlink(path.join(dir,previous.meta.cardsFile)).catch(()=>{});this.packs.set(code,{cards,meta});this.audit(code,this.packs.get(code));this.state.jobs[code]={phase:'complete'};if(!refresh&&this.state.requested===code)return await this.activate(code);await this.save();return this.data();
  }catch(error){if(controller.signal.aborted)this.state.jobs[code]={phase:'cancelled'};else this.state.jobs[code]={phase:'error',message:error.message,received};await this.save();throw error;}finally{this.jobs.delete(code);}}
- async updateInstalled(){await this.supplements.updateInstalled([...this.packs.keys()]);this.merged.clear();for(const code of this.packs.keys())await this.install(code,{refresh:true}).catch(()=>{});}
+ async updateInstalled(){const code=this.state.active;if(code==='en')return;await this.supplements.updateInstalled([code]);this.merged.clear();if(code===this.state.active)await this.install(code,{refresh:true}).catch(()=>{});}
 }
 module.exports={LanguageStore,manifest,hash};

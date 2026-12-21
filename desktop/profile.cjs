@@ -181,15 +181,16 @@ async function cleanCache(root) {
       if(Date.now()-(await io.lstat(file)).mtimeMs>86400000)await io.unlink(file);
     }
     if(path.basename(dir)!=='display-en-v2')continue;
-    const items=[];
-    for(const name of entries.filter(n=>/^\d+\.jpg-\d+-\d+\.jpg$/.test(n))){
-      const file=path.join(dir,name);
-      items.push({file,stat:await io.lstat(file)});
-    }
-    let bytes=0;
-    for(const {file,stat} of items.sort((a,b)=>b.stat.atimeMs-a.stat.atimeMs)){
-      bytes+=stat.size;
-      if(bytes>128*1024*1024)await io.unlink(file);
+    // Keep the prepared English set. Retire only superseded display copies
+    // after a replacement for the same source has actually landed.
+    const names=new Set(entries);
+    for(const name of entries){
+      const match=/^(\d+\.jpg)-\d+-\d+\.jpg$/.exec(name);
+      if(!match)continue;
+      const stat=await io.stat(path.join(root,'cards',match[1])).catch(()=>null);
+      if(!stat)continue;
+      const current=match[1]+'-'+stat.size+'-'+Math.floor(stat.mtimeMs)+'.jpg';
+      if(name!==current&&names.has(current))await io.unlink(path.join(dir,name));
     }
   }
 }

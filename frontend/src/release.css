@@ -14,7 +14,7 @@
   border-radius:10px;
   border:1px solid #44445f;
 }
-.prefs220 .operation-row button {
+.prefs220 .operation-row [role=group] button {
   background:none;
   color:#c8c8dd;
   font:600 12px 'Segoe UI',sans-serif;
@@ -23,7 +23,7 @@
   padding:6px 10px;
   cursor:pointer;
 }
-.prefs220 .operation-row button:hover { background:#36374e; color:white; }
+.prefs220 .operation-row [role=group] button:hover { background:#36374e; color:white; }
 .prefs220 .operation-row [aria-pressed=true] {
   background:linear-gradient(112deg,#b9a2ff,#87e1dc);
   color:#18192e;
@@ -51,8 +51,17 @@
 .unified-navbar .market-bar{animation:none;transition:opacity .28s,translate .32s ease,visibility 0s}
 .unified-navbar .market-bar[aria-hidden=true]{opacity:0;pointer-events:none;translate:0 -7px;visibility:hidden;transition-delay:0s,0s,.32s}
 .unified-navbar.nav-transition-drag .market-bar{opacity:calc(1 - var(--deck-presence));visibility:visible;translate:0 calc(-7px * var(--deck-presence));transition:none}
-.operation-row button.coffee{display:inline-flex;align-items:center;justify-content:center;gap:.45em;background:linear-gradient(115deg,#244266,#274d6a);color:#f4fbff;border:1px solid #78ccf466;border-radius:999px;font-weight:650;padding:.55em 1em;box-shadow:inset 0 1px #ffffff18;transition:background .22s,box-shadow .22s}
-.operation-row button.coffee:hover{background:#285e83;box-shadow:0 2px 12px #51b9ff24}
+.prefs220 .operation-row button.coffee {
+  display:inline-flex; align-items:center; justify-content:center; gap:.45em;
+  background:linear-gradient(115deg,#244266,#274d6a 36%,#285e83 72%) 0% 50% / 300% 100%;
+  color:#f4fbff; border:1px solid #78ccf466; border-radius:999px;
+  font:650 12px 'Segoe UI',sans-serif; padding:.55em 1em;
+  cursor:pointer; box-shadow:inset 0 1px #ffffff18;
+  filter:none; transform:none; animation:none;
+  transition:background-position .22s ease-out;
+}
+.prefs220 .operation-row button.coffee > * {pointer-events:none}
+.prefs220 .operation-row button.coffee:is(:hover,:focus-visible) {background-position:100% 50%}
 .inspector-combat>span:has(.card-symbol){display:grid!important;grid-template-columns: minmax(0,1.05fr) minmax(0,1.5fr)!important;align-content:center;gap:0 .25em!important}
 .inspector-combat>span .card-symbol{grid-column:1;grid-row:1/3;max-width:100%;align-self:center;justify-self:end}
 .inspector-combat>span:has(.card-symbol)>:is(b,small){grid-column:2;justify-self:start}

@@ -14,7 +14,9 @@ The Windows installer and launcher include the same original Veylpack graphics, 
 
 Select TCG, OCG or MD above the product list. Only products with available packaging images appear in PACKS. Checklists without covers remain searchable in the Rarity Gallery. [How simulated draws work](docs/PULL_RATES.md).
 
-Each copy added to the main or extra deck becomes gray in the pool. Rarity display, sort, language and performance preferences survive restarts. Switch between English, Italian, French, German and Portuguese in Settings. Localized faces render when viewed and reuse artwork on disk. A card without a matching translation uses its English text until verified text becomes available.
+Right-click a card in the collection, the large preview, Main Deck or Extra Deck to inspect it. Drag the print to see the back. Release to reset the angle, then press Esc or click outside to close. The preview shows ? for unknown combat values and 0 for zero.
+
+Each copy added to the main or extra deck becomes gray in the pool. Rarity display, sort, language and performance preferences survive restarts. Switch between English, Italian, French, German and Portuguese in Settings. Cards in view have priority. Veylpack prepares the rest of the selected language in the background using the same artwork. Completed prints stay on disk across restarts and language switches. Leave free space for the prepared images. Background preparation pauses if less than 1 GiB remains. A card without a matching translation uses its English text until verified text becomes available.
 
 Updates are checked against the public stable release. A verified upgrade installs after normal exit and restarts the app. A failed launch restores the previous runtime. The first upgrade from 3.0 requires running the new installer. Windows may show an unknown publisher warning because there is no Authenticode certificate. See [release verification and backup instructions](RELEASE.md).
 

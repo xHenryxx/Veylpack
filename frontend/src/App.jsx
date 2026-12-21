@@ -1,6 +1,7 @@
 import {preferences} from './markets.mjs';
 import {displayMeta as getRarityMeta,displayOrder as getRarityOrderValue,displayShort as getRarityShort,displayClass as getRarityClassName} from './gallery.mjs';
 import {profiles} from './foil/materials';
+import {Viewer} from './Gallery.jsx';
 import LocalizedImage from './i18n/LocalizedImage';
 import { useLanguage, initializeLanguage, term, locale, cardText } from './i18n';
 import { t } from "./i18n";import { InspectorMeta, InspectorEffects } from './InspectorMeta';
@@ -364,6 +365,14 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sortOption, setSortOption] = useState("");
   const [importMenuOpen, setImportMenuOpen] = useState(false);
+  const [inspected, setInspected] = useState(null);
+  useEffect(() => { if (activeSection !== 'main') setInspected(null); }, [activeSection]);
+  function inspectCard(event, card) {
+    event.preventDefault();
+    event.stopPropagation();
+    const art = Number(card.image?.match(/(?:\/|%2F)(\d+)\.(?:jpg|png|webp)/i)?.[1]);
+    setInspected(card.card_images?.some(image => image.id === art) ? {...card, artId: art} : card);
+  }
   const [lastHoveredCard, setLastHoveredCard] = useState(null);
   const [sidebarTop, setSidebarTop] = useState("82px");
   const cardRef = React.useRef([]);
@@ -1019,7 +1028,7 @@ function App() {
             <div className="deck-workspace">
               <aside className="card-inspector">              {/* Colonna sinistra: tooltip carta */}
               {lastHoveredCard?.image &&
-                  <div className="tooltip-card-preview-external">
+                  <div className="tooltip-card-preview-external" onContextMenu={e => inspectCard(e, lastHoveredCard)}>
                   <LocalizedImage foil={showRarities && getRarityMeta(lastHoveredCard.rarity).name} card={lastHoveredCard} src={lastHoveredCard.image} alt={lastHoveredCard.name} loading="lazy" decoding="async" />
                 </div>
                   }
@@ -1124,7 +1133,7 @@ function App() {
                         selectedCardIds.has(card.uid);
 
                         return (
-                          <div key={card.uid} data-card-uid={card.uid} className="noselect card-cell">
+                          <div key={card.uid} data-card-uid={card.uid} className="noselect card-cell" onContextMenu={e => inspectCard(e, card)}>
                       <div
                               className={`card-rarity-wrap ${
                               !adaptive && showRarities && card.rarity ?
@@ -1200,12 +1209,13 @@ function App() {
               </div>
 
               </div></main>
-              <DeckEditor foilFor={card=>showRarities&&getRarityMeta(card.rarity).name} deck={deck} extraDeck={extraDeck} onRemove={addOrRemoveCard} onHover={setLastHoveredCard} onSort={sortDeck} onClear={clearDeckBox} badge={renderBanlistBadge} fallback={deckThumbFallback} mainBounce={deckBounceKey} extraBounce={extraBounceKey} genesys={selectedBanlist === 'GENESYS' ? getGenesysTotal() : null} />
+              <DeckEditor onInspect={inspectCard} foilFor={card=>showRarities&&getRarityMeta(card.rarity).name} deck={deck} extraDeck={extraDeck} onRemove={addOrRemoveCard} onHover={setLastHoveredCard} onSort={sortDeck} onClear={clearDeckBox} badge={renderBanlistBadge} fallback={deckThumbFallback} mainBounce={deckBounceKey} extraBounce={extraBounceKey} genesys={selectedBanlist === 'GENESYS' ? getGenesysTotal() : null} />
 
             </div>
           </div>
         </div>
         </section>
+        {activeSection === 'main' && inspected && <Viewer card={inspected} close={() => setInspected(null)} />}
         <section className="app-section packs-section">
           <PackSimulator markets={markets} gallery={gallery} raritySearch={raritySearch}
             activePage={activeSection}

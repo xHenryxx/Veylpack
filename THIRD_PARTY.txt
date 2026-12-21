@@ -1,4 +1,4 @@
-Veylpack 3.2 • acknowledgements and notices
+Veylpack 3.3 • acknowledgements and notices
 
 Veylpack is an independent fan project, unaffiliated with Konami. GPL-3.0-only applies to the project's original code. No rights in the card game, artwork, translations, scans, trademarks, product packaging, logos or proprietary fonts are granted by the project.
 

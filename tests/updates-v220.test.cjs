@@ -43,3 +43,73 @@ test('three missing product covers do not block later cards or trigger repeated 
  assert.deepEqual(await fs.readFile(path.join(root,'cards/7.jpg')),jpg);
  assert.equal(calls.filter(s=>s.endsWith('.jpg')).length,4);
 });
+
+test('changing active language cancels pending, queued and stale file lookups',async t=>{
+ const root=await fixture(t),hold=Promise.withResolvers(),entered=Promise.withResolvers();
+ const q=new RenderQueue(root,async id=>{entered.resolve();await hold.promise;return path.join(root,id+'.jpg');});
+ await atomicWrite(path.join(root,'1.jpg'),'image');
+ q.select('it');
+ const first=q.request('it',{id:1},{name:'Uno'});
+ await entered.promise;
+ q.select('fr');hold.resolve();
+ assert.equal(await first,null);
+ assert.equal(await q.request('it',{id:2},{name:'Due'},true),null);
+ assert.equal(q.queue.length+q.active,0);
+ assert.equal(q.urgent.size,0);
+ q.close();
+});
+test('a visible request overtakes background work even during its file lookup',async t=>{
+ const root=await fixture(t),q=new RenderQueue(root,async id=>path.join(root,id+'.jpg'));
+ for(const id of [1,2])await atomicWrite(path.join(root,id+'.jpg'),'image');
+ q.select('pt');q.limit=0;
+ const a=q.request('pt',{id:1},{name:'A'});
+ const b=q.request('pt',{id:2},{name:'B'});
+ for(let i=0;i<100&&q.queue.length!==2;i++)await new Promise(r=>setTimeout(r,5));
+ assert.equal(q.queue.length,2);
+ const id=q.queue[1].card.id,translation=q.queue[1].translation;
+ assert.equal(q.request('pt',{id},translation,true),id===1?a:b);
+ assert.equal(q.queue[0].card.id,id);
+ q.select('en');
+ assert.deepEqual(await Promise.all([a,b]),[null,null]);
+ q.close();
+});
+test('a switch retires the old producer and missing artwork waits for the shared transfer',async t=>{
+ const root=await fixture(t),q=new RenderQueue(root,()=>null);
+ const cards=new Map([[1,{id:1}],[2,{id:2}]]),pack={cards:{1:{name:'A'},2:{name:'B'}},meta:{hash:'x'}};
+ const transfer=Promise.withResolvers(),called=Promise.withResolvers(),calls=[];
+ let online=false;
+ q.request=async(code,card)=>{
+  calls.push(code+card.id);
+  if(code==='it'){called.resolve();await transfer.promise;}
+  return online||card.id===2?'cached.webp':null;
+ };
+ const previous=q.schedule('it',pack,cards);
+ await called.promise;
+ const next=q.schedule('de',pack,cards,transfer.promise);
+ for(let i=0;i<100&&calls.length<3;i++)await new Promise(r=>setTimeout(r,5));
+ online=true;transfer.resolve();
+ await Promise.all([previous,next]);
+ assert.deepEqual(calls,['it1','de1','de2','de1']);
+ assert.deepEqual([...q.background.keys()],['de']);
+ assert.equal(q.background.get('de').completed,2);
+ q.close();
+});
+test('title foil keeps dark and light strokes and rejects veins, noise and bevels',async()=>{
+ const {titleBox,titleMask}=await import('../frontend/src/foil/masks.js');
+ const [,,w,h]=titleBox;
+ for(const light of [false,true]){
+  const frame=new Uint8ClampedArray(w*h*4);
+  function paint(x,y,r,g=r,b=r){frame.set(light?[255-r,255-g,255-b,255]:[r,g,b,255],4*(x+y*w));}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   paint(x,y,180,118,65);
+   if(x>15&&x<20&&y>5&&y<56)paint(x,y,8);
+   if(x>20&&x<25&&y>3&&y<8)paint(x,y,12);
+   if(x>300&&x<340&&y>20&&y<25)paint(x,y,92,44,28);
+   if(y===60)paint(x,y,32);
+  }
+  paint(280,24,10);
+  const mask=titleMask(frame,light);
+  assert.equal(mask[17+30*w],255);assert.equal(mask[22+6*w],255);
+  assert.equal(mask.filter(Boolean).length,216);
+ }
+});

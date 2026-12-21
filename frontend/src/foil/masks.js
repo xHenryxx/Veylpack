@@ -1,0 +1,53 @@
+// Coordinates refer to the unscaled 813 × 1185 print. Do this once per face,
+// before downsizing thumbnails, so narrow serifs don't depend on zoom or tilt.
+export const titleBox=[54,59,620,70];
+const [,,width,height]=titleBox;
+export function titleMask(rgba,light){
+ const n=width*height,ink=new Uint8Array(n),distance=new Uint8Array(n);
+ // Distance from the printed ink in the least matching colour channel.
+ // A dark red vein or bright cyan fleck is not neutral black or white.
+ for(let i=0,k=0;i<n;i++,k+=4){
+  const r=rgba[k],g=rgba[k+1],b=rgba[k+2];
+  distance[i]=light?255-Math.min(r,g,b):Math.max(r,g,b);
+ }
+ const candidates=new Uint8Array(n);
+ for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
+  const i=y*width+x,value=distance[i];
+  if(value>=144)continue;
+  const left=Math.max(0,x-6),right=Math.min(width-1,x+6);
+  const top=Math.max(0,y-6)*width,bottom=Math.min(height-1,y+6)*width;
+  const paper=Math.max(distance[y*width+left],distance[y*width+right],
+    distance[top+x],distance[bottom+x],distance[top+left],distance[top+right],
+    distance[bottom+left],distance[bottom+right]);
+  const coverage=(paper-value)/Math.max(80,paper-12);
+  if(coverage>.18)candidates[i]=Math.round(255*Math.min(1,(coverage-.18)/.77,(144-value)/56));
+ }
+ // Grow antialiased edges only when attached to a coherent stroke. Keep
+ // punctuation and diacritics, but reject isolated grain and flat bevels.
+ const component=new Int32Array(n);
+ for(let i=0;i<n;i++){
+  if(!candidates[i])continue;
+  let end=1,strong=0,minY=height,maxY=0;
+  component[0]=i;ink[i]=candidates[i];candidates[i]=0;
+  for(let j=0;j<end;j++){
+   const k=component[j],y=Math.floor(k/width);
+   if(ink[k]>=127&&distance[k]<85)strong++;
+   minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+   for(let v=k-width;v<=k+width;v+=width)for(let p=v-1;p<=v+1;p++){
+    if(!candidates[p])continue;
+    ink[p]=candidates[p];candidates[p]=0;component[end++]=p;
+   }
+  }
+  if(strong<3||end<6||maxY-minY<2)for(let j=0;j<end;j++)ink[component[j]]=0;
+ }
+ return ink;
+}
+
+// A transparent guard band on each isolated layer keeps minified text-box
+// stamps inside the print. No mip level ever sees another watermark.
+export const stampSize=1024,guard=16;
+export function stampTile(ctx,atlas,layer){
+ ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+ ctx.drawImage(atlas,(layer%2)*stampSize,Math.floor(layer/2)*stampSize,
+   stampSize,stampSize,guard,guard,stampSize,stampSize);
+}

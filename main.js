@@ -28,7 +28,7 @@ app.commandLine.appendSwitch('media-cache-size',String(16*1024*1024));
 app.setPath('userData',profile);
 app.setPath('sessionData',profile);
 let catalogCards;
-let dataCache;let languages;let imageQueue;let languageCards=new Map();let languageArtCards=new Map();
+let dataCache;let languages;let prepareActive;let imageQueue;let languageCards=new Map();let languageArtCards=new Map();
 const {LanguageStore}=require('./desktop/localization/store.cjs');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'ygo-data', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -314,24 +314,40 @@ app.whenReady().then(async () => {
   languageCards=new Map(normalizePayloadArray(catalogCards).map(c=>[c.id,c]));
   for(const card of languageCards.values())for(const image of card.card_images||[])languageArtCards.set(image.id,card);
   await languages.setCatalog(languageCards);
-  imageQueue=new RenderQueue(getUserDataDir(),async id=>resolveDataFile('cards',String(id)+'.jpg'),status=>{for(const win of BrowserWindow.getAllWindows())win.webContents.send('localized-image-ready',status);});
-  imageQueue.lazy=true;
+  imageQueue=new RenderQueue(getUserDataDir(),async id=>resolveDataFile('cards',id+'.jpg'),status=>{
+    for(const win of BrowserWindow.getAllWindows())win.webContents.send('localized-image-ready',status);
+  });
   imageQueue.setMode(mode);
-  const prepareInstalled=()=>{for(const [code,pack] of languages.packs)imageQueue.schedule(code,languages.renderPack(code),languageCards).catch(console.warn);};
-  dataCache.onCatalog=async cards=>{
-  catalogCards={data:cards,updatedAt:new Date().toISOString()};
-  languageCards=new Map(normalizePayloadArray(catalogCards).map(c=>[c.id,c]));languageArtCards.clear();for(const card of languageCards.values())for(const image of card.card_images||[])languageArtCards.set(image.id,card);await languages.setCatalog(languageCards);
-    prepareInstalled();
+  let preparationTimer;
+  const english=async id=>{
+    const file=resolveDataFile('cards',id+'.jpg');
+    if(!file||imageQueue.selected!=='en')return null;
+    return dataCache.englishFace(file,true);
   };
-  // Localized faces are created on demand. A new locale never queues an entire
-  // second copy of the artwork collection. Existing pre-rendered faces still work.
-  setTimeout(prepareInstalled,1800);
+  prepareActive=(refresh=false)=>{
+    const code=languages.state.active;
+    imageQueue.select(code,refresh);
+    clearTimeout(preparationTimer);
+    preparationTimer=setTimeout(()=>{
+      if(code!==languages.state.active||imageQueue.closed)return;
+      const pack=code==='en'?{meta:{hash:'display-en-v2'},english}:languages.renderPack(code);
+      if(pack.meta)imageQueue.schedule(code,pack,languageCards,dataCache.transfer).catch(console.warn);
+    },500);
+  };
+  languages.onSelection=()=>prepareActive();
+  dataCache.onCatalog=async cards=>{
+    catalogCards={data:cards,updatedAt:new Date().toISOString()};
+    languageCards=new Map(normalizePayloadArray(catalogCards).map(c=>[c.id,c]));
+    languageArtCards.clear();
+    for(const card of languageCards.values())for(const image of card.card_images||[])languageArtCards.set(image.id,card);
+    await languages.setCatalog(languageCards);
+    prepareActive(true);
+  };
+  prepareActive();
   const oldEmit=languages.emit;
-  let installed=[...languages.packs.values()].map(p=>p.meta.hash).join();
   languages.emit=status=>{
+    if(status.active!==imageQueue.selected)prepareActive();
     oldEmit(status);
-    const next=[...languages.packs.values()].map(p=>p.meta.hash).join();
-    if(next!==installed){installed=next;setTimeout(prepareInstalled,100);}
   };
   setTimeout(()=>languages.resume(),3000);
   setTimeout(()=>cleanCache(getUserDataDir()).catch(console.warn),12000);
@@ -431,7 +447,8 @@ async function refreshCatalog(manual){
       catch(e){dataCache.emit({phase:'partial',coverReady:true,failures:1});}
       finally{dataCache.transfer=null;}
     }
-    await languages.supplements.updateInstalled([...languages.packs.keys()]);
+    if(languages.state.active!=='en')await languages.supplements.updateInstalled([languages.state.active]);
+    prepareActive(true);
     if(!customProfile)await updater.check(app,getUserDataDir(),s=>mainWindow?.webContents.send('app-update',s));
     return dataCache.status;
   }
@@ -448,7 +465,7 @@ async function refreshCatalog(manual){
   if(manual)await editions;
   if(!manual&&!result.databaseChanged)return result;
   if(result.phase!=='offline')await languages.updateInstalled();
-  for(const [code] of languages.packs)imageQueue.schedule(code,languages.renderPack(code),languageCards).catch(console.warn);
+  prepareActive(true);
   if (result.phase === 'offline') throw new Error(result.message || 'Update incomplete; local data remains available.');
   return result;
 }
@@ -536,10 +553,21 @@ ipcMain.handle('foil-source',async(_event,src)=>{
  }
  throw Error('Unsupported card image');
 });
-ipcMain.handle('localized-image',async(_e,{code,id,artId,repair})=>{if(typeof code!=='string'||!Number.isSafeInteger(Number(id)))return null;const card=languageCards.get(Number(id))||languageArtCards.get(Number(id));if(!card||!languages.packs.has(code))return null;languages.supplement(code,card);const translation=languages.translation(code,card);if(!translation)return null;const allowed=card.card_images?.map(i=>i.id)||[card.id];const art=allowed.includes(Number(artId))?Number(artId):allowed[0];const cached=imageQueue.faces.get(code)?.[card.id+'-'+art];
-  if(cached&&!translation.source&&!repair)return require('node:url').pathToFileURL(path.join(imageQueue.root,code,'images',cached)).href;
-  if(!resolveDataFile('cards',art+'.jpg'))await dataCache.ensureImage('cards',art+'.jpg').catch(()=>null);
-  const file=await imageQueue.request(code,card,translation,true,art,repair===true);
-  if(file&&repair&&imageQueue.faces.has(code))imageQueue.faces.get(code)[card.id+'-'+art]=path.basename(file);
-  return file?require('node:url').pathToFileURL(file).href:null;});
+ipcMain.handle('localized-image',async(_e,{code,id,artId,repair})=>{
+ if(code!==languages.state.active||!Number.isSafeInteger(Number(id)))return null;
+ const card=languageCards.get(Number(id))||languageArtCards.get(Number(id));
+ if(!card||!languages.packs.has(code))return null;
+ languages.supplement(code,card);
+ const translation=languages.translation(code,card);
+ if(!translation)return null;
+ const allowed=card.card_images?.map(i=>i.id)||[card.id];
+ const art=allowed.includes(Number(artId))?Number(artId):allowed[0];
+ if(!resolveDataFile('cards',art+'.jpg'))await dataCache.ensureImage('cards',art+'.jpg').catch(()=>null);
+ if(code!==languages.state.active)return null;
+ const file=await imageQueue.request(code,card,translation,true,art,repair===true);
+ if(!file||code!==languages.state.active)return null;
+ const ready=imageQueue.faces.get(code);
+ if(ready)ready[card.id+'-'+art]=path.basename(file);
+ return require('node:url').pathToFileURL(file).href;
+});
 app.on('will-quit',()=>{imageQueue?.close();updater.apply();});

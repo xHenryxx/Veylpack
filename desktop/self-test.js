@@ -63,8 +63,9 @@ module.exports=async function selfTest(win,started,transfer) {
     await until(()=>run(`Array.from(document.querySelectorAll('.card-grid img')).filter(i=>i.complete&&i.naturalWidth>0).length>=9`),'grid images');
     const images=await run(`Array.from(document.querySelectorAll('.card-grid img')).filter(i=>i.complete&&i.naturalWidth>0).length`);
     await fs.writeFile(path.join(output,'exe.png'),(await win.webContents.capturePage()).toPNG());
-    let material=null;
+    let material=null,visual=null;
     if(publicTest){
+      win.focus();
       await run('document.querySelector(".rarity-reveal:not(.active) input")?.click()');
       await until(()=>run('!!document.querySelector("canvas.material-face[data-backend]")'),'animated material');
       const frame=()=>run('({...document.querySelector("canvas.material-face[data-backend]").dataset})');
@@ -96,10 +97,17 @@ module.exports=async function selfTest(win,started,transfer) {
       const image=await run(`window.electronAPI.localizedImage({code:'it',id:46986414,artId:46986414})`);if(!image)throw Error('Packaged native renderer failed');
       const decoded=await run(`new Promise(resolve=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight});image.onerror=()=>resolve(null);image.src=${JSON.stringify(image)};})`);if(!decoded||decoded.width!==650)throw Error('Localized image failed to decode');
       const spright=await run(`window.electronAPI.localizedImage({code:'it',id:54498517,artId:54498517})`);
+      if(publicTest){
+        const {images}=await run('window.electronAPI.languageStatus()');
+        if(Object.keys(images).join()!=='it'||!images.it.completed||images.it.completed>=images.it.total)throw Error('Missing active background preparation '+JSON.stringify(images));
+        const repeat=await run("window.electronAPI.localizedImage({code:'it',id:46986414})");
+        if(repeat!==image)throw Error('Inconsistent cache hit');
+      }
       if(!spright)throw Error('Gigantic Spright failed to render');
       localization={spright,language:await run(`document.documentElement.lang`),image,decoded};await fs.writeFile(path.join(output,'localized.png'),(await win.webContents.capturePage()).toPNG());await run(`window.electronAPI.languageActivate('en')`);
     }
-    await fs.writeFile(path.join(output,'result.json'),JSON.stringify({mode,artwork:artwork.length,material,library,bytes:storage.bytes,allocated:storage.allocated,portable:storage.portable,localization,edison,packaged:app.isPackaged,startupMs,before,after,openedNine:after-before===9,images,offline:true,errors},null,2));
+    if(publicTest&&!before&&!edison)visual=await require('./visual-check.cjs')(win,run,output);
+    await fs.writeFile(path.join(output,'result.json'),JSON.stringify({mode,visual,artwork:artwork.length,material,library,bytes:storage.bytes,allocated:storage.allocated,portable:storage.portable,localization,edison,packaged:app.isPackaged,startupMs,before,after,openedNine:after-before===9,images,offline:true,errors},null,2));
     await sleep(500);
   } catch(e) {await fs.writeFile(path.join(output,'grid.json'),JSON.stringify({errors,grid:await run(`[...document.querySelectorAll('.card-grid img')].map(i=>[i.src,i.naturalWidth])`)}));await fs.writeFile(path.join(output,'error.txt'),e.stack);await fs.writeFile(path.join(output,'error-ui.txt'),await run(`document.body.innerText`).catch(()=>''));app.exit(1);return;}
   app.exit();

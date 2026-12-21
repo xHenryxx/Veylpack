@@ -2,7 +2,9 @@
 precision highp float;
 uniform int variant,coating;
 uniform float offsetU;
-uniform sampler2D face, field, stamp;
+uniform sampler2D face, field, titleInk;
+uniform highp sampler2DArray stamp;
+uniform vec2 tile;
 uniform vec4 layoutInfo, profile, response;
 uniform vec2 tilt, resolution;
 out vec4 frag;
@@ -35,18 +37,14 @@ void basePrint(){
  float highlight=shine(beam,.054);
  vec3 spectral=spectrum(phase);
  float lod=smoothstep(115.,470.,resolution.x);
- // Ink contrast against the same column of the unprinted title plate.
+ // Only the prepared glyph coverage reflects light. In particular, do
+ // not redraw the paper around it at the foil canvas's lower resolution.
  if(rect(p,vec4(54.,59.,674.,129.))>=0.){
   if(title==0.)return;
-  float plate=lum(texture(face,vec2(uv.x,56./1185.)).rgb);
-  float mask=layoutInfo.w>.5?smoothstep(max(.52,plate+.1),max(.82,plate+.26),l):
-    1.-smoothstep(.055,clamp(plate*.82,.15,.54),l);
-  if(mask<.03){
-   if(profile.w<.5||pattern==3.)return;
-   float fleck=noise(floor(p/3.));
-   float amount=pattern==4.?.36:pattern==1.?.2:.12;
-   frag=vec4(mix(c,spectral,amount*(.26+highlight)*fleck),1.);return;
-  }
+  vec2 q=(p-vec2(54.,59.))/vec2(620.,70.);
+  float level=max(0.,log2(size.x/resolution.x));
+  float mask=textureLod(titleInk,q,level).r;
+  if(mask<=0.)return;
   float glint=shine(sin((uv.x*.88-azimuth*.53-angle)*4.1+uv.y*5.),.17);
   float polish=.46+.24*cos((uv.y-.073)*82.+angle*5.)+.42*glint;
   bool gold=title==2.||title==4.;
@@ -59,9 +57,13 @@ void basePrint(){
       vec3(.54,.13,.77),vec3(.79,.36,.15),vec3(.27,.48,.67));
    metal=tint[int(title)-6]*(.54+polish*.87)+.12*glint;
   }
-  if(premium)metal+=vec3(.8,.62,.32)*clamp((dFdy(l)-dFdx(l))*2.,-.52,.67);
+  if(premium){
+   vec2 stepUV=vec2(1.,-1.)/vec2(620.,70.);
+   float ridge=textureLod(titleInk,q+stepUV,level).r-textureLod(titleInk,q-stepUV,level).r;
+   metal+=vec3(.8,.62,.32)*clamp(ridge,-.52,.67);
+  }
   if(pattern==3.)metal*=.85+.22*sin(p.y*.54+angle*6.);
-  frag=vec4(mix(c,metal+.29*glint,mask),1.);return;
+  frag=vec4(metal+.29*glint,mask);return;
  }
  if(response.x==0.)return;
  float artEdge=rect(p,pend?vec4(54.,211.,759.,735.):vec4(94.,216.,717.,836.));
@@ -82,11 +84,14 @@ void basePrint(){
  bool goldParts=gilded&&(frame||rim||symbol||abs(p.y-134.)<2.&&abs(p.x-405.)<342.);
  if(effect>=0.&&!millennium){
   if((variant!=1&&variant!=2)||l<.55)return;
-  vec2 q=(p-vec2(405.,1000.))/(variant==1?vec2(154.,161.):vec2(390.,119.))+.5;
+  vec2 extent=variant==1?vec2(154.,161.):vec2(390.,119.);
+  vec2 q=(p-vec2(405.,1000.))/extent+.5;
   if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return;
-  vec4 emblem=texture(stamp,(q+vec2(variant==2?1.:0.,0.))*.5);
-  vec3 ink=variant==2?vec3(.86,.82,.76)*emblem.r:mix(vec3(.51,.32,.12),spectral,.44);
-  frag=vec4(mix(c,ink,emblem.a*(.16+.42*shine(beam,.19)+.17*sin(angle*5.))),1.);return;
+  vec2 scale=size*1024./(resolution*extent);
+  vec4 emblem=textureLod(stamp,vec3(q*tile.x+tile.y,float(variant-1)),log2(max(scale.x,scale.y)));
+  if(emblem.a<=0.)return;
+  vec3 ink=variant==2?vec3(.86,.82,.76)*sat(emblem.r/emblem.a):mix(vec3(.51,.32,.12),spectral,.44);
+  frag=vec4(ink,emblem.a*sat(.16+.42*shine(beam,.19)+.17*sin(angle*5.)));return;
  }
  if(!art&&!symbol&&!millennium&&!goldParts){
   if(gilded)return;
@@ -97,9 +102,12 @@ void basePrint(){
   }
  }
  if(!art&&ghost&&!goldParts)return;
- vec4 m=texture(field,uv);
+ // Surface details come from artwork only. Keep the finite-difference
+ // stencil out of the adjacent frame, symbols, and printed rules.
+ float interior=smoothstep(0.,10.,artEdge);
+ vec4 m=mix(vec4(.5,0.,.5,.5),texture(field,uv),interior);
  vec2 d=1./vec2(textureSize(field,0));
- vec2 slopes=vec2(heightAt(uv+vec2(d.x,0))-heightAt(uv-vec2(d.x,0)),
+ vec2 slopes=interior*vec2(heightAt(uv+vec2(d.x,0))-heightAt(uv-vec2(d.x,0)),
                   heightAt(uv+vec2(0,d.y))-heightAt(uv-vec2(0,d.y)));
  vec3 halfVector=normalize(vec3(tilt*.72+vec2(.34,-.29)-(uv-.5)*.85,1.));
  vec3 normal=normalize(vec3(-slopes*4.,1.));
@@ -124,7 +132,7 @@ void basePrint(){
  if(premium&&art){
   vec2 depthGrad=vec2(texture(field,uv+d*3.).b-texture(field,uv-d*3.).b,
     texture(field,uv+d*vec2(3.,-3.)).b-texture(field,uv-d*vec2(3.,-3.)).b);
-  reliefMask=smoothstep(.12,.36,length(depthGrad)+.14*m.b)*smoothstep(.18,.67,m.g);
+  reliefMask=smoothstep(9.,15.,artEdge)*smoothstep(.12,.36,length(depthGrad)+.14*m.b)*smoothstep(.18,.67,m.g);
  }
  if(goldParts||reliefMask>.01){
   float ridge=goldParts?min(abs(artEdge+6.),min(abs(effect+4.),abs(outer-12.))):m.a*7.;
@@ -188,7 +196,7 @@ void basePrint(){
  if(millennium||pharaoh&&art){
   vec2 q=millennium?uv:(p-vec2(94.,216.))/623.;
   q.x=fract(q.x+offsetU);
-  float mask=texture(stamp,(vec2(millennium?1.:0.,1.)+clamp(q,.001,.999))*.5).a;
+  float mask=texture(stamp,vec3(clamp(q,.001,.999)*tile.x+tile.y,millennium?3.:2.)).a;
   vec3 rainbow=spectrum(phase+.16*uv.x);
   float dust=noise(floor(p/1.7));
   float visibility=.13+.63*highlight+.21*shine(sin(uv.y*8.+angle*4.),.2);
@@ -206,6 +214,7 @@ void main(){
  if(coating==0)return;
  vec2 uv=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);
  vec2 p=uv*size;
+ if(rect(p,vec4(54.,59.,674.,129.))>=0.)return;
  vec3 paper=texture(face,uv).rgb;
  vec3 base=mix(paper,frag.rgb,frag.a);
  float light=dot(tilt,vec2(.73,.65));
@@ -260,7 +269,7 @@ void main(){
  }else{
   if(coating==8&&(art>=0.||text>=0.||min(min(p.x,813.-p.x),min(p.y,1185.-p.y))>54.))return;
   q=coating==9?uv:fract(uv*vec2(1.7,1.));
-  amount=.04+.62*texture(stamp,(q+vec2(coating==9?1.:0.,1.))*.5).a;
+  amount=.04+.62*texture(stamp,vec3(q*tile.x+tile.y,coating==9?3.:2.)).a;
  }
  alloy=spectrum(phase+cell*.67);
  if(coating==6)alloy=mix(vec3(.82,.86,.92),alloy,.21);

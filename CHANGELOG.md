@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.3.0
+
+* Right-click a card in the collection, the large preview or either deck to inspect the print in 3D. Drag to turn it over and release to return to the front.
+* Visible cards render first. One background queue prepares the selected language from shared artwork and local dictionaries. Switching languages keeps completed prints and redirects pending work.
+* Isolated the Quarter Century and 10000 Secret Rare watermarks. The title foil follows the ink on the card, including small punctuation and accents.
+* Smoothed the Ko-fi button hover and corrected unknown ATK and DEF values in the deck preview. Zero remains zero.
+
+[Windows installer](https://github.com/xHenryxx/Veylpack/releases/download/v3.3.0/Veylpack_Setup.exe) · [Standalone launcher](https://github.com/xHenryxx/Veylpack/releases/download/v3.3.0/Veylpack.exe) · [Source archive](https://github.com/xHenryxx/Veylpack/releases/download/v3.3.0/Veylpack_Source.zip)
+
+Independent fan project. All respective rights and source credits are listed in [THIRD_PARTY.txt](https://github.com/xHenryxx/Veylpack/blob/v3.3.0/THIRD_PARTY.txt). The Windows binaries use signed manifests and have no Authenticode certificate.
+
 ## 3.2.0
 
 * Restored the original card lettering, attribute emblems, deck icons, banlist badges, back, watermark atlas and animated rarity materials. The installer and standalone launcher share these resources on every PC.
