@@ -113,3 +113,22 @@ test('title foil keeps dark and light strokes and rejects veins, noise and bevel
   assert.equal(mask.filter(Boolean).length,216);
  }
 });
+
+test('regional white and yellow strokes on a dark-title template stay separate from the plate',async()=>{
+ const {titleBox,titleMask}=await import('../frontend/src/foil/masks.js');
+ const {geometry}=await import('../frontend/src/foil/materials.js');
+ assert.equal(geometry({type:'Skill Card'})[3],1);
+ const [,,w,h]=titleBox;
+ const pixels=new Uint8ClampedArray(w*h*4);
+ for(const colour of [[249,249,249],[255,225,26]]){
+  for(let i=0;i<w*h;i++){
+   const x=i%w,y=Math.floor(i/w);
+   pixels.set(x>=20&&x<32&&y>=10&&y<50?[...colour,255]:[172,99,67,255],4*i);
+  }
+  const mask=titleMask(pixels,false);
+  assert.equal(mask.filter(Boolean).length,480);
+ }
+ // Large dark reverse patterns with no title must not be metallized.
+ for(let i=0;i<w*h;i++)pixels.set(i%12<8?[5,4,0,255]:[171,87,18,255],4*i);
+ assert.ok(!titleMask(pixels,false).some(Boolean));
+});

@@ -7,7 +7,7 @@ window.electronAPI?.onLanguageStatus?.(status=>{
  for(const l of status.languages)if(!l.installed)for(const key of cache.keys())if(key.startsWith(l.code+':'))cache.delete(key);
 });
 function getImage(code,id,artId,revision,repair){const key=`${code}:${id}:${artId}:${revision}`;if(cache.has(key))return Promise.resolve(cache.get(key));if(!pending.has(key))pending.set(key,window.electronAPI.localizedImage({code,id:Number(id),artId:Number(artId),repair}).then(url=>{return url;}).catch(()=>null).finally(()=>pending.delete(key)));return pending.get(key);}
-export default function LocalizedImage({card,src,foil,...props}){const {language,revision}=useLanguage();const [image,setImage]=useState(null),ref=useRef();const id=card?.id,sourceId=Number(String(src||'').match(/(?:\/|%2F)(\d+)\.(?:jpg|png|webp)/i)?.[1]),artId=card?.card_images?.some(i=>i.id===sourceId)?sourceId:card?.card_images?.[0]?.id||id;
+export default function LocalizedImage({card,src,foil,...props}){const {language,revision}=useLanguage();const [image,setImage]=useState(null),ref=useRef();const id=card?.id,sourceId=Number(String(src||'').match(/(?:\/|%2F)(\d+)\.(?:jpg|png|webp)/i)?.[1]),artId=sourceId||card?.artId||card?.card_images?.[0]?.id||id;
  const record=localizedRecord(card),fingerprint=record?revision:'';const key=language+':'+id+':'+artId+':'+fingerprint;
  const ready=language==='en'?null:cache.get(key);
  useEffect(()=>{

@@ -4,7 +4,7 @@ import {t,locale,formatBytes,useLanguage} from './i18n';
 import './SettingsV218.css';
 import './Settings220.css';
 import useAnchoredPanel from './AnchoredPanel';
-import {AppearanceSettings} from './Appearance';
+import {AppearanceSettings,LanguageProgress} from './Appearance';
 import {Icon} from './DeckUI';
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -58,6 +58,7 @@ export default function SettingsDropdown({anchor,onUpdateOfflineData,offlineUpda
  <AppearanceSettings><LanguagePicker/></AppearanceSettings>
  <section className="prefs-management"><h3><Icon kind="file"/>{t('Gestione')}</h3>
  <OperatingProfile/>
+ <LanguageProgress/>
  <div className="management-row"><div className="total-data"><Icon kind="database"/><span><b>{stats?formatBytes(stats.bytes):'…'}</b>{t('Dati totali Veylpack')}</span></div>
  <div><button className="settings-update-btn" onClick={onUpdateOfflineData} disabled={isUpdatingOffline}><Icon kind="refresh"/>{isUpdatingOffline?t('Aggiornamento…'):t('Controlla aggiornamenti')}</button><small>{t('Ultimo check:')} {stats?.checkedAt?new Date(stats.checkedAt).toLocaleDateString(locale()):'—'}</small></div></div>
  <div className="prefs-tiles">{[['cards','cards','carte',stats?.cards],['products','cube','prodotti',stats?.products],['runtime','code','file runtime',stats?.storage?.runtimeFiles],['other','more','altri file',stats?.storage?.otherFiles]].map(([kind,icon,label,n])=><Tile key={kind} {...{kind,icon,label}} value={stats?count(n):'…'} storage={stats?.storage}/>)}<button className="metric folder" onClick={()=>window.electronAPI?.openYgoDataFolder()}><Icon kind="external"/>{t('Apri cartella')}</button></div></section>

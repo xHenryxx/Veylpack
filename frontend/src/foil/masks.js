@@ -4,11 +4,22 @@ export const titleBox=[54,59,620,70];
 const [,,width,height]=titleBox;
 export function titleMask(rgba,light){
  const n=width*height,ink=new Uint8Array(n),distance=new Uint8Array(n);
+ // Scanned regional prints sometimes use a different ink than the
+ // standard frame (including white, or yellow on an orange background).
+ let black=0,white=0,gold=0;
+ for(let k=0;k<rgba.length;k+=4){
+  const r=rgba[k],g=rgba[k+1],b=rgba[k+2];
+  if(Math.max(r,g,b)<58)black++;
+  if(Math.min(r,g,b)>210)white++;
+  if(r>215&&g>184&&b<116)gold++;
+ }
+ const yellow=gold>320&&gold>white*1.6&&gold>black*1.6;
+ if(!light&&white>350&&(black<450||white>black*2))light=true;
  // Distance from the printed ink in the least matching colour channel.
  // A dark red vein or bright cyan fleck is not neutral black or white.
  for(let i=0,k=0;i<n;i++,k+=4){
   const r=rgba[k],g=rgba[k+1],b=rgba[k+2];
-  distance[i]=light?255-Math.min(r,g,b):Math.max(r,g,b);
+  distance[i]=yellow?Math.max(255-r,255-g,b-58):light?255-Math.min(r,g,b):Math.max(r,g,b);
  }
  const candidates=new Uint8Array(n);
  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
@@ -25,6 +36,7 @@ export function titleMask(rgba,light){
  // Grow antialiased edges only when attached to a coherent stroke. Keep
  // punctuation and diacritics, but reject isolated grain and flat bevels.
  const component=new Int32Array(n);
+ let covered=0;
  for(let i=0;i<n;i++){
   if(!candidates[i])continue;
   let end=1,strong=0,minY=height,maxY=0;
@@ -38,8 +50,11 @@ export function titleMask(rgba,light){
     ink[p]=candidates[p];candidates[p]=0;component[end++]=p;
    }
   }
-  if(strong<3||end<6||maxY-minY<2)for(let j=0;j<end;j++)ink[component[j]]=0;
+  if(strong<3||end<6||maxY-minY<2||maxY-minY>=height-4)for(let j=0;j<end;j++)ink[component[j]]=0;
+  else covered+=end;
  }
+ // A patterned reverse or full-bleed illustration is not a title plate.
+ if(covered>n*.45||black>n*.42&&!light)ink.fill(0);
  return ink;
 }
 

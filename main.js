@@ -561,7 +561,8 @@ ipcMain.handle('localized-image',async(_e,{code,id,artId,repair})=>{
  const translation=languages.translation(code,card);
  if(!translation)return null;
  const allowed=card.card_images?.map(i=>i.id)||[card.id];
- const art=allowed.includes(Number(artId))?Number(artId):allowed[0];
+ // Some callers hold a print's artwork ID instead of the canonical card ID.
+ const art=allowed.includes(Number(artId))?Number(artId):allowed.includes(Number(id))?Number(id):allowed[0];
  if(!resolveDataFile('cards',art+'.jpg'))await dataCache.ensureImage('cards',art+'.jpg').catch(()=>null);
  if(code!==languages.state.active)return null;
  const file=await imageQueue.request(code,card,translation,true,art,repair===true);

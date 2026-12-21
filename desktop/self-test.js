@@ -65,12 +65,26 @@ module.exports=async function selfTest(win,started,transfer) {
     await fs.writeFile(path.join(output,'exe.png'),(await win.webContents.capturePage()).toPNG());
     let material=null,visual=null;
     if(publicTest){
-      win.focus();
+      // A detached Sandbox desktop can report reduced motion or lose focus.
+      // Test the foreground animation in its normal motion configuration.
+      win.show();win.focus();win.webContents.focus();
+      const environment=()=>run('({focus:document.hasFocus(),hidden:document.hidden,reduced:matchMedia("(prefers-reduced-motion: reduce)").matches})');
+      const initial=await environment();
+      win.webContents.debugger.attach();
+      await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled',{enabled:true});
+      await win.webContents.debugger.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+      await fs.writeFile(path.join(output,'conditions.json'),JSON.stringify({initial,foreground:await environment()}));
       await run('document.querySelector(".rarity-reveal:not(.active) input")?.click()');
       await until(()=>run('!!document.querySelector("canvas.material-face[data-backend]")'),'animated material');
-      const frame=()=>run('({...document.querySelector("canvas.material-face[data-backend]").dataset})');
+      const frame=()=>run('({...Array.from(document.querySelectorAll(".card-grid canvas.material-face[data-backend]")).find(c=>c.checkVisibility({visibilityProperty:true}))?.dataset})');
+      await until(async()=>!!(await frame()).inclination,'visible print in deck');
       material=await frame();
-      await until(async()=>(await frame()).inclination!==material.inclination,'foil movement');
+      for(let i=0;i<100;i++){
+       await sleep(100);
+       const next=await frame();
+       if(next.material===material.material&&next.inclination&&next.inclination!==material.inclination)break;
+       if(i===99)throw Error('Stationary foil '+JSON.stringify({material,next,state:await environment()}));
+      }
       await fs.writeFile(path.join(output,'foil.png'),(await win.webContents.capturePage()).toPNG());
       await run('document.querySelector(".rarity-reveal.active input")?.click()');
     }
@@ -101,7 +115,9 @@ module.exports=async function selfTest(win,started,transfer) {
         const {images}=await run('window.electronAPI.languageStatus()');
         if(Object.keys(images).join()!=='it'||!images.it.completed||images.it.completed>=images.it.total)throw Error('Missing active background preparation '+JSON.stringify(images));
         const repeat=await run("window.electronAPI.localizedImage({code:'it',id:46986414})");
-        if(repeat!==image)throw Error('Inconsistent cache hit');
+        if(repeat!==image)throw Error('A lookup by print ID selected a different image');
+        const cached=await run("window.electronAPI.localizedImage({code:'it',id:46986414,artId:46986414})");
+        if(cached!==image)throw Error('Inconsistent cache hit');
       }
       if(!spright)throw Error('Gigantic Spright failed to render');
       localization={spright,language:await run(`document.documentElement.lang`),image,decoded};await fs.writeFile(path.join(output,'localized.png'),(await win.webContents.capturePage()).toPNG());await run(`window.electronAPI.languageActivate('en')`);

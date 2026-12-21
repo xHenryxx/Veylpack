@@ -32,6 +32,8 @@ module.exports=async function visualCheck(win,run,output){
   await save({version:1,cards,deck:[],extraDeck:[],manualPool:true});
   await new Promise(resolve=>{win.webContents.once('did-finish-load',resolve);win.webContents.reload();});
   win.focus();
+  await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled',{enabled:true});
+  await win.webContents.debugger.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   await wait('!!document.querySelectorAll(".app-tab")[1]','deck tab');
   await run('document.querySelectorAll(".app-tab")[1].click()');
   await wait('document.querySelectorAll(".card-cell").length===5','five control prints');
@@ -95,12 +97,22 @@ module.exports=async function visualCheck(win,run,output){
  }
 };
 
-function sampleAlpha(id){
+async function sampleAlpha(id){
  const src=document.querySelector('.rg-front canvas');
  const {width:w,height:h}=src;
  const ctx=new OffscreenCanvas(w,h).getContext('2d');
  ctx.drawImage(src,0,0);
  const bytes=ctx.getImageData(0,0,w,h).data;
+ let expected;
+ if(id!==76922029){
+  const small=id===53129443,ew=small?154:390,eh=small?161:119;
+  const atlas=await createImageBitmap(new Blob([await window.electronAPI.foilAtlas()],{type:'image/png'}));
+  ctx.clearRect(0,0,w,h);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(atlas,small?0:1024,0,1024,1024,(405-ew/2)*w/813,(1000-eh/2)*h/1185,ew*w/813,eh*h/1185);
+  atlas.close();
+  expected=ctx.getImageData(0,0,w,h).data;
+ }
  let ink=0,stray=0;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const u=(x+.5)*813/w,v=(y+.5)*1185/h;
@@ -110,8 +122,12 @@ function sampleAlpha(id){
    if(v>64&&v<124&&u>61&&u<410)ink++;
    if(v>64&&v<124&&u>427&&u<666)stray++;
   }else if(v>899&&v<1100&&u>65&&u<748){
-   const dx=Math.abs(u-405),dy=Math.abs(v-1000);
-   if(id===53129443?(dx>80||dy>84||dx>54&&dy>68):(dx>198||dy>63||dx>178&&dy>44))stray++;
+   // The original alpha is the oracle, with two pixels for different resamplers.
+   let onMark=false;
+   for(let j=y-2;j<=y+2&&!onMark;j++)for(let k=x-2;k<=x+2;k++){
+    if(expected[4*(j*w+k)+3]){onMark=true;break;}
+   }
+   if(!onMark)stray++;
    else ink++;
   }
  }

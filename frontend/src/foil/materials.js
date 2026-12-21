@@ -64,7 +64,7 @@ export function geometry(card) {
  const type=card.type||'';
  return [Number(type.includes('Pendulum')),Number(type.includes('Link')),
    /xyz/i.test(type)?-Number(card.level||0):/Spell|Trap|Link/.test(type)?0:Number(card.level||0),
-   Number(/xyz|link|spell card|trap card/i.test(type))];
+   Number(/xyz|link|spell card|trap card|skill card/i.test(type))];
 }
 
 const clamp=x=>Math.min(1,Math.max(0,x));
