@@ -11,15 +11,18 @@ export function titleMask(rgba,light){
   const r=rgba[k],g=rgba[k+1],b=rgba[k+2];
   if(Math.max(r,g,b)<58)black++;
   if(Math.min(r,g,b)>210)white++;
-  if(r>215&&g>184&&b<116)gold++;
+  if(r>187&&g>167&&b<142&&r-b>68)gold++;
  }
- const yellow=gold>320&&gold>white*1.6&&gold>black*1.6;
- if(!light&&white>350&&(black<450||white>black*2))light=true;
+ // A white Synchro frame can occupy most of the plate. It is the
+ // substrate, never evidence of light lettering in its own right.
+ const yellow=black<1200&&gold>180&&gold<.4*n&&gold>white*1.6&&gold>black*1.6;
+ if(!light&&black<1200&&white>350&&white<.4*n&&(black<450||white>black*2))light=true;
+ const outline=!light&&black<200&&white>.4*n;
  // Distance from the printed ink in the least matching colour channel.
  // A dark red vein or bright cyan fleck is not neutral black or white.
  for(let i=0,k=0;i<n;i++,k+=4){
   const r=rgba[k],g=rgba[k+1],b=rgba[k+2];
-  distance[i]=yellow?Math.max(255-r,255-g,b-58):light?255-Math.min(r,g,b):Math.max(r,g,b);
+  distance[i]=yellow?Math.max(255-r,255-g,b-78):light?255-Math.min(r,g,b):Math.max(r,g,b);
  }
  const candidates=new Uint8Array(n);
  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
@@ -43,7 +46,7 @@ export function titleMask(rgba,light){
   component[0]=i;ink[i]=candidates[i];candidates[i]=0;
   for(let j=0;j<end;j++){
    const k=component[j],y=Math.floor(k/width);
-   if(ink[k]>=127&&distance[k]<85)strong++;
+   if(ink[k]>=(outline?76:127)&&distance[k]<(outline?118:85))strong++;
    minY=Math.min(minY,y);maxY=Math.max(maxY,y);
    for(let v=k-width;v<=k+width;v+=width)for(let p=v-1;p<=v+1;p++){
     if(!candidates[p])continue;

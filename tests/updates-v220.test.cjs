@@ -132,3 +132,16 @@ test('regional white and yellow strokes on a dark-title template stay separate f
  for(let i=0;i<w*h;i++)pixels.set(i%12<8?[5,4,0,255]:[171,87,18,255],4*i);
  assert.ok(!titleMask(pixels,false).some(Boolean));
 });
+
+test('a white Synchro frame cannot invert an otherwise dark title mask',async()=>{
+ const {titleBox,titleMask}=await import('../frontend/src/foil/masks.js');
+ const [,,w,h]=titleBox;
+ const pixels=new Uint8ClampedArray(w*h*4).fill(245);
+ for(let y=6;y<56;y++)for(let x=10;x<370;x+=10){
+  for(let dx=0;dx<4;dx++)pixels.set([6,6,6,255],4*(y*w+x+dx));
+ }
+ const mask=titleMask(pixels,false);
+ assert.equal(mask.filter(Boolean).length,7200);
+ assert.equal(mask[20*w+12],255);
+ assert.equal(mask[20*w+164],0);
+});
