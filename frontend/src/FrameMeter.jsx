@@ -9,19 +9,12 @@ export function presented(canvas){
 }
 export function MeterSwitch(){
  const [active,set]=useState(selected);
- const [gpu,adapter]=useState('');
- useEffect(()=>{
-  const read=()=>adapter(document.documentElement.dataset.renderer||'');
-  read();
-  window.addEventListener('renderer-ready',read);
-  return ()=>window.removeEventListener('renderer-ready',read);
- },[]);
  return <div className="fps-settings">
   <button type="button" aria-checked={active} role="switch" onClick={()=>{
    localStorage.setItem(key,active?'0':'1');set(!active);
    window.dispatchEvent(new Event('fps-toggle'));
   }}><span>FPS</span><i/></button>
-  <small title={gpu}>{gpu.replace(/^ANGLE \([^,]+, /,'').split(/ Direct3D| Vulkan|, /)[0]||'GPU · Auto'}</small>
+
  </div>;
 }
 export default function FrameMeter(){

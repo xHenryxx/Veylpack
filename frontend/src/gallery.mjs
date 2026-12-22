@@ -186,9 +186,8 @@ function* compileGallery(db,profiles,buildPool){
   const product=db.productsByName.get(id)||{set_name:cards[0]?.card_sets?.find(s=>s.set_code===cards[0].pulledSetCode)?.set_name||id};
   const name=product.set_name,profile=productProfile(product,profiles);
   const groups=buildPool(cards,name),model=resolvePackModel(groups,profile,name);
-  const comparable=!product.catalogOnly&&!!product.tcg_date&&cards.length>=20&&!isFixedProduct(profile,name)&&
-    !/promo|prize|giveaway|special edition|box set|sneak peek|preview|tournament prize|championship series|duel terminal|advent calendar/i.test(name)&&
-    (profile?.type==='core_booster'||['tournament','battle','rarity-collection','gold','mega','speed-tournament','duelist'].includes(model.family));
+  const fixed=isFixedProduct(profile,name);
+  const pools=new Map(groups);
   const sets=new Map();
   for(const card of cards){
    const raw=card.pulledRarity,meta=displayMeta(raw);
@@ -201,25 +200,24 @@ function* compileGallery(db,profiles,buildPool){
    }
    sets.get(k).cards.push(card);row.cards.push(card);
   }
-  for(const [k,set] of sets){
+  for(const set of sets.values()){
    const r=displayMeta(set.cards[0].pulledRarity).name;
-   if(product.catalogOnly||product.format==='MD'||product.format==='OCG'){
-    const n=groups.find(([a])=>a===r)?.[1]?.length;
-    if(!n)continue;
-    const chance=f=>1-model.slots.reduce((v,s)=>v*(1-(s.probabilities[r]||0)*f)**s.count,1);
-    set.rate=isFixedProduct(profile,name)?1:chance(1);
-    set.kind=rateKind(model,r,set.rate,name);
-    if(!product.coverage)set.single=isFixedProduct(profile,name)?1:chance(1/n);
-    set.source=model.source;
-    continue;
+   const n=pools.get(r)?.length;
+   if(!n)throw Error('Missing pool for '+name+' / '+r);
+   // One opening, including guaranteed slots. Different printings of
+   // the same card contribute to its chance, but only within this finish.
+   const chance=count=>fixed?1:-Math.expm1(model.slots.reduce((log,s)=>
+    log+s.count*Math.log1p(-(s.probabilities[r]||0)*Math.min(1,count/n)),0));
+   set.rate=chance(set.cards.length);
+   set.single=chance(1);
+   const seen=new Set(),variants=new Map();
+   for(const c of set.cards){
+    if(seen.has(c.id))variants.set(c.id,(variants.get(c.id)||1)+1);
+    seen.add(c.id);
    }
-   const group=groups.find(([a])=>a===r)?.[1];
-   if(set.cards.some(c=>c.source==="YGOJSON")||!comparable||!group||model.repaired.includes(r)||rows.get(k).group==='NEW'||r==='Common'&&k!=='common')continue;
-   const ids=new Set(set.cards.map(c=>c.id));
-   if(group.some(c=>ids.has(c.id)&&displayMeta(c.printFinish||c.pulledRarity).canonical!==k))continue;
-   const chance=f=>1-model.slots.reduce((v,s)=>v*(1-(s.probabilities[r]||0)*f)**s.count,1);
-   set.rate=chance(ids.size/group.length);set.kind=rateKind(model,r,set.rate,name);set.source=official[name]||model.source;
-   if(ids.size===set.cards.length)set.single=chance(1/group.length);
+   if(variants.size)set.byId=new Map([...variants].map(([id,count])=>[id,chance(count)]));
+   set.kind=rateKind(model,r,set.rate,name);
+   set.source=official[name]||model.source;
   }
  }
  for(const [k,row] of rows){
@@ -229,10 +227,16 @@ function* compileGallery(db,profiles,buildPool){
    row.rate=rates.reduce((a,b)=>a+b,0)/rates.length;
    const kinds=new Set(row.sets.filter(s=>s.rate>0).map(s=>s.kind));
    row.kind=kinds.size===1?[...kinds][0]:'SIM';
-   if(row.group==='MASTER DUEL'&&kinds.size>1){row.rate=undefined;row.split=[...kinds].map(kind=>{const sets=row.sets.filter(s=>s.kind===kind);return [kind,sets.reduce((n,s)=>n+s.rate,0)/sets.length]})}
+
   }
  }
  const value=[...rows.values()].filter(r=>r.cards.length).sort((a,b)=>b.order-a.order);
 
  return value;
 }
+
+export function percent(value,locale){
+ const digits=value>0?Math.max(2,Math.min(14,-Math.floor(Math.log10(value)))):2;
+ return value.toLocaleString(locale,{style:'percent',maximumFractionDigits:digits});
+}
+export const cardChance=(set,card)=>set.byId?.get(card?.id)??set.single;

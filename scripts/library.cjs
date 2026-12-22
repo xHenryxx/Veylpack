@@ -41,11 +41,34 @@ function create(){
  if(previous&&compare(previous.version,version)>=0)throw Error('Choose a new library version');
  const aggregate=fs.readFileSync('build-cache/public-ygojson.zip');
  if(hash(aggregate)!==db.hash)throw Error('Different print and translation snapshots');
+ // Rebuild the checklist even for an unchanged upstream snapshot. Older
+ // provider caches omitted quantities and repeated overlapping contents.
+ db.sets=require('../desktop/editions.cjs').compile(aggregate);
+ const report=require('../frontend/src/printings.mjs').normalizeCatalog(cards,db.sets);
+ console.log('Reconciled checklists',report);
+ require('./verify-catalog.cjs')(cards,products,db.sets);
+ // Keep changed records contiguous so even 4.0 clients make one range
+ // request per metadata file. Preserve the prior order on a no-op rebuild.
+ const last=here('library.json');
+ const bytes=fs.existsSync(last)&&fs.readFileSync(last);
+ const prior=bytes&&previous&&hash(z.gzipSync(bytes))===previous.manifest.sha256?JSON.parse(bytes).packages:[];
+ const order=(id,rows,getKey)=>{
+  const old=prior.find(p=>p.id===id);
+  if(!old)return;
+  const index=new Map(old.records.map(([name,,,,sha],i)=>[name,{sha,i}]));
+  const ranks=new Map(rows.map(row=>{
+   const prev=index.get(getKey(row));
+   return [row,prev?.sha===hash(JSON.stringify(row))?prev.i:Infinity];
+  }));
+  rows.sort((a,b)=>ranks.get(a)-ranks.get(b));
+ };
+ order('catalog',db.sets,s=>'row/sets/'+key([s.format,s.name,s.region,s.pid,s.date].join('\0')));
+ order('lang-en',cards,c=>'row/cards/'+c.id);
  const translations=indexCards(aggregate);
  build('catalog',[],add=>{
   for(const p of products)add('row/products/'+key(p.set_name),p);
   for(const s of db.sets)add('row/sets/'+key([s.format,s.name,s.region,s.pid,s.date].join('\0')),s);
-  add('editions-meta.json',{schema:4,hash:db.hash});
+  add('editions-meta.json',{schema:4,hash:hash(JSON.stringify(db.sets)),sourceHash:db.hash});
   const {schema,version,setsHash}=json('manifest.json');
   add('manifest.json',{schema,version,setsHash});
  });

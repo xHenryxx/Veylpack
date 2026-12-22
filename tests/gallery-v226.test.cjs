@@ -12,10 +12,10 @@ test('49 distinct gallery names and combined filters', async()=>{
  assert.equal(displayMeta('Cr').name,'Collector’s Rare');
  assert.equal(displayMeta('Ghost Gold Rare').name,'Ghost/Gold Rare');
 });
-test('unknown prints remain accessible, promos are not estimated',async()=>{
+test('unknown prints remain accessible, promo estimates use one draw',async()=>{
  const {indexGallery}=await gallery;
  const db={cardsBySet:new Map([['demo',[{id:1,pulledRarity:'Experimental Foil'},{id:2,pulledRarity:'Ultra Rare'}]]]),productsByName:new Map([['demo',{set_name:'Promo'}]])};
  const rows=indexGallery(db,{},cards=>cards.map(c=>[c.pulledRarity,[c]]));
  assert.equal(rows.find(r=>r.group==='NEW').cards[0].id,1);
- assert.equal(rows.find(r=>r.name==='Ultra Rare').rate,undefined);
+ assert.equal(rows.find(r=>r.name==='Ultra Rare').rate,.5);
 });

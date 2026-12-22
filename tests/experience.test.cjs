@@ -1,0 +1,63 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {normalizeCatalog,copies,printKey}=require('../frontend/src/printings.mjs');
+const {indexGallery,cardChance,percent}=require('../frontend/src/gallery.mjs');
+const {processGpu,nvidiaSystem,policy}=require('../desktop/gpu.cjs');
+
+test('regional codes collapse only for the same product, artwork and finish',()=>{
+ const make=(set_code,artId,set_rarity='Secret Rare')=>({set_code,artId,set_rarity,set_name:'LOB'});
+ const card={id:1,card_sets:[make('LOB-125'),make('LOB-E102'),make('LOB-EN125'),make('LOB-EN125'),make('LOB-EN126'),make('LOB-EN125',2),make('LOB-EN125',2,'Ultra Rare')]};
+ const sets=[{format:'TCG',name:'LOB',prints:[[1,'Secret Rare','LOB-EN125','',null,null,null,3],[1,'Secret Rare','LOB-EN126']]}];
+ const stats=normalizeCatalog([card],sets);
+ assert.equal(stats.regional,2);
+ assert.equal(stats.repeated,1);
+ assert.equal(card.card_sets.length,4);
+ assert.equal(copies(card.card_sets[0]),3);
+ assert.deepEqual(card.card_sets[0].regionalCodes,['LOB-125','LOB-E102']);
+ assert.equal(new Set(card.card_sets.map(s=>printKey({id:1,pulledSetCode:s.set_code,artId:s.artId,pulledRarity:s.set_rarity}))).size,4);
+ const previous=JSON.stringify(card);
+ normalizeCatalog([card],sets);
+ assert.equal(JSON.stringify(card),previous);
+});
+test('MD aggregates products once, and per-card odds account for multiple prints',()=>{
+ const rarity=['MD UR','MD SR','MD R','MD N'];
+ const cards=[1,1,2,3,4,5].map((id,i)=>({id,pulledRarity:rarity[Math.max(0,i-2)],pulledSetCode:String(i)}));
+ const product=mdType=>({format:'MD',set_name:mdType,mdType});
+ const db={cardsBySet:new Map([['a',cards],['b',cards]]),productsByName:new Map([['a',product('Selection')],['b',product('Secret')]])};
+ const row=indexGallery(db,{},a=>Object.entries(Object.groupBy(a,c=>c.pulledRarity))).find(r=>r.name==='MD UR');
+ assert.ok(Math.abs(row.rate-(2-.975**4-.975**8)/2)<1e-10);
+ assert.ok(Math.abs(cardChance(row.sets[0],cards[0])-(1-(1-.025*2/3)**8))<1e-10);
+ assert.ok(cardChance(row.sets[0],cards[2])<cardChance(row.sets[0],cards[0]));
+ assert.equal(percent(1,'en-US'),'100%');
+ assert.equal(percent(.1206,'it-IT'),'12,06%');
+ assert.match(percent(1.23e-8,'en-US'),/0\.00000123%/);
+});
+test('graphics preference and measured zero are distinct from unavailable counters',()=>{
+ assert.equal(policy('GpuPreference=1;'),'low-power');
+ assert.equal(policy('GpuPreference=0;'),'default');
+ assert.equal(policy(''),'high-performance');
+ assert.equal(policy('GpuPreference=2;',['disable-gpu']),'disabled');
+ assert.deepEqual(processGpu(''),[]);
+ const [series]=processGpu('0\t0\tA_eng_1\t0\n0\t1\tA\t1048576\n0\t2\tA\tNA\n1\t0\tA_eng_0\t8\n1\t0\tA_eng_0\t2');
+ assert.deepEqual(series,{luid:'A',samples:2,busiestEnginePercent:5,dedicatedMiB:1,sharedMiB:null});
+ const [card]=nvidiaSystem('GTX 1060, [N/A], 0, 6144');
+ assert.equal(card.averagePercent,null);
+ assert.equal(card.maxUsedMiB,0);
+});
+test('downloading language is separate from the active one and a later selection wins',async()=>{
+ const {LanguageStore}=require('../desktop/localization/store.cjs');
+ const store=new LanguageStore('.');
+ store.prints={ready:code=>code==='en',bytes:()=>100};
+ store.save=async()=>{};
+ store.state.requested='it';store.state.jobs.it={phase:'downloading',total:100,received:20};
+ store.jobs.set('it',new AbortController());
+ assert.equal(store.status().downloading,'it');
+ assert.equal(store.status().active,'en');
+ await store.activate('en');
+ assert.equal(store.status().requested,null);
+ assert.equal(store.status().downloading,'it');
+ await store.cancel('it');
+ assert.equal(store.status().downloading,null);
+ assert.equal(store.status().languages.find(l=>l.code==='it').installed,false);
+});

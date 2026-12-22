@@ -25,6 +25,9 @@ export function resolvePackModel(groups,profile={},setName=''){
    add(secret?3:7,any);
    add(1,counts['MD R']?{'MD R':.90,'MD SR':.075,'MD UR':.025}:any);
   }else add(/reward|result/.test(name)?1:Math.min(8,Object.values(counts).reduce((a,b)=>a+b,0)),any);
+ }else if(/\b(promo(?:tional)?s?|prize|giveaway|attendance|bonus card|magazine)\b/i.test(name)&&String(profile.source).startsWith('fallback')){
+  family='promo';source='estimated_single';
+  add(1,Object.fromEntries(names.map(r=>[r,counts[r]])));
  }else if(market==='OCG'||profile.catalogOnly){
   family=market==='OCG'?'ocg':'supplement';
   const total=Object.values(counts).reduce((a,b)=>a+b,0);

@@ -19,9 +19,9 @@ InstallDir "$LOCALAPPDATA\Veylpack"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Veylpack"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
-VIAddVersionKey "CompanyName" "Veylpack"
+VIAddVersionKey "CompanyName" "xHenryx"
 VIAddVersionKey "FileDescription" "Veylpack for Windows"
-VIAddVersionKey "LegalCopyright" "Veylpack contributors"
+VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 xHenryx and Veylpack contributors"
 VIAddVersionKey "FileVersion" "${VERSION}"
 !ifdef SETUP
  !ifdef CAPTURE
@@ -128,7 +128,7 @@ Section
  WriteRegStr HKCU "${UNKEY}" "DisplayName" "Veylpack"
  WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\app\Veylpack.exe"
  WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
- WriteRegStr HKCU "${UNKEY}" "Publisher" "Veylpack"
+ WriteRegStr HKCU "${UNKEY}" "Publisher" "xHenryx"
  WriteRegStr HKCU "${UNKEY}" "InstallLocation" "$INSTDIR"
  WriteRegStr HKCU "${UNKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1

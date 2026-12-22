@@ -8,6 +8,7 @@ const {packages,build,key,read}=require('./records.cjs').writer(dir,false);
 const buffer=fs.readFileSync('build-cache/public-ygojson.zip');
 const db={hash:require('node:crypto').createHash('sha256').update(buffer).digest('hex'),
  sets:require('../desktop/editions.cjs').compile(buffer)};
+require('../frontend/src/printings.mjs').normalizeCatalog([],db.sets);
 const terms=require('../desktop/localization/terms.json');
 const ui=require('../frontend/src/i18n/ui.json');
 
@@ -18,7 +19,7 @@ const ui=require('../frontend/src/i18n/ui.json');
    const {format,name,date,dateRegion,pid,region,prints,cover}=s;
    const safeCover=/^https:\/\/ms\.yugipedia\.com\//.test(cover)?cover:undefined;
    add('index/'+key(JSON.stringify([format,name,region,pid,date])),{format,name,date,dateRegion,pid,region,cover:safeCover,
-    prints:prints.map(([id,r,code,art,k,,img])=>[id,r,code,null,k,null,img])});
+    prints:prints.map(([id,r,code,art,k,,img,...tail])=>[id,r,code,null,k,null,img,...tail])});
   }
  });
  build('assets',[],add=>{

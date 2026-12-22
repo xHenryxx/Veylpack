@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0
+
+* Smoother scrolling in the Rarity Gallery and smaller, virtualized checklists. The renderer preloads nearby foils, reuses GPU textures and releases decoded copies. The [benchmark](https://github.com/xHenryxx/Veylpack/blob/main/docs/PERFORMANCE.md) now reports the rendering adapter and Windows process GPU counters where available.
+* The catalog reconciles regional card numbers, preserves distinct prints and honors listed quantities in fixed products. The Gallery shows one chance per opening. Product details distinguish rarity and card chances.
+* Start typing to search. Ctrl+F follows the active checklist. Updated Settings show the language being downloaded, a compact FPS switch and a new animated coffee button. Used cards keep their gray badges.
+* This catalog reuses the 4.0 artwork and language layers. No repeat download of the full library is required for 4.0 users.
+* The installer and standalone launcher use xHenryx in their file metadata. This release has signed Ed25519 manifests and no Windows Authenticode signature. Windows may show an unknown publisher warning. See the [code signing policy](https://github.com/xHenryxx/Veylpack#code-signing-policy).
+
 ## 4.0.0
 
 * Windows now reads prepared card faces, foil maps and title masks directly from signed archives. Keep the application online for the one-time format migration. English and product resources total about 5.76 GB. Your selected language is restored and other languages download on request. An English print is used when no local translation exists.

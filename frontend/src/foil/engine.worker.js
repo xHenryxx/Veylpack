@@ -8,14 +8,16 @@ let gl,config={},budget=128,capacity=32;
 const loading=new Map();
 function configure(device){
  config=device;
- const high=device.vramMB>=2048||device.adapters?.some(a=>a.vendor===0x10de);
- gl=surface.getContext('webgl2',{powerPreference:high?'high-performance':'default',alpha:true,antialias:false,depth:false,premultipliedAlpha:false});
+ const powerPreference=device.preference==='low-power'?'low-power':device.preference==='high-performance'?'high-performance':'default';
+ gl=surface.getContext('webgl2',{powerPreference,alpha:true,antialias:false,depth:false,premultipliedAlpha:false});
  const debug=gl?.getExtension('WEBGL_debug_renderer_info');
  const name=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl?.getParameter(gl.RENDERER)||'CPU';
- const dedicated=high&&!/UHD|Iris|SwiftShader|Intel\(R\) HD|llvmpipe/i.test(name);
- const memory=device.memory?.find(m=>name.includes(m.name))?.mb||device.vramMB;
- budget=dedicated?Math.min(640,Math.max(192,Math.floor(memory*.083))):device.ramMB>=8000?164:96;
- capacity=Math.max(22,Math.min(96,Math.floor(device.ramMB/175)||36));
+ // Never borrow a budget from an idle adapter on a hybrid laptop.
+ const memory=device.memory?.find(m=>name.toLowerCase().includes(m.name.toLowerCase()))?.mb;
+ const discrete=memory>=2048&&!/UHD|Iris|SwiftShader|Intel\(R\) HD|llvmpipe/i.test(name);
+ const ram=device.ramMB||4096;
+ budget=discrete?Math.min(640,Math.floor(ram/36),Math.floor(memory*.083)):ram>=12000?192:ram>=8000?144:96;
+ capacity=Math.max(16,Math.min(40,Math.floor(ram/512)));
  postMessage({device:name,budget});
 }
 const cache=new Map();
@@ -91,12 +93,14 @@ async function decodeField(field){
  return maps;
 }
 async function prepare(key,blob,layout,reduced){
- const [source,field]=await Promise.all([createImageBitmap(blob.image),blob.field&&decodeField(blob.field)]);
+ const resize={resizeWidth:reduced,resizeQuality:'high'};
+ const direct=reduced&&blob.ink;
+ const [source,field]=await Promise.all([createImageBitmap(blob.image,direct?resize:{}),blob.field&&decodeField(blob.field)]);
  const ink=blob.ink||glyphs(source,layout[3]);
  // The target width already includes DPR. Keep oversampling for mipmaps,
  // with separate full-size textures for the inspector and large previews.
- const bitmap=reduced?await createImageBitmap(source,{resizeWidth:reduced,resizeQuality:'high'}):source;
- if(reduced)source.close();
+ const bitmap=reduced&&!direct?await createImageBitmap(source,resize):source;
+ if(bitmap!==source)source.close();
  let maps=field;
  if(!maps){
   // Independent imports and legacy profiles only.
@@ -104,7 +108,7 @@ async function prepare(key,blob,layout,reduced){
   const pixels=ctx.getImageData(0,0,W,H).data;
   maps=await materialMap(pixels,layout[0],()=>analyse(pixels,W,H,layout[0]));
  }
- while(cache.size>=(compact?Math.max(capacity,64):capacity)){
+ while(cache.size>=(compact?Math.min(24,capacity):capacity)){
   const first=cache.keys().next().value;
   cache.get(first).bitmap.close();cache.delete(first);
  }
@@ -226,6 +230,7 @@ function software({bitmap,maps,ink},layout,profile,[tx,ty],rarity){
  }
  ctx.putImageData(frame,0,0);return scratch.transferToImageBitmap();
 }
+let frames;
 async function render(data){
  const {id,blob,width,height,layout,rarity,tilt}=data;
  compact=data.compact;
@@ -250,7 +255,10 @@ async function render(data){
   const useGPU=!!bitmap;
   if(!bitmap&&!entry)return postMessage({id,need:true});
   bitmap??=software(entry,layout,profiles[rarity],tilt,rarity,data.seed);
-  postMessage({id,bitmap,uploaded,backend:useGPU?'webgl2':'cpu'},[bitmap]);
+  if(useGPU&&entry){entry.bitmap.close();cache.delete(key);}
+  const frame={id,bitmap,uploaded,residentMiB:Math.round(bytes/1048576),backend:useGPU?'webgl2':'cpu'};
+  if(frames)frames.push(frame);
+  else postMessage(frame,[bitmap]);
  }catch(e){postMessage({id,error:String(e)});}
 };
 
@@ -261,6 +269,12 @@ self.onmessage=({data})=>{
   if(gl)try{init();}catch(e){disabled=true;console.warn(e);}
   return;
  }
- if(data.batch){for(const item of data.batch)render(item);}
+ if(data.batch){
+  // Cached frames finish synchronously. Asynchronous decodes reply independently.
+  frames=[];
+  for(const item of data.batch)render(item);
+  if(frames.length)postMessage({frames},frames.map(f=>f.bitmap));
+  frames=null;
+ }
  else render(data);
 };

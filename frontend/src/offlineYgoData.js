@@ -122,7 +122,7 @@ const buildDb = (cardsPayload = {}, productsPayload = {}, { browserDecorate = fa
       cardsBySet.get(setKey).push({
         ...card,
         pulledRarity: set.set_rarity,
-        pulledSetCode: set.set_code,
+        pulledSetCode: set.set_code, regionalCodes:set.regionalCodes, quantity:set.quantity, artId:set.artId||set.image_id,
       });
     });
   });

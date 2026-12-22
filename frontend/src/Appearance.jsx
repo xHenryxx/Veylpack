@@ -5,23 +5,42 @@ const read = (key) => Math.max(50, Math.min(150, Number(localStorage.getItem(key
 export function graphicsLevel(){let value=localStorage.getItem('graphicsLevel');if(!['off','low','medium','high'].includes(value)){const old=localStorage.getItem('performanceMode');value=old==='light'?'low':old==='full'?'high':((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)?'low':'medium';localStorage.setItem('graphicsLevel',value);}return value;}
 const apply=()=>{const level=graphicsLevel();document.documentElement.dataset.graphics=level;document.documentElement.dataset.performance=['off','low'].includes(level)?'light':'full';document.documentElement.style.setProperty('--ui-scale',read('uiScale')/100);document.documentElement.style.setProperty('--content-scale',read('contentScale')/100);};
 export function useAppearance() {useEffect(() => {
-    const select = (e) => {if (e.target.matches?.('input:not([type=range]):not([type=checkbox]):not([type=file]),textarea')) {try {e.target.select();} catch {}}};const shortcut = (e) => {if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {e.preventDefault();const input = document.querySelector('.top-search');input?.focus();input?.select();}};document.addEventListener('focusin', select);document.addEventListener('keydown', shortcut);
+    const select = (e) => {if (e.target.matches?.('input:not([type=range]):not([type=checkbox]):not([type=file]),textarea')) {try {e.target.select();} catch {}}};document.addEventListener('focusin',select);
     let scrollTimer;const scrolling = (e) => {if (!e.target.matches?.('.pool-scroll,.pack-simulator-page')) return;document.documentElement.classList.add('ui-scrolling');clearTimeout(scrollTimer);scrollTimer = setTimeout(() => document.documentElement.classList.remove('ui-scrolling'), 150);};document.addEventListener('scroll', scrolling, true);
     apply();window.addEventListener('appearance', apply);
     const block = (e) => {if (!e.target.closest?.('input,textarea,[contenteditable=true]')) e.preventDefault();};document.addEventListener('copy', block);document.addEventListener('contextmenu', block);
     const navbar = document.querySelector('.unified-navbar');
     const measure = () => {
       document.documentElement.style.setProperty('--nav-height', `${navbar.getBoundingClientRect().height}px`);
+      const market=navbar.querySelector('.market-bar');
+      delete navbar.dataset.room;
+      if(market?.getAttribute('aria-hidden')==='false'){
+       const left=navbar.querySelector('.app-tabs'),right=navbar.querySelector('.top-actions');
+       const start=left.getBoundingClientRect().right+7;
+       const available=()=>right.getBoundingClientRect().left-start-7;
+       for(const variant of ['tight','small','icon']){
+        if(market.offsetWidth<=available())break;
+        navbar.dataset.room=variant;
+       }
+       const rect=navbar.getBoundingClientRect();
+       const width=available();
+       market.style.left=(start+width/2-rect.left)+'px';
+       market.style.scale=String(Math.min(1,Math.max(.35,width/market.offsetWidth)));
+      }
       const filters = navbar.querySelector('.top-filters');
       const required = [...filters.children].reduce((sum, e) => sum + Math.max(e.getBoundingClientRect().width, e.scrollWidth) + 4, 0) + navbar.querySelector('.app-tabs').getBoundingClientRect().width + navbar.querySelector('.top-actions').getBoundingClientRect().width + 40;
       navbar.dataset.wrap = 'false';const room = navbar.clientWidth - navbar.querySelector('.app-tabs').getBoundingClientRect().width - navbar.querySelector('.top-actions').getBoundingClientRect().width - 32;const natural = required - navbar.querySelector('.app-tabs').getBoundingClientRect().width - navbar.querySelector('.top-actions').getBoundingClientRect().width - 40;const scale = Math.min(1, Math.max(.7, room / Math.max(1, natural)));filters.style.zoom = scale;navbar.dataset.compact = String(natural * .7 > room);
     };
     let frame;const schedule = () => {cancelAnimationFrame(frame);frame = requestAnimationFrame(measure);};
     const observer = new ResizeObserver(schedule);
-    if (navbar) observer.observe(navbar);
-    const mutation = new MutationObserver(schedule);mutation.observe(navbar, { childList: true, subtree: true });
+    if(navbar){
+     observer.observe(navbar);
+     for(const el of navbar.querySelectorAll('.app-tabs,.top-actions,.market-bar'))observer.observe(el);
+     document.fonts.ready.then(schedule);
+    }
+    const mutation = new MutationObserver(schedule);mutation.observe(navbar, {childList:true,subtree:true,attributes:true,attributeFilter:['aria-hidden']});
     window.addEventListener('appearance', measure);window.addEventListener('filter-metrics', schedule);
-    return () => {clearTimeout(scrollTimer);document.removeEventListener('scroll', scrolling, true);document.documentElement.classList.remove('ui-scrolling');document.removeEventListener('focusin', select);document.removeEventListener('keydown', shortcut);document.removeEventListener('copy', block);document.removeEventListener('contextmenu', block);window.removeEventListener('appearance', apply);window.removeEventListener('appearance', measure);window.removeEventListener('filter-metrics', schedule);observer.disconnect();mutation.disconnect();cancelAnimationFrame(frame);};
+    return () => {clearTimeout(scrollTimer);document.removeEventListener('scroll', scrolling, true);document.documentElement.classList.remove('ui-scrolling');document.removeEventListener('focusin', select);document.removeEventListener('copy', block);document.removeEventListener('contextmenu', block);window.removeEventListener('appearance', apply);window.removeEventListener('appearance', measure);window.removeEventListener('filter-metrics', schedule);observer.disconnect();mutation.disconnect();cancelAnimationFrame(frame);};
   }, []);}
 export function AppearanceSettings({children}){
  const picker=useRef(null);useEffect(()=>{const outside=e=>{if(!picker.current?.contains(e.target))setOpen(false);};document.addEventListener('pointerdown',outside);return()=>document.removeEventListener('pointerdown',outside);},[]);

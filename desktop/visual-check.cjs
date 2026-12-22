@@ -10,6 +10,11 @@ module.exports=async function visualCheck(win,run,output){
   throw Error('Timeout waiting for '+label);
  };
  const capture=async name=>fs.writeFile(path.join(output,name+'.png'),(await win.webContents.capturePage()).toPNG());
+ const screen=async name=>fs.writeFile(path.join(output,name+'.jpg'),(await win.webContents.capturePage()).toJPEG(92));
+ const find=async selector=>{
+  await run('document.dispatchEvent(new KeyboardEvent("keydown",{key:"f",ctrlKey:true,bubbles:true,cancelable:true}))');
+  await wait('document.activeElement==='+query(selector),'Ctrl+F '+selector);
+ };
  const session=await run('window.electronAPI.readSession()');
  const catalog=JSON.parse(await fs.readFile(path.join(output,'../ygo-data/cards.json'),'utf8'));
  const prints=[[76922029,'Ultra Rare'],[53129443,'Quarter Century Secret Rare'],[10000,'10000 Secret Rare'],
@@ -44,6 +49,18 @@ module.exports=async function visualCheck(win,run,output){
    await wait('Array.from(document.querySelectorAll(".inspector-combat b"),b=>b.textContent).join(",")==='+JSON.stringify(expected),'ATK and DEF '+expected);
   }
   report.stats=true;
+  await find('.top-search');
+  assert.equal(await run('document.activeElement.spellcheck'),false);
+  await run('document.activeElement.blur()');
+  await win.webContents.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'é',text:'é'});
+  await win.webContents.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'é'});
+  await wait('document.querySelector(".top-search").value==="é"','first accented character');
+  await run('document.querySelector(".search-clear").click();document.activeElement.blur()');
+  await wait('document.querySelectorAll(".card-cell").length===7','restore search');
+  report.typeToSearch=true;
+  await run('document.querySelector(".rarity-reveal input:not(:checked)")?.click()');
+  await sleep(550);
+  await screen('deck');
   for(const [id] of prints.slice(0,3)){
    await open(selector(id));await sleep(360);
    const sample=await run('('+sampleAlpha.toString()+')('+id+')');
@@ -90,6 +107,9 @@ module.exports=async function visualCheck(win,run,output){
   await wait('!!document.querySelector("button.coffee")','Ko-fi');
   await sleep(450);
   await run('document.querySelector(".coffee").scrollIntoView({block:"center"})');
+  assert.ok((await rect('.coffee svg')).height>=40);
+  await capture('settings');
+  assert.equal(await run('!!document.querySelector(".operation-row .fps-settings button")&&!document.querySelector(".fps-settings small")'),true);
   const box=await rect('button.coffee');
   const style=()=>run('(()=>{const b=document.querySelector(".coffee"),s=getComputedStyle(b);return [s.filter,s.backgroundImage,s.transitionProperty,s.transform]})()');
   mouse('mouseMove',1,1);await sleep(300);
@@ -121,8 +141,14 @@ module.exports=async function visualCheck(win,run,output){
   report.settings=true;
   await run('document.querySelector(".settings-panel__close").click()');
   await run('document.querySelectorAll(".app-tab")[0].click()');await sleep(550);
+  await find('.top-search');
+  await run('document.activeElement.blur()');
+  await screen('packs');
   await run('document.querySelector(".rg-switch").click()');
   await wait('document.querySelector(".rg-card canvas[data-backend]")','gallery');
+  await sleep(760);
+  await screen('gallery');
+  assert.equal(await run('Array.from(document.querySelectorAll(".rg-sample+output"),e=>e.textContent).every(v=>/^[0-9.,\\s]+%$/.test(v))'),true);
   await run('document.querySelector(".rg-scroll").scrollTop=72');
   await sleep(420);
   const galleryState=()=>run('(()=>{const page=document.querySelector(".rg-scroll");return [page.scrollTop,...Array.from(page.querySelectorAll(".rg-card img"),i=>i.src)]})()');
@@ -132,7 +158,7 @@ module.exports=async function visualCheck(win,run,output){
   assert.deepEqual(await galleryState(),first);
   await run('document.querySelector(\'.rg-sample [aria-label="Info Ultra Rare"]\').click()');
   await wait('document.querySelector(".rg-product-info")','catalog');
-  await run('document.querySelector(".rg-catalog input").focus()');
+  await find('.rg-catalog input');
   await win.webContents.insertText('e');
   await wait('document.querySelector(".rg-catalog input").value==="e"','search');
   await run('document.querySelector(".catalog-order").click()');
@@ -140,10 +166,18 @@ module.exports=async function visualCheck(win,run,output){
   await run('document.querySelector(".rg-product-row h3").click();document.querySelector(".rg-catalog article").scrollTop=85');
   await sleep(250);
   const state=()=>run('(()=>{const box=document.querySelector(".rg-catalog");return [box.querySelector("input").value,box.querySelector(".catalog-order").innerText,box.querySelector("h3").ariaExpanded,box.querySelector("article").scrollTop]})()');
+  await wait('document.querySelector(".rg-prints button img")?.naturalWidth>0','gallery print grid');
+  assert.ok((await rect('.rg-prints button')).width<=135,'Oversize gallery print');
+  await capture('rarity-info');
   const before=await state();
   await run('document.querySelector(".rg-product-info").click()');
   await wait('document.querySelector(".pack-pool-popover.rg-nested .pool-preview img")?.naturalWidth>0','nested product');
+  await find('.pack-pool-popover input');
+  await wait('document.querySelector(".pool-thumbs .print-wrap img")?.naturalWidth>0','product print grid');
+  assert.ok((await rect('.pool-thumbs .print-wrap')).width<120,'Oversize product print');
   await capture('product');
+  await run('document.activeElement.blur();const clip=new DataTransfer();clip.setData("text/plain","àè");document.body.dispatchEvent(new ClipboardEvent("paste",{clipboardData:clip,bubbles:true,cancelable:true}))');
+  await wait('document.querySelector(".pack-pool-popover input").value==="àè"','nested paste');
   await close();
   await wait('!document.querySelector(".pack-pool-popover")','return to gallery info');
   assert.deepEqual(await state(),before);

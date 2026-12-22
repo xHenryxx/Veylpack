@@ -13,7 +13,7 @@ const run=(exe,args,env={})=>execFileSync(exe,args,{stdio:'inherit',windowsHide:
 const repack=process.argv.includes('--repack');
 if(!repack){
 const attr=path.resolve('out/Version.cs');
-fs.writeFileSync(attr,'using System.Reflection;\n[assembly:AssemblyCompany("Veylpack")]\n[assembly:AssemblyProduct("Veylpack")]\n[assembly:AssemblyVersion("'+version+'.0")]\n[assembly:AssemblyFileVersion("'+version+'.0")]\n');
+fs.writeFileSync(attr,'using System.Reflection;\n[assembly:AssemblyCompany("xHenryx")]\n[assembly:AssemblyCopyright("Copyright (c) 2026 xHenryx and Veylpack contributors")]\n[assembly:AssemblyProduct("Veylpack")]\n[assembly:AssemblyVersion("'+version+'.0")]\n[assembly:AssemblyFileVersion("'+version+'.0")]\n');
 run(path.join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc.exe'),
  ['/nologo','/target:exe','/optimize+','/out:'+path.resolve('out/Storage.exe'),attr,path.resolve('scripts/Storage.cs')]);
 run(path.join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc.exe'),

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="82" viewBox="0 0 620 82" role="img" aria-label="Download Veylpack for Windows">
+ <defs><linearGradient id="a"><stop stop-color="#c0acff"/><stop offset="1" stop-color="#75ebd8"/></linearGradient></defs>
+ <rect x="1" y="1" width="618" height="80" rx="18" fill="url(#a)" stroke="#c2fbf6"/>
+ <path d="M45 24v24m-10-9 10 10 10-10M30 50v8h30v-8" stroke="#17142e" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="341" y="49" text-anchor="middle" fill="#17142e" font-family="Segoe UI,DejaVu Sans,sans-serif" font-weight="700" font-size="23" letter-spacing=".35">DOWNLOAD VEYLPACK FOR WINDOWS</text>
+</svg>

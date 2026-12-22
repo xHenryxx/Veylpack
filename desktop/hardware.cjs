@@ -3,7 +3,8 @@ const os=require('node:os');
 const {execFile}=require('node:child_process');
 const profile={ramMB:Math.round(os.totalmem()/1048576),threads:os.availableParallelism(),adapters:[],vramMB:0};
 function info(){return {...profile};}
-function detect(app){
+function detect(app,preference){
+ profile.preference=preference;
  const adapters=app.getGPUInfo('complete').then(({gpuDevice=[]})=>{
   profile.adapters=gpuDevice.map(d=>({name:d.deviceString||d.driverVendor,vendor:d.vendorId,active:d.active}));
   profile.features=app.getGPUFeatureStatus();

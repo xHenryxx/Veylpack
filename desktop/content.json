@@ -1,12 +1,12 @@
 {
-  "version": "4.0.0",
+  "version": "4.1.0",
   "manifest": {
     "file": "library.json.gz",
-    "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-4.0.0/library.json.gz",
-    "size": 7690352,
-    "sha256": "d45c0055e37ced1dc2863e64a939c3fd8ba12b45290c51fc31c635e7387b50f5"
+    "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-4.1.0/library.json.gz",
+    "size": 7690132,
+    "sha256": "bf76c1b91b480041bae32765e41210812dac1d906758089b606670ec11a08e19"
   },
-  "signature": "OkzGE1FkJyvmi/oawVep7SXJ4O1324v43+tTyWsS6ZL9kBc7Q4CbUBxfNac0V2AmueiADmV5HnMPMvnYPtDzDQ==",
+  "signature": "FIncs6qS2aJZJvByJewTTol01/fVJOvxVULFUNucTOCJEy2Fn5DKhca1eNLUQpEDKdpehjlBR1kDUqpQDrZaBg==",
   "files": [
     {
       "file": "graphics.zip",
@@ -15,16 +15,16 @@
       "sha256": "174ea2e9b96ebffc6ec318f35a9f33f62e7fe139072733acca76a4e5f583eac7"
     },
     {
-      "file": "catalog-0-b1cd18909c37a21f.vpk",
-      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/catalog-0-b1cd18909c37a21f.vpk",
-      "size": 3089006,
-      "sha256": "b1cd18909c37a21fb391afbd15b6ece7066f911dd95ec69970237b1778771ccf"
+      "file": "catalog-0-8373790d1d00455a.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-4.1.0/catalog-0-8373790d1d00455a.vpk",
+      "size": 3090577,
+      "sha256": "8373790d1d00455a0966cf5e786389c14854160ecfa0e27cbaaeb5cc200bbb2e"
     },
     {
-      "file": "lang-en-0-62aacd7363895121.vpk",
-      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-3.2.0/lang-en-0-62aacd7363895121.vpk",
-      "size": 10960531,
-      "sha256": "62aacd73638951214b2e0addffd0d6c257677361b6177b6c10b68f4462c58f19"
+      "file": "lang-en-0-21b5b5b359972732.vpk",
+      "url": "https://github.com/xHenryxx/Veylpack/releases/download/library-4.1.0/lang-en-0-21b5b5b359972732.vpk",
+      "size": 10960859,
+      "sha256": "21b5b5b3599727328e1c9722e0448054076c723620322c4907ca2007e7d76754"
     },
     {
       "file": "lang-it-0-e0b27f0a2af6cc60.vpk",

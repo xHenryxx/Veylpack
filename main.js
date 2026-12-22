@@ -5,7 +5,8 @@ const fs = require('fs');
 const fsp = require('fs/promises');
 const { DataCache, atomicWrite } = require('./desktop/cache');
 const {officialRevision,fetchGenesysLines}=require('./desktop/banlist-dates.cjs');
-// Allow Chromium's GPU blocklist and driver selection to apply. Keep a
+const gpuPreference=require('./desktop/gpu.cjs').configure(app);
+// Keep Chromium's blocklist and the
 // diagnostic fallback for drivers that corrupt scaled textures.
 if(process.env.VEYLPACK_SOFTWARE_RASTER==='1')app.commandLine.appendSwitch('disable-gpu-rasterization');
 const {chooseProfile,maintain,cleanCache,previousBuilds} = require('./desktop/profile.cjs');
@@ -152,6 +153,7 @@ function createWindow() {
     autoHideMenuBar: true,
     backgroundColor: '#17172a',
     webPreferences: {
+      spellcheck:false,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -300,7 +302,7 @@ app.whenReady().then(async () => {
   const publicTest=selfTest&&process.env.VEYLPACK_PUBLIC_TEST==='1';
   if(selfTest&&!publicTest)global.fetch=async()=>{throw new Error('Offline packaged verification');};
   let library;
-  hardware.detect(app).catch(console.warn);
+  hardware.detect(app,gpuPreference).catch(console.warn);
   const remote=!customProfile&&!selfTest?require('./desktop/distribution.cjs').latest().catch(()=>null):Promise.resolve(null);
   // Load the UI, fonts and session while the signed index is checked.
   // Only catalog-dependent IPC and media wait for the data provider.

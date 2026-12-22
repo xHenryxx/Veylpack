@@ -291,7 +291,7 @@ const TopNavbar = ({
             setPackSearch(e.target.value) :
             updateFilters({ ...filters, name: e.target.value })
             }
-            className="top-search"
+            className="top-search" data-search=""
           />
         {(activePage === "packs" ? packSearch : filters.name) && <button className="search-clear" aria-label={t("Cancella ricerca")} onClick={(e) => {activePage === "packs" ? setPackSearch("") : updateFilters({ ...filters, name: "" });e.currentTarget.parentElement.querySelector("input").focus();}}>×</button>}
         </div>

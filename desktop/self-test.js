@@ -36,8 +36,14 @@ module.exports=async function selfTest(win,started,transfer) {
       library={version:state.pin.version,libraryMs,images:packs.length,langs};
       if(process.env.YGO_LOCALIZATION_TEST==='1'&&!langs.includes('it')){
         if(langs.length!==1||status.languages.some(l=>!l.installed&&!l.bytes))throw Error('Incorrect install states');
+        await run('document.querySelector(".action-settings").click()');
+        await until(()=>run('!!document.querySelector(".language-trigger .flag-en")'),'initial language');
         const requested=Date.now();
         await run('window.electronAPI.languageInstall("it")');
+        await until(()=>run('!!document.querySelector(".language-trigger .flag-it")'),'requested language flag');
+        library.progressLanguage=await run('document.querySelector(".language-picker").dataset.transfer||document.documentElement.lang');
+        if(library.progressLanguage!=='it')throw Error('Incorrect language progress');
+        await run('document.querySelector(".settings-panel__close").click()');
         for(let i=0;i<3600;i++){
          const update=await run('window.electronAPI.languageStatus()');
          const it=update.languages.find(l=>l.code==='it');

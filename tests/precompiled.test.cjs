@@ -159,6 +159,6 @@ test('catalog selection respects the signed floor and works offline',async t=>{
  const {root}=await fixture(t);
  assert.equal(await selectPin(root,Promise.resolve(null),1),pin);
  assert.equal(await selectPin(root,Promise.resolve({library:{version:'3.3.0'}}),1),pin);
- const newer={...pin,version:'4.0.1'};
+ const newer={...pin,version:pin.version.replace(/\d+$/,n=>String(+n+1))};
  assert.equal(await selectPin(root,Promise.resolve({library:newer}),1),newer);
 });

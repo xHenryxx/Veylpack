@@ -1,6 +1,6 @@
 {
   "name": "yugioh-app",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "main": "main.js",
   "homepage": "./",
   "scripts": {
@@ -73,10 +73,11 @@
         "from": "THIRD_PARTY.txt",
         "to": "THIRD_PARTY.txt"
       }
-    ]
+    ],
+    "copyright": "Copyright © 2026 xHenryx and Veylpack contributors"
   },
   "description": "Offline Yu-Gi-Oh pack simulator and deck builder",
-  "author": "Veylpack",
+  "author": "xHenryx",
   "dependencies": {
     "fflate": "0.8.4"
   },

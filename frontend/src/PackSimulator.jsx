@@ -1,6 +1,8 @@
+import PrintGrid from './PrintGrid';
+import {printKey,copies} from './printings.mjs';
 import {scope} from './markets.mjs';
 import Gallery,{Viewer} from './Gallery.jsx';
-import {finish,displayMeta,rateKind,prefetchGallery} from './gallery.mjs';
+import {finish,displayMeta,percent,prefetchGallery} from './gallery.mjs';
 import { cardText,term,locale,useLanguage } from './i18n';
 import LocalizedImage from './i18n/LocalizedImage';
 import { t } from "./i18n";import { parseSettingsFile, parseProductPullRates, productProfile, isFixedProduct } from './packProfiles.mjs';
@@ -72,19 +74,8 @@ const getCardRarity = (card, setName) => {
   return getRarityMeta(setInfo?.set_rarity).name;
 };
 
-const openPackWithProfile = (cards, setName, profile) => {const groups = buildPoolByRarity(cards, setName);return samplePack(groups, resolvePackModel(groups, profile, setName));};
-
-const openFixedProduct = (cards, setName) => {
-  const seen = new Set();
-  return cards.
-  map((card) => ({ ...card, printFinish:card.pulledRarity, pulledRarity: getCardRarity(card, setName) })).
-  filter((card) => {
-    const key = `${card.id || normalizeName(card.name)}:${card.pulledRarity}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-};
+const openFixedProduct=(cards,setName)=>buildPoolByRarity(cards,setName).flatMap(([rarity,list])=>
+ list.flatMap(card=>Array(copies(card)).fill({...card,pulledRarity:rarity})));
 
 const convertPulledCard = (card) => ({
   uid: `${card.id}-${Math.random()}`,
@@ -100,6 +91,7 @@ const convertPulledCard = (card) => ({
   def: card.def,
   level: card.level,
   linkval: card.linkval, linkmarkers: card.linkmarkers, scale: card.scale, pend_desc: card.pend_desc, monster_desc: card.monster_desc,
+  artId:card.artId,artRef:card.artRef,card_images:card.card_images,
   pulledSetCode:card.pulledSetCode,printFinish:card.printFinish,rarity:displayMeta(card.printFinish||card.pulledRarity).name
 });
 
@@ -109,17 +101,19 @@ const buildPoolByRarity = (cards, setName) => {
 
   cards.forEach((card) => {
     const rarity = getCardRarity(card,setName);
-    const key = `${rarity}:${card.id || normalizeName(card.name)}`;
+    const key = printKey(card);
     if (seen.has(key)) return;
     seen.add(key);
     if (!grouped[rarity]) grouped[rarity] = [];
-    grouped[rarity].push({...card,printFinish:card.pulledRarity});
+    grouped[rarity].push(card.printFinish||!card.pulledRarity?card:{...card,printFinish:card.pulledRarity});
   });
-
-  return Object.entries(grouped).
-  sort((a, b) => getRarityOrderValue(b[0]) - getRarityOrderValue(a[0])).
-  map(([rarity, list]) => [rarity, list.sort((a, b) => a.name.localeCompare(b.name))]);
+  return Object.entries(grouped);
 };
+
+const imageForInfo=(card,open,hover,fixed)=><span className="print-wrap" key={printKey(card)}>
+ <LocalizedImage foil={finish(card)} card={card} className="pack-pool-thumb" src={getLocalCardImage(card)}
+  alt={cardText(card)} loading="lazy" style={styles.poolThumb} onClick={()=>open(card)} onPointerEnter={()=>hover(card)}/>
+ {fixed&&copies(card)>1&&<b>×{copies(card)}</b>}</span>;
 
 const imageId=pack=>pack.cover?pack.cover+'.webp':pack.set_code+'.jpg';
 
@@ -347,6 +341,7 @@ export default function PackSimulator({
     const popoverSide = hasRightSpace || !hasLeftSpace ? "right" : "left";
 
     setHoveredPoolCard(null);
+    searchInfo('');
     setInfoPack((prev) =>
     prev?.set_name === pack.set_name ?
     null :
@@ -385,10 +380,11 @@ export default function PackSimulator({
         const cards = await getCardsForSet(realSetName);
         const profile = productProfile(packInfo,productProfiles);
         const fixedProduct = isFixedProduct(profile, realSetName);
+        const fixed=fixedProduct&&openFixedProduct(cards,realSetName);
+        const groups=!fixed&&buildPoolByRarity(cards,realSetName);
+        const model=!fixed&&resolvePackModel(groups,profile,realSetName);
         for (let i = 0; i < amount; i += 1) {
-          const openedCards = fixedProduct ?
-          openFixedProduct(cards, realSetName) :
-          openPackWithProfile(cards, realSetName, profile);
+          const openedCards=fixed||samplePack(groups,model);
           allCards.push(...openedCards.map(convertPulledCard));
           completed++;
           if (completed % 25 === 0 || completed === total) {
@@ -449,18 +445,24 @@ export default function PackSimulator({
         }
         </div>
       ),[years,grouped,collapsedYears,selected,failedImages,revision]);
-  const {poolByRarity,infoModel,infoRates}=useMemo(()=>{
+  const [infoSearch,searchInfo]=useState('');
+  const q=infoSearch.trim().toLocaleLowerCase(locale());
+  const {allGroups,fixed,infoRates}=useMemo(()=>{
   const infoCards = infoPack ? getCardsForSetOffline(offlineDb, infoPack.set_name) : [];
   const poolByRarity = Object.entries(Object.groupBy(infoCards,c=>displayMeta(c.pulledRarity).name)).sort(([a],[b])=>displayMeta(b).order-displayMeta(a).order||a.localeCompare(b));
 
   const infoProfile=infoPack?productProfile(infoPack,productProfiles):{};
   const groups=infoPack?buildPoolByRarity(infoCards,infoPack.set_name):[];
-  const infoModel=infoPack?resolvePackModel(groups,infoProfile,infoPack.set_name):null;
-  const infoRates=infoPack?packRarityRates(groups,infoProfile,isFixedProduct(infoProfile,infoPack.set_name),infoPack.set_name):{};
-    return {poolByRarity,infoModel,infoRates};
+  const fixed=infoPack&&isFixedProduct(infoProfile,infoPack.set_name);
+  const infoRates=infoPack?packRarityRates(groups,infoProfile,fixed,infoPack.set_name):{};
+  return {allGroups:poolByRarity,fixed,infoRates};
   },[infoPack,offlineDb,productProfiles]);
+  const poolByRarity=useMemo(()=>!q?allGroups:allGroups.map(([r,list])=>[r,list.filter(c=>
+   [c.name,cardText(c),c.pulledSetCode,c.regionalCodes,c.id].join(' ').toLocaleLowerCase(locale()).includes(q)
+  )]).filter(([,list])=>list.length),[allGroups,q,revision]);
   const hoveredPoolCard=hoveredPrint||poolByRarity[0]?.[1][0];
-  const percent = (value) => (value * 100).toLocaleString(locale(), { maximumFractionDigits: 2 }) + '%';
+  const renderPrint=React.useCallback(card=>imageForInfo(card,open,setHoveredPoolCard,fixed),[fixed,revision]);
+
 
   return (
     <>
@@ -500,26 +502,16 @@ export default function PackSimulator({
               <div ref={infoRef} role="dialog" aria-label={infoPack.set_name} className={'pack-pool-popover'+(infoPack.nested?' rg-nested':'')} style={styles.poolPopover}>
                       <div style={styles.poolHeader}>
                         <strong title={Object.keys(infoPack.references||{}).join(" · ")} className="pack-pool-product-title">{infoPack.set_name} <time>{Number.isFinite(Date.parse(infoPack.tcg_date))?new Date(infoPack.tcg_date).toLocaleDateString(locale(),{timeZone:'UTC'})+(infoPack.dateRegion?' · '+infoPack.dateRegion.toUpperCase():''):t('Data non disponibile')}</time> {infoPack.coverage}</strong>
+                        <input data-search="" value={infoSearch} placeholder={t("Cerca carte...")} onChange={e=>{searchInfo(e.target.value);setHoveredPoolCard(null)}}/>
                         <button className="pack-pool-close panel-close" onClick={() => setInfoPack(null)} aria-label={t("Chiudi info prodotto")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
                       </div>
                       <div className="pool-body" style={styles.poolBody}>
-                        <div className="pool-list" style={styles.poolList}>
+                        <div className="pool-list" key={q} style={styles.poolList}>
                           {poolByRarity.length === 0 && <div style={styles.poolEmpty}>{t("Nessuna carta trovata per questo prodotto.")}</div>}
                           {poolByRarity.map(([rarity, cards]) =>
                     <div key={rarity} className={`pack-rarity-block ${getRarityClassName(rarity)}`} style={styles.rarityBlock}>
-                              <div className="pack-rarity-title" style={styles.rarityTitle}><span><b>{displayMeta(rarity).short}</b> {term(rarity)}</span> <span className="pack-rarity-metrics"><strong>{cards.length} {t(cards.length===1?"carta":"carte")}</strong><b className="pack-pull-rate">{infoRates[rarity]?rateKind(infoModel,rarity,infoRates[rarity].pull,infoPack.set_name)+" · "+percent(infoRates[rarity].pull):"N/D"}</b></span></div>
-                              <div className="pool-thumbs" style={styles.poolCardsGrid}>
-                                {cards.map((card) =>
-                        <span className="print-wrap" key={[rarity,card.id,card.pulledSetCode,card.artRef].join(":")}>
-                        <LocalizedImage foil={finish(card)} card={card} className="pack-pool-thumb"  src={getLocalCardImage(card)} alt={card.name}
-
-                        loading="lazy"
-                        decoding="async"
-                        style={styles.poolThumb} onClick={()=>open(card)}
-                        onPointerMove={()=>{if(hoveredPrint!==card)setHoveredPoolCard(card)}}
-                        /></span>
-                        )}
-                              </div>
+                              <div className="pack-rarity-title" style={styles.rarityTitle}><span><b>{displayMeta(rarity).short}</b> {term(rarity)}</span> <span className="pack-rarity-metrics"><strong>{fixed?cards.reduce((n,c)=>n+copies(c),0):cards.length} {t(cards.length===1&&(!fixed||copies(cards[0])===1)?"carta":"carte")}</strong><b className="pack-pull-rate">{percent(infoRates[rarity].pull,locale())}</b></span></div>
+                              <PrintGrid className="pool-thumbs" cards={cards} render={renderPrint}/>
                             </div>
                     )}
                         </div>

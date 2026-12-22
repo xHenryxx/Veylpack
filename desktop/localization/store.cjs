@@ -8,7 +8,8 @@ class LanguageStore{
  async init(){this.state=await read(path.join(this.root,'state.json'),this.state);for(const l of manifest.languages.filter(l=>!l.bundled)){
  if(this.prints&&!this.prints.ready(l.code))continue;const dir=path.join(this.root,l.code),meta=await read(path.join(dir,'manifest.json'));if(!meta||this.prints&&!this.prints.dictionaryReady(l.code,meta))continue;try{const bytes=await fs.readFile(path.join(dir,meta.cardsFile||'cards.json'));if(hash(bytes)!==meta.hash)continue;if(this.prints)this.prints.present.add(this.prints.dictionaries.get(l.code).file);this.packs.set(l.code,{meta,cards:JSON.parse(bytes)});}catch{}}
  if(this.prints){
-  this.state.jobs={};
+  // Completed shards remain reusable after cancellation or an unclean exit.
+  this.state.jobs=Object.fromEntries(manifest.languages.filter(l=>!l.bundled&&!this.packs.has(l.code)&&this.state.jobs[l.code]).map(l=>[l.code,{phase:'cancelled'}]));
   if(!manifest.languages.some(l=>l.code===this.state.requested))delete this.state.requested;
   if(this.state.active!=='en'&&!this.packs.has(this.state.active)&&manifest.languages.some(l=>l.code===this.state.active))this.state.requested??=this.state.active;
  }
@@ -18,9 +19,9 @@ class LanguageStore{
  primary(pack,card){if(!pack)return;return pack.cards[card.id]||(card.historicalAlias?undefined:card.card_images?.map(i=>pack.cards[i.id]).find(Boolean));}
  renderPack(code){return {...this.packs.get(code),translation:card=>this.translation(code,card)};}
  audit(code,pack){if(!this.catalog)return;const missing=[],unchangedEffect=[],englishPendulum=[];const normalize=s=>String(s||'').replace(/\s+/g,' ').trim();const pend=c=>c.pend_desc||c.desc?.match(/\[\s*Pendulum Effect\s*\]\s*([\s\S]*?)\[\s*Monster Effect\s*\]/i)?.[1];for(const card of this.catalog.values()){const translation=this.primary(pack,card);if(!translation?.name||!translation?.desc){missing.push(card.id);continue;}if(normalize(card.desc)===normalize(translation.desc))unchangedEffect.push(card.id);if(pend(card)&&normalize(pend(card))===normalize(pend(translation)))englishPendulum.push(card.id);}pack.audit={catalog:this.catalog.size,matched:this.catalog.size-missing.length,coverage:(this.catalog.size-missing.length)/this.catalog.size,unchangedEffect:unchangedEffect.length,englishPendulum:englishPendulum.length};write(path.join(this.root,code,'coverage.json'),{...pack.audit,sourceHash:pack.meta.sourceHash,missing,unchangedEffect,englishPendulum}).catch(()=>{});}
- status(){return {...manifest,compiled:Boolean(this.prints),active:this.state.active,languages:manifest.languages.map(l=>({...l,...this.packs.get(l.code)?.audit,bytes:this.prints?.bytes(l.code)??l.bytes,installed:this.prints?this.prints.ready(l.code)&&(l.bundled||this.packs.has(l.code)):l.bundled||this.packs.has(l.code),local:this.packs.has(l.code)?{...this.packs.get(l.code).meta,supplementRevision:this.supplements.revision}:undefined,job:this.state.jobs[l.code]}))};}
+ status(){return {...manifest,compiled:Boolean(this.prints),active:this.state.active,requested:this.state.requested??null,downloading:[...this.jobs.keys()].find(k=>['downloading','verifying'].includes(this.state.jobs[k]?.phase))??null,languages:manifest.languages.map(l=>({...l,...this.packs.get(l.code)?.audit,bytes:this.prints?.bytes(l.code)??l.bytes,installed:this.prints?this.prints.ready(l.code)&&(l.bundled||this.packs.has(l.code)):l.bundled||this.packs.has(l.code),local:this.packs.has(l.code)?{...this.packs.get(l.code).meta,supplementRevision:this.supplements.revision}:undefined,job:this.state.jobs[l.code]}))};}
  async save(){const snapshot=JSON.parse(JSON.stringify(this.state));this.saving=(this.saving||Promise.resolve()).catch(()=>{}).then(()=>write(path.join(this.root,'state.json'),snapshot));await this.saving;this.emit(this.status());}
- async activate(code){if(code!=='en'&&!this.packs.has(code))throw Error('Language pack is not installed.');this.state.active=code;delete this.state.requested;this.onSelection?.(code);await this.save();return this.data();}
+ async activate(code){if(code!=='en'&&!this.packs.has(code))throw Error('Language pack is not installed.');if(this.state.active!==code)this.merged.clear();this.state.active=code;delete this.state.requested;this.onSelection?.(code);await this.save();return this.data();}
  data(){const code=this.state.active,pack=this.packs.get(code);if(!pack)return {code,cards:{}};const key=code+':'+pack.meta.hash+':'+this.supplements.revision;if(!this.merged.has(key)){const cards={...pack.cards};for(const card of this.catalog?.values()||[]){const translated=this.translation(code,card);if(translated){cards[card.id]=translated;if(!card.historicalAlias)for(const image of card.card_images||[])if(!this.catalog.has(image.id)||image.id===card.id)cards[image.id]=translated;}}this.merged.clear();this.merged.set(key,cards);}return {code,cards:this.merged.get(key)};}
  translation(code,card){const primary=this.primary(this.packs.get(code),card);return this.supplements.get(code,card,primary)||primary;}
  supplement(code,card){if(!this.packs.has(code))return;const revision=this.supplements.revision;this.supplements.request(code,card,this.primary(this.packs.get(code),card)).then(result=>{if(result&&this.supplements.revision!==revision){this.merged.clear();this.emit(this.status());}}).catch(()=>{});}
@@ -69,6 +70,7 @@ class LanguageStore{
     this.state.jobs[code]=job;
     this.emit(this.status());
    },controller.signal);
+   controller.signal.throwIfAborted();
    if(code==='en'){
     this.state.jobs[code]={phase:'complete'};
     if(this.state.requested===code)delete this.state.requested;
@@ -78,6 +80,7 @@ class LanguageStore{
   const meta=await read(path.join(dir,'manifest.json'));
   const bytes=await fs.readFile(path.join(dir,meta.cardsFile));
   if(hash(bytes)!==meta.hash)throw Error('Incorrect local language');
+  controller.signal.throwIfAborted();
   const pack={meta,cards:JSON.parse(bytes)};
   this.packs.set(code,pack);if(!this.prints)this.audit(code,pack);this.state.jobs[code]={phase:'complete'};
   if(this.state.requested===code)return await this.activate(code);

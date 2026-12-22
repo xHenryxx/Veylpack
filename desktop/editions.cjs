@@ -21,7 +21,7 @@ function compile(data){
      if(r&&!['Common','Short Print','Rare'].includes(r))r+=' Rare';
      if(!r&&/^(rare|ultra|secret)-[a-z]+$/.test(p.rarity))r=labels[p.rarity.split('-')[0]]+' '+p.rarity.split('-')[1]+' Rare';
      if(format==='MD')r=md?'MD '+md.toUpperCase():null;
-     prints.push([id,r,p.suffix?(loc.prefix||'')+p.suffix:'',p.image||'',dbID,english,art?.get(p.image)]);
+     prints.push([id,r,p.suffix?(loc.prefix||'')+p.suffix:'',p.image||'',dbID,english,art?.get(p.image),...(p.qty>1||p.replica?[p.qty||1,...(p.replica?['replica']:[])]:[])]);
     }
    }
    const cover=loc.image||parts.find(p=>region==='md'||p.locales?.includes(region))?.image;

@@ -17,7 +17,7 @@ function include(dir,pattern){
 }
 for(const f of ['.gitignore','.gitattributes','YGOJSON-LICENSE.txt','desktop/release.pub','AGENTS.md',
  '.github/signpath/veylpack-inner.xml','.github/signpath/veylpack-outer.xml',
- '.github/workflows/windows.yml','.github/workflows/publish.yml','.github/dependabot.yml','docs/PULL_RATES.md',
+ 'scripts/verify-catalog.cjs','.github/workflows/windows.yml','.github/workflows/publish.yml','.github/dependabot.yml','docs/PULL_RATES.md',
  'scripts/sign.cjs','scripts/sign.ps1','scripts/records.cjs','scripts/packages.cjs','scripts/collect.cjs','scripts/graphics.cjs',
  'scripts/compile.cjs','scripts/check-prints.cjs','scripts/skill.cjs','scripts/authenticode.ps1','docs/CODE_SIGNING.md','docs/PERFORMANCE.md',
  'scripts/library.cjs','scripts/translations.cjs','scripts/publish-library.cjs','desktop/content.json',
@@ -26,6 +26,7 @@ for(const f of ['.gitignore','.gitattributes','YGOJSON-LICENSE.txt','desktop/rel
  'frontend/package.json','frontend/package-lock.json','frontend/index.html','frontend/vite.config.mjs',
  'scripts/Storage.cs','scripts/build-desktop.cjs','scripts/source.cjs','scripts/windows.nsi',
  'desktop/cover-links.json','desktop/md-types.json','desktop/localization/terms.json','desktop/localization/manifest.json'])add(f);
+include('docs',/^(banner|download)\.svg$|^(packs|gallery|deck)\.jpg$|^GUIDE\.md$/);
 include('desktop',/\.(js|html|cjs)$/);
 include('desktop/localization',/\.cjs$/);
 include('frontend/src',/^(?!App\.css$).+\.(js|jsx|mjs|css)$/);
@@ -33,7 +34,7 @@ include('frontend/src/foil',/\.(js|jsx|css|frag)$/);
 include('frontend/src/i18n',/\.(js|jsx|json)$/);
 include('frontend/src/banlist',/\.txt$/);
 include('frontend/public/packs_settings',/^(format_pack_settings|product_pull_rates)\.txt$/);
-include('tests',/^(banlist-dates|card-filters|core|identity|filters-v213|gallery-v226|gallery-v227|localization-v218|pack-collation|pack-rates|performance-v215|presentation|updates-v220|distribution|release|precompiled)\.test\.cjs$/);
+include('tests',/^(banlist-dates|card-filters|core|identity|filters-v213|gallery-v226|gallery-v227|localization-v218|pack-collation|pack-rates|performance-v215|presentation|updates-v220|distribution|release|precompiled|experience)\.test\.cjs$/);
 const output=zipSync(entries,{level:9,mtime:new Date(2026,0,1)});
 const unpacked=unzipSync(output);
 for(const [file,original] of Object.entries(entries)){

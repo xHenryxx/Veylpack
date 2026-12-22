@@ -1,10 +1,9 @@
-import {displayMeta} from './gallery.mjs';
 export const markets=['TCG','OCG','MD'];
 export function preferences(){
  try{const saved=JSON.parse(localStorage.getItem('markets'));if(Array.isArray(saved))return markets.filter(m=>saved.includes(m))}catch{}
  return ['TCG'];
 }
-const norm=s=>s.trim().toLowerCase().replace(/[“”]/g,'"').replace(/&amp;/g,'&').replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+import {productName as norm,printKey,finishKey} from './printings.mjs';
 export function enrich(db,extra){
  const report={checked:0,duplicates:0,added:0,unmatched:0,dates:0,confirmed:0,pending:0};
  const indexes=new Map(),byKonami=new Map(),byEnglish=new Map();
@@ -26,7 +25,7 @@ export function enrich(db,extra){
  const references=['fandom','yugipedia'].map(site=>[site,new Map((extra?.[site]?.pages||[]).map(([id,title])=>[norm(title),id]))]);
  function add(key,c){
   if(!indexes.has(key))indexes.set(key,new Set());
-  const seen=indexes.get(key),id=[c.id,c.pulledSetCode||'',displayMeta(c.pulledRarity).name,c.artRef||''].join('|');
+  const seen=indexes.get(key),id=printKey(c);
   if(seen.has(id))return false;
   seen.add(id);
   if(!db.cardsBySet.has(key))db.cardsBySet.set(key,[]);
@@ -48,10 +47,13 @@ export function enrich(db,extra){
    if(!x.prints.some(p=>p[1]&&resolve(p))){report.pending++;continue}
    known.catalogOnly=true;known.format=x.format;
   }
-  const byCard=new Map();
+  const byCard=new Map(),byFinish=new Map();
   for(const c of existing){
    const code=c.pulledSetCode||'';
-   byCard.set([c.id,code,displayMeta(c.pulledRarity).name].join('|'),c);
+   const finish=finishKey(c.pulledRarity);
+   byCard.set([c.id,code,finish].join('|'),c);
+   byFinish.set([c.id,finish].join('|'),c);
+   for(const alias of c.regionalCodes||[])byCard.set([c.id,alias,finish].join('|'),c);
   }
   const codes=new Set(existing.map(c=>c.pulledSetCode).filter(Boolean));
   const rows=[];
@@ -61,10 +63,10 @@ export function enrich(db,extra){
    const r=print[1]||(x.format==='MD'&&/^(N|R|SR|UR)$/.test(md)?'MD '+md:null);
    if(!c||c.legacyOnly||!r){report.unmatched++;continue}
    const artId=image&&c.card_images?.some(i=>i.id===image)?image:undefined;
-   const same=byCard.get([id,code,displayMeta(r).name].join('|'));
-   if(same&&(!artId||artId===(same.artId||same.card_images?.[0]?.id))){report.confirmed++;continue}
+   const same=byCard.get([id,code,finishKey(r)].join('|'))||(!code&&byFinish.get([id,finishKey(r)].join('|')));
+   if(same&&(!artId||artId===(same.artId||same.card_images?.[0]?.id))){if(print[7]>1)same.quantity=print[7];report.confirmed++;continue}
    if(code&&codes.has(code)&&!existing.some(e=>e.id===id&&e.pulledSetCode===code)){report.conflicts=(report.conflicts||0)+1;continue}
-   rows.push({...c,pulledRarity:r,pulledSetCode:code,artRef:art,artId,source:'YGOJSON',market:x.format});
+   rows.push({...c,pulledRarity:r,pulledSetCode:code,artRef:art,artId,quantity:print[7],source:'YGOJSON',market:x.format});
   }
   if(!known&&!rows.length){report.pending++;continue}
   if(!known){

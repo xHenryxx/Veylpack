@@ -4,7 +4,8 @@
   gap:4px;
 }
 .prefs220 .operation-row {
-  justify-content:space-between;
+  justify-content:flex-start;
+  gap:12px;
   flex-wrap:wrap;
   margin:8px 0;
 }
@@ -51,7 +52,7 @@
 .unified-navbar .market-bar{animation:none;transition:opacity .28s,translate .32s ease,visibility 0s}
 .unified-navbar .market-bar[aria-hidden=true]{opacity:0;pointer-events:none;translate:0 -7px;visibility:hidden;transition-delay:0s,0s,.32s}
 .unified-navbar.nav-transition-drag .market-bar{opacity:calc(1 - var(--deck-presence));visibility:visible;translate:0 calc(-7px * var(--deck-presence));transition:none}
-.prefs220 .operation-row button.coffee {
+.prefs220 .management-row button.coffee {
   display:inline-flex; align-items:center; justify-content:center; gap:.45em;
   background:linear-gradient(115deg,#244266,#274d6a 36%,#285e83 72%) 0% 50% / 300% 100%;
   color:#f4fbff; border:1px solid #78ccf466; border-radius:999px;
@@ -60,8 +61,8 @@
   filter:none; transform:none; animation:none;
   transition:background-position .22s ease-out;
 }
-.prefs220 .operation-row button.coffee > * {pointer-events:none}
-.prefs220 .operation-row button.coffee:is(:hover,:focus-visible) {background-position:100% 50%}
+.prefs220 .management-row button.coffee > * {pointer-events:none}
+.prefs220 .management-row button.coffee:is(:hover,:focus-visible) {background-position:100% 50%!important}
 .inspector-combat>span:has(.card-symbol){display:grid!important;grid-template-columns: minmax(0,1.05fr) minmax(0,1.5fr)!important;align-content:center;gap:0 .25em!important}
 .inspector-combat>span .card-symbol{grid-column:1;grid-row:1/3;max-width:100%;align-self:center;justify-self:end}
 .inspector-combat>span:has(.card-symbol)>:is(b,small){grid-column:2;justify-self:start}
@@ -77,8 +78,8 @@
 .prefs220 .language-progress progress {flex:1; min-width:0; accent-color:#b9a2ff}
 
 .frame-meter{position:fixed;bottom:12px;right:14px;z-index:2147483647;pointer-events:none;background:#0d1426d9;border:1px solid #78f3dc55;box-shadow:0 2px 6px #0004;color:#9ff5de;border-radius:7px;padding:4px 8px;font:600 12px/1.3 Consolas,monospace;font-variant-numeric:tabular-nums}
-.prefs220 .management-row .fps-settings{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
-.prefs220 .management-row .fps-settings button[role=switch]{background:#252740!important;border:1px solid #635983!important;height:34px!important;display:flex;align-items:center;justify-content:center;gap:12px;color:#ebedff!important}
+.prefs220 .operation-row .fps-settings{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.prefs220 .operation-row .fps-settings button[role=switch]{background:#252740!important;border:1px solid #635983!important;height:34px!important;display:flex;align-items:center;justify-content:center;gap:12px;color:#ebedff!important}
 .fps-settings i{width:30px;border-radius:20px;padding:3px;background:#525776}
 .fps-settings i:before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:#eef1ff;transition:transform .16s}
 .fps-settings [aria-checked=true] i{background:#2c806c}
@@ -86,3 +87,24 @@
 .fps-settings small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:center}
 .prefs220 .language-option-list [role=option][aria-selected=true]{background:#393558;color:#fff;box-shadow:inset 3px 0 #91f0dc}
 .prefs220 .language-option-list [role=option][aria-selected=true] b{color:#aeffed}
+
+.prefs220 .operation-row .fps-settings button[role=switch]{background:none!important;border:none!important;gap:6px;padding:0 4px!important;cursor:pointer;font:600 13px 'Segoe UI'}
+.prefs220 .management-row button.coffee{width:100%;height:100%!important;min-height:54px;padding:0 .4em;border-radius:14px;font-size:clamp(12px,1vw,15px);background:linear-gradient(115deg,#353767,#544378 34%,#813e65 66%,#ad5358) 0% 50% / 250% 100%!important;border-color:#f6b6d665!important;padding:0 .4em!important}
+.prefs220 .management-row button.coffee svg{height:46px;width:54px;overflow:visible;flex:0 1 54px}
+.prefs220 .management-row button.coffee b{white-space:nowrap;font-size:clamp(11px,.88vw,14px)}
+.coffee .cup{animation:vp-float 3s ease-in-out infinite}
+.coffee .steam{animation:vp-steam 2.4s ease-in-out infinite}
+.coffee .heart,.coffee .spark{transform-box:fill-box;transform-origin:center;transition:scale .32s ease,rotate .32s ease,translate .32s ease}
+.coffee .spark{animation:vp-glow 2.7s ease-in-out infinite}
+.coffee:hover .heart{scale:1.28;rotate:12deg;translate:3px -2px}
+.coffee:hover .spark{scale:1.35;rotate:40deg}
+.coffee:active .heart{scale:.9}
+@keyframes vp-float{50%{transform:translateY(-2.2px)}}
+@keyframes vp-steam{0%{opacity:0;transform:translateY(3px)}45%{opacity:.9}100%{opacity:0;transform:translateY(-4px)}}
+@keyframes vp-glow{50%{opacity:.48}}
+@media(prefers-reduced-motion:reduce){.coffee :is(.steam,.spark,.cup){animation:none}}
+:where(button,[role=button],[role=switch]):focus:not(:focus-visible){outline:none}
+
+body:has([role=dialog],[role=listbox],.save-panel,.import-panel,.settings-panel,.pack-pool-popover,.rg-view) .hover-badge-layer{display:none!important}
+body:has([role=dialog],[role=listbox],.save-panel,.import-panel,.settings-panel,.pack-pool-popover,.rg-view) .card-cell.badges-elevated :is(.rarity-badge,.banlist-badge-img){visibility:visible!important}
+.pool-scroll{isolation:isolate}

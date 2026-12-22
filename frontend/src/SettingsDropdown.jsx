@@ -32,7 +32,7 @@ function OperatingProfile(){
    {['speed','performance'].map(value=><button key={value} disabled={pending} aria-pressed={mode===value} onClick={()=>change(value)}>{t(value==='speed'?'Velocità':'Prestazioni')}</button>)}
   </div>
   {failed&&<span role="alert">{t('Errore')}</span>}
-  <button className="coffee" onClick={()=>window.electronAPI.support()} title="Ko-fi · xhenryx"><svg width="26" height="22" viewBox="0 0 32 25" aria-hidden="true"><path fill="#fff" d="M2 3h22a7 7 0 0 1 0 14h-2a7 7 0 0 1-7 6H9a7 7 0 0 1-7-7zM23 7v6h1a3 3 0 0 0 0-6Z" fillRule="evenodd"/><path fill="#ff5864" d="M12 18 6 12c-3-5 3-8 6-4 3-4 9-1 6 4Z"/></svg>Buy me a coffee</button>
+  <MeterSwitch/>
  </div>;
 }
 function Tile({kind,icon,label,value,storage}){
@@ -59,7 +59,22 @@ export default function SettingsDropdown({anchor,close}){
  <section className="prefs-management"><h3><Icon kind="file"/>{t('Gestione')}</h3>
  <OperatingProfile/>
  <div className="management-row"><div className="total-data"><Icon kind="database"/><span><b>{stats?formatBytes(stats.bytes):'…'}</b>{t('Dati totali Veylpack')}</span></div>
- <MeterSwitch/></div>
+ <button className="coffee" onClick={()=>window.electronAPI.support()} title="Ko-fi · xHenryx">
+ <svg viewBox="0 0 76 64" aria-hidden="true">
+  <ellipse cx="36" cy="57" rx="27" ry="3" fill="#121538" opacity=".48"/>
+  <g className="cup">
+   <path className="steam" d="M25 20q4-4 0-8T26 4m9 15q5-4 1-8T38 2" stroke="#ffe0db" strokeWidth="2" fill="none" strokeLinecap="round"/>
+   <path d="M51 27h6a8 8 0 0 1 0 16h-9" fill="none" stroke="#dacbfa" strokeWidth="5"/>
+   <path d="M12 25h42l-2 12q-1 18-19 18T14 37Z" fill="#fff5ec"/>
+   <ellipse cx="33" cy="25" rx="21" ry="5.6" fill="#ffe2c6"/>
+   <ellipse cx="33" cy="26" rx="18" ry="3.6" fill="#8d4935"/>
+   <path d="M24 37v2m17-2v2m-11 2q3 5 6 0" stroke="#332342" strokeWidth="2.6" strokeLinecap="round" fill="none"/>
+   <path d="M20 42h3m19 0h3" stroke="#ff9d9f" strokeWidth="3" strokeLinecap="round"/>
+   <path className="heart" d="M55 20 47 12C40 4 52 1 55 8 59 1 69 5 63 12Z" fill="#ff7895"/>
+   <path className="spark" fill="#ffd98c" d="M10 10l2 6 5 1-5 2-2 6-2-6-5-2 5-1Z"/>
+  </g>
+ </svg>
+ <b>Buy me a coffee</b></button></div>
  <div className="prefs-tiles">{[['cards','cards','carte',stats?.cards],['products','cube','prodotti',stats?.products],['runtime','code','file runtime',stats?.storage?.runtimeFiles],['other','more','altri file',stats?.storage?.otherFiles]].map(([kind,icon,label,n])=><Tile key={kind} {...{kind,icon,label}} value={stats?count(n):'…'} storage={stats?.storage}/>)}<button className="metric folder" onClick={()=>window.electronAPI?.openYgoDataFolder()}><Icon kind="external"/>{t('Apri cartella')}</button></div></section>
  </div></div>,document.body);
 }

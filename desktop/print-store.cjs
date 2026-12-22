@@ -28,7 +28,7 @@ class PrintStore{
   this.marker=path.join(dir,'prints.json');
   this.cache=new Map();
   this.used=0;
-  this.limit=Math.max(16,Math.min(96,Math.floor(os.totalmem()/2**29)*3))*MiB;
+  this.limit=Math.max(16,Math.min(64,Math.floor(os.totalmem()/2**29)*2))*MiB;
   this.parallelism=Math.max(2,Math.min(os.availableParallelism(),os.totalmem()>=8*2**30?5:3));
   this.pending=new Map();
   this.present=new Set();

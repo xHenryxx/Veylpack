@@ -29,8 +29,72 @@ try {
 * The benchmark records three seconds of animation-frame gaps per scene. Minimum is the reciprocal of the longest gap. The 1% low is the reciprocal of the mean of the slowest 1% of gaps. A long frame exceeds 34 ms. Random gallery selections vary. Short runs are sensitive to background tasks.
 * A foil update is a newly delivered image on a tracked canvas. Only compare the per-card rate in static views. The scroll scene tracks cards visible at the start, so use the frame gaps and texture counters for that scene.
 * CPU is the sum of Electron's per-process percentages. Working set is the larger of two samples of summed process working sets and can count shared pages more than once. Windows process I/O includes device and network traffic. It cannot isolate physical disk reads.
-* On supported NVIDIA systems, GPU activity and used VRAM are device-wide samples from `nvidia-smi` every 500 ms. Other programs and the desktop contribute to both. The worker's separate texture counters measure uploaded image, field and mask bytes before mipmap generation. They exclude the shared atlas, compositor traffic and driver overhead.
-* Startup is measured from the beginning of the instrumentation to the interface-ready signal. Tab timings run from the click to two animation-frame callbacks. The first visible foil has its own timestamp. A fresh Windows Sandbox measures the public setup path separately.
+* In 4.1, `cases.scroll.gpuProcess` and the other scenes use Windows GPU performance counters for the Electron process IDs, grouped by adapter LUID. The reported utilization is the average of each sample's busiest engine. Dedicated and shared memory are separate sampled peaks. `gpuSystem` reports device-wide NVIDIA readings only for a matching renderer name. `nvidiaDevices` includes other NVIDIA devices. A missing measurement is `null`. A sampled zero remains zero.
+* Texture uploads count image, field and mask bytes before mipmaps. They exclude the shared atlas, compositor traffic and driver overhead. Check the idle scene too. Moving an upload earlier can smooth scrolling without reducing total bytes.
+* Startup runs from instrumentation to the interface-ready signal. Tab timings run from the click to two animation-frame callbacks. `firstFoilMs` includes the startup, hardware query and 650 ms PACKS pause. `galleryToFoilMs` starts just before opening the Gallery. Both foil measurements poll for the first rendered card at 75 ms intervals.
+
+## Checking a hybrid laptop
+
+Veylpack reads the [Windows graphics preference](https://support.microsoft.com/en-us/windows/hardware/display-graphics/optimizations-for-windowed-games-in-windows-11) for the running executable before Electron starts its GPU process. With no explicit setting it requests high performance through [Electron](https://www.electronjs.org/docs/latest/api/command-line-switches) and WebGL. Explicit power saving, system selection and command-line overrides take precedence. The OS and driver decide which adapter runs the context. Veylpack leaves the registry unchanged.
+
+On the Nitro, repeat the English and Italian runs at Medium in Performance. Check that `gallery.backend` is WebGL2 and read `gallery.renderer` in every file. For a controlled comparison, select Power saving and then High performance for the installed `app\Veylpack.exe` in Windows graphics settings, fully restarting between runs. Restore the original selection afterwards. Record the power plan, screen refresh and actual renderer for each set. Compare the median 1% low and p99 before choosing a setting. A second GPU can increase power use and cross-adapter traffic.
+
+### Acer Nitro baseline on 4.0.0
+
+Two supplied reports, one per language, used an i7-8750H, 16 GB of RAM and Intel UHD 630 through ANGLE D3D11 at 1536 × 794, Medium, Performance. The GTX 1060 appeared in inventory. Its device counters cannot measure rendering on Intel. The following numbers describe the original laptop runs only.
+
+| Metric | English | Italian |
+|---|---:|---:|
+| Startup / first foil, ms | 4197 / 5820 | 4217 / 5935 |
+| Gallery opening, ms | 344 | 366 |
+| Gallery / DECK / return / rotation, FPS | 59.1 / 59.1 / 60.1 / 59.4 | 58.7 / 59.7 / 59.4 / 59.1 |
+| Scrolling mean / 1% low / minimum, FPS | 37.5 / 17.1 / 15 | 37.3 / 20 / 20 |
+| Scroll p99, ms / gaps over 34 ms | 50 / 4 | 50 / 3 |
+| Gallery → scroll CPU, % | 5.87 → 17.04 | 6.64 → 16.27 |
+| Uploads while scrolling / decimal MB | 20 / 37.42 | 19 / 35.55 |
+| Working set, Gallery / scroll / DECK, MiB | 1511 / 1464 / 1643 | 1490 / 1606 / 1800 |
+| Working set, return / rotation, MiB | 1615 / 1740 | 1814 / 1964 |
+
+Both idle and return scenes had zero uploads. Entering new rows triggered card decoding, texture transfers, layout queries and compositor work together. The 50 ms tail costs roughly three 60 Hz refresh intervals. The timing pattern is similar across languages. These samples cannot isolate SSD latency or apportion the stalls to one GPU engine.
+
+Italian started the Gallery 21 MiB below English and peaked 224 MiB higher during rotation. The JS heap gap was about 5 MiB. The 4.0 worker retained decoded images alongside uploaded textures. Chromium also caches decoded surfaces and counts shared pages across processes. These reports do not establish a leak or a second full English cache. Version 4.1 releases decoded copies after upload, reuses shared artwork and bounds residency using the actual renderer and system memory. Working set and VRAM must be compared separately.
+
+## 4.0.0 and 4.1.0 on the desktop
+
+Fourteen offline runs on a Ryzen 9 5950X with 64 GB RAM. ANGLE reported the RTX 3070 Ti through D3D11 at 1388 × 739 and 120 Hz. Both revisions ran under the same Electron build with the same timing and process-counter instrumentation, preinstalled prints and a temporary collection. The order alternated between pairs. A separate Windows Sandbox was downloading the public library during the test. The primary English Medium Performance comparison reports independent medians of three runs per revision.
+
+| Metric | 4.0.0 | 4.1.0 |
+|---|---:|---:|
+| Startup / first foil, ms | 2460 / 3884 | 2504 / 3617 |
+| PACKS / Gallery / DECK / return, ms | 78 / 280 / 99 / 73 | 73 / 202 / 94 / 71 |
+| Gallery click to first foil, ms | 475 | 303 |
+| Gallery / DECK / return / rotation, FPS | 120 / 120 / 120 / 118.3 | 120 / 120 / 120 / 118 |
+| Scrolling mean / 1% low / minimum, FPS | 81.4 / 39.9 / 39.8 | 120 / 117.6 / 117.6 |
+| Scroll mean / p99 frame time, ms | 12.3 / 25 | 8.3 / 8.5 |
+| Scroll uploads / decimal MB | 20 / 58.31 | 3 / 8.75 |
+| Scroll CPU / busiest GPU engine, % | 4.45 / 9.00 | 3.61 / 7.79 |
+| Scroll dedicated / shared GPU memory, MiB | 442.8 / 24.8 | 502 / 22.5 |
+| Scroll / maximum working set, MiB | 1322 / 1481 | 1261 / 1319 |
+
+Nearby foils can now upload during idle time before scrolling. The faster path used **59.2 MiB more dedicated memory** in this scene. The median startup was 44 ms slower and varied widely. The results support smoother scrolling on this desktop. The laptop still needs a 4.1 run.
+
+| Additional pairs, one run each | Scroll FPS | 1% low FPS | Scroll p99, ms | Uploads | Peak working set, MiB |
+|---|---:|---:|---:|---:|---:|
+| IT Medium Performance | 80.1 → 120 | 36 → 117.6 | 25 → 8.5 | 21 → 3 | 1516 → 1334 |
+| EN High Performance | 75 → 120 | 30 → 117.6 | 33.3 → 8.5 | 21 → 3 | 1549 → 1326 |
+| EN Low Performance | 79 → 119.3 | 36 → 79.5 | 25 → 8.5 | 20 → 3 | 1497 → 1381 |
+| EN Medium Speed | 80 → 119.7 | 35.9 → 94.8 | 25.1 → 8.5 | 20 → 11 | 1346 → 1306 |
+
+Speed kept a smaller footprint and transferred more textures during movement. Low and Speed each recorded a worst interval near 16.7 ms on the new build. A separate exploratory session with changing frame cadence also recorded an isolated gap around 189 ms. Short fixed-window tests cannot rule out occasional stalls.
+
+## 4.1.0 installer on clean Windows
+
+A fresh Windows Sandbox received the setup program and the verification script. Installation took about seven seconds. The first screen appeared in 7.44 seconds. The English library and covers were complete 371.83 seconds after launch. The additional Italian download took 164.38 seconds and the subsequent offline switch with two decodes took 404 ms. Network speeds vary. All 160 artwork checks matched the isolated packaged build. WebGL2 rendered the three title and watermark checks with no stray pixels detected by the tests.
+
+The updater then installed 4.1.0 over 4.0.0. The nine test cards persisted and another offline opening brought the collection to 18. An intentional startup failure restored 4.1.0. In a separate offline profile the five installed languages decoded successfully and a removed pack was no longer marked as installed.
+
+<details>
+<summary>Previous 3.3.0 and 4.0.0 comparisons, language coverage and recovery tests</summary>
 
 ## Test environment
 
@@ -155,3 +219,5 @@ A new Windows Sandbox received only the setup program and the verification scrip
 The 3.3.0 library milestone excludes completion of the local image queue. The 4.0.0 milestone includes the English prints and product covers. Only English was installed before the Italian request. The first download and first screen took longer in this run. There was no second image preparation phase. The offline checks opened nine cards and exercised WebGL2, manual rotation, both deck sections, the two commemorative marks, both Millennium finishes and nested product information. All 160 installed artwork files matched their expected hashes.
 
 In the same disposable environment the updater installed 4.0.0 over 3.3.0. The collection retained the nine test cards and grew to 18 on the next offline draw. A subsequent test deliberately withheld the startup acknowledgment and the updater restored the working 4.0.0 application. The test collection was still available after recovery.
+
+</details>

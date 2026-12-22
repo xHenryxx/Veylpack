@@ -24,7 +24,7 @@ function startRenderer(){
 let worker,seq=0,scheduled=false;
 const active=new Map();
 const diagnostics=window.electronAPI?.startup?.diagnostic;
-const textureStats=diagnostics?(window.veylpackTextureStats={draws:0,uploads:0,bytes:0}):null;
+const textureStats=diagnostics?(window.veylpackTextureStats={draws:0,uploads:0,bytes:0,misses:0,residentMiB:0}):null;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const visible=new Set();
 let batchLimit=12,scrollUntil=0;
@@ -69,7 +69,7 @@ function bytes(url){
    return {image:new Blob([data.image||data],{type:'image/jpeg'}),field:data.field,ink:data.ink};
   })();
   read.catch(()=>sources.delete(url));
-  while(sources.size>=(compact()?20:36))sources.delete(sources.keys().next().value);
+  while(sources.size>=(compact()?10:18))sources.delete(sources.keys().next().value);
   sources.set(url,read);
  }
  return sources.get(url);
@@ -96,7 +96,7 @@ function warmRow(){
    pending.add(item);
    pump();
   }
-  finally{warming=false;if(upcoming.size)setTimeout(warmRow,18);}
+  finally{warming=false;if(upcoming.size)setTimeout(warmRow,12);}
  },{timeout:320});
 }
 function paint(item){
@@ -119,9 +119,10 @@ function recover(renderer,error){
  setTimeout(pump,250);
 }
 function bind(renderer){
- renderer.onmessage=async({data})=>{
+ const deliver=async data=>{
   if(data.device){
    document.documentElement.dataset.renderer=data.device;
+   document.documentElement.dataset.textureBudget=String(data.budget);
    batchLimit=data.budget>=256?28:data.budget>=128?18:12;
    window.dispatchEvent(new Event('renderer-ready'));return;
   }
@@ -130,6 +131,7 @@ function bind(renderer){
   const {target,request,timer}=job;
   if(data.need&&(target.visible||target.near)&&target.key===request.key){
    try{
+    if(textureStats)textureStats.misses++;
     request.blob=await bytes(request.key);
     if(worker===renderer&&active.has(data.id))renderer.postMessage(request);
     return;
@@ -149,7 +151,7 @@ function bind(renderer){
     if(diagnostics){
      c.dataset.inclination=request.tilt.join(',');
      if(data.backend==='webgl2'){
-      textureStats.draws++;
+      textureStats.draws++;textureStats.residentMiB=data.residentMiB;
       if(data.uploaded){textureStats.uploads++;textureStats.bytes+=data.uploaded;}
      }
     }
@@ -157,14 +159,24 @@ function bind(renderer){
    }
   }finally{
    data.bitmap?.close();clearTimeout(timer);active.delete(data.id);target.busy=false;
-   if(pending.size)pump();
   }
+ };
+ renderer.onmessage=({data})=>{
+  if(data.frames)for(const frame of data.frames)deliver(frame);
+  else deliver(data);
+  if(pending.size)pump();
  };
  renderer.onerror=renderer.onmessageerror=e=>recover(renderer,e.message);
 }
+function ensureWorker(){
+ if(!worker){worker=startRenderer();bind(worker);}
+}
+if(window.electronAPI?.foilAtlas)requestIdleCallback(()=>{
+ if(!document.hidden&&quality()!=='off')ensureWorker();
+},{timeout:1300});
 function pump(){
  if(!pending.size||active.size>=maxInFlight())return;
- if(!worker){worker=startRenderer();bind(worker);}
+ ensureWorker();
  const renderer=worker,batch=[];
  for(const focus of [true,false]){
   for(const item of pending){
@@ -218,6 +230,7 @@ export default function Foil({card,rarity,src}){
   const t={viewer,pack,seed:seedFor(card),canvas,img,layout,rarity,uid:card.uid,large,priority:large,visible:false,tilt:[0,0]};
   live.add(t);
   const fit=()=>{
+   if(!t.visible&&!t.near){t.sizeKey=null;return;}
    if(!img.complete||!img.naturalWidth||!img.offsetWidth)return;
    const width=img.clientWidth,height=img.clientHeight;
    const signature=[img.currentSrc||img.src,width,height,img.offsetLeft,img.offsetTop,img.naturalWidth,img.naturalHeight,window.devicePixelRatio,quality(),compact()].join('|');
@@ -227,6 +240,7 @@ export default function Foil({card,rarity,src}){
     return;
    }
    t.sizeKey=signature;
+   if(t.key&&t.key!==(img.currentSrc||img.src))delete canvas.dataset.backend;
    const w=Math.min(width,height*img.naturalWidth/img.naturalHeight),h=w*img.naturalHeight/img.naturalWidth;
    const fill=getComputedStyle(img).objectFit==='fill';
    const cw=fill?width:w,ch=fill?height:h;
@@ -238,13 +252,16 @@ export default function Foil({card,rarity,src}){
   };
   const observer=new IntersectionObserver(([entry])=>{
    t.visible=entry.isIntersecting;
-   if(t.visible){visible.add(t);fit();startClock();}else{visible.delete(t);pending.delete(t);}
+   if(t.visible){visible.add(t);upcoming.delete(t);
+    if(!t.sizeKey||!t.key||t.key!==(img.currentSrc||img.src))fit();
+    else if(!canvas.dataset.backend)paint(t);
+    startClock();}else{visible.delete(t);pending.delete(t);}
   });
   const gallery=host.closest('.rg-scroll');
   const ahead=gallery&&new IntersectionObserver(([entry])=>{
    t.near=entry.isIntersecting;
    if(t.near&&!t.visible&&img.complete&&img.naturalWidth)fit();else upcoming.delete(t);
-  },{root:gallery,rootMargin:'580px 0px'});
+  },{root:gallery,rootMargin:compact()?'1050px 0px':'1950px 0px'});
   ahead?.observe(img);
   const resize=new ResizeObserver(fit);
   const target=viewer?host.parentElement:host;
@@ -283,6 +300,22 @@ function lighting(t){
  for(let i=0;i<2;i++)position[i]+=alpha*(t.tilt[i]-position[i]);
  return [.61*position[0]+.39*Math.sin(phase),.61*position[1]+.39*Math.cos(phase*.83)];
 }
+// Portal changes, not animation frames, invalidate overlay lookup.
+let overlay,dirty=true;
+const layers='.rg-view,.pack-pool-popover,.rg-catalog';
+new MutationObserver(records=>{
+ if(dirty)return;
+ for(const r of records)for(const n of [...r.addedNodes,...r.removedNodes]){
+  if(n.nodeType===1&&(n.matches(layers)||n.firstElementChild&&n.querySelector(layers))){dirty=true;return;}
+ }
+}).observe(document.body,{childList:true,subtree:true});
+function activeOverlay(){
+ if(dirty){
+  overlay=document.querySelector('.rg-view')||document.querySelector('.pack-pool-popover')||document.querySelector('.rg-catalog');
+  dirty=false;
+ }
+ return overlay;
+}
 let clock=0,lastTick=performance.now();
 document.addEventListener('visibilitychange',()=>{lastTick=performance.now()});
 let raf;
@@ -297,7 +330,7 @@ function tick(now){
  lastTick=now;
  if(document.hidden||!document.hasFocus()||quality()==='off'||reduce.matches)return;
  clock+=dt/1000;
- const overlay=document.querySelector('.rg-view')||document.querySelector('.pack-pool-popover')||document.querySelector('.rg-catalog');
+ const overlay=activeOverlay();
  // While scrolling, reserve time for newly visible textures and Chromium's
  // compositor. Hover and rotation always take the high-frequency path.
  const interval=quality()==='low'?32:compact()||now<scrollUntil?24:16;

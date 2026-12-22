@@ -1,15 +1,16 @@
+import PrintGrid from './PrintGrid';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {cardText,t,locale} from './i18n';
 import LocalizedImage from './i18n/LocalizedImage';
 import {getLocalCardImage,getLocalProductImage} from './offlineYgoData';
-import {categories,indexGallery,matches,finish} from './gallery.mjs';
+import {categories,indexGallery,matches,finish,percent,cardChance} from './gallery.mjs';
 const back='ygo-data://media/back.webp';
 import './Gallery.css';
 
 const reverse=new Image();
 reverse.src=back;reverse.decode().catch(()=>{});
-const pct=(v,kind='SIM')=>v>0?kind+' · '+v.toLocaleString(locale(),{style:'percent',maximumFractionDigits:Math.max(2,Math.min(10,-Math.floor(Math.log10(v))))}):'N/D';
+const pct=v=>percent(v,locale());
 const previous=new Map();
 function pick(row){
  const alternatives=row.cards.filter(c=>c.id!==previous.get(row.name));
@@ -106,35 +107,30 @@ export function Viewer({card,close}){
  </div>,document.body)
 }
 function SetGroup({set,open,collapsed,toggle,productInfo}){
- const ref=useRef(),[visible,show]=useState(false);
- useEffect(()=>{
-  const io=new IntersectionObserver(([e])=>show(e.isIntersecting),{rootMargin:'250px'});
-  let lastWidth;
-  const resize=new ResizeObserver(([entry])=>{
-   if(!ref.current||lastWidth===entry.contentRect.width)return;
-   lastWidth=entry.contentRect.width;
-   const w=entry.contentRect.width,cols=Math.max(1,Math.floor((w+12)/132));
-   requestAnimationFrame(()=>{if(ref.current)ref.current.style.minHeight=(Math.ceil(set.cards.length/cols)*((w+12-cols*12)/cols*1185/813+12)-12)+'px'});
-  });
-  resize.observe(ref.current.parentElement);io.observe(ref.current);return ()=>{resize.disconnect();io.disconnect()};
- },[]);
- return <section><div className="rg-product-row"><h3 role="button" tabIndex={0} aria-expanded={!collapsed} onClick={toggle} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}}}>{collapsed?"▸":"▾"}<img alt="" src={getLocalProductImage(set.product)} loading="lazy" onError={e=>e.currentTarget.style.visibility='hidden'}/>{set.product.set_name}
- <small>{t('Qualsiasi carta di questa rarità')} {pct(set.rate,set.kind)}<br/>{t('Singola stampa')} {pct(set.single)}</small></h3>
+ const [hovered,hover]=useState(null);
+ const single=cardChance(set,hovered||set.cards[0]);
+ const render=React.useCallback(card=><button key={[card.id,card.pulledSetCode,card.artRef,card.artId].join(':')}
+   onPointerEnter={()=>{if(set.byId)hover(card)}} onClick={()=>open(card)}><Face card={card}/></button>,[set,open]);
+ return <section><div className="rg-product-row">
+ <div className="rg-cover"><img alt="" src={getLocalProductImage(set.product)} loading="lazy" onError={e=>e.currentTarget.style.visibility='hidden'}/>
  <button type="button" className="pack-info-btn rg-product-info" aria-label={'Info '+set.product.set_name} onClick={e=>productInfo(e,set.product)}>i</button></div>
- <div ref={ref} hidden={collapsed} className="rg-prints" title={set.source||(set.product.catalogOnly?"YGOJSON":"YGOPRODeck")}>{!collapsed&&visible&&set.cards.map((card,i)=><button key={i} onClick={()=>open(card)}><Face card={card}/></button>)}</div></section>
+ <h3 role="button" tabIndex={0} aria-expanded={!collapsed} onClick={toggle} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}}}>{collapsed?"▸":"▾"} {set.product.set_name}
+ <small>{single===set.rate?'PULL · '+pct(single):<>RARITY PULL · {pct(set.rate)}<br/>CARD PULL · {pct(single)}</>}</small></h3></div>
+ {!collapsed&&<PrintGrid cards={set.cards} className="rg-prints" render={render}/>}</section>
 }
 function Catalog({row,close,open,view,productInfo,nested}){
  const [query,search]=useState(''),[asc,order]=useState(false),[folded,fold]=useState(new Set());
  const toggle=name=>fold(old=>{const next=new Set(old);if(!next.delete(name))next.add(name);return next});
  useEscape(()=>{if(!view){if(nested)nested();else close();}});
- const sets=useMemo(()=>row.sets.map(set=>({...set,cards:set.cards.filter(c=>[c.name,cardText(c),c.pulledSetCode,set.product.set_name].join(' ').toLowerCase().includes(query.trim().toLowerCase()))})).filter(s=>s.cards.length),[row,query]);
+ const q=React.useDeferredValue(query.trim().toLocaleLowerCase(locale()));
+ const sets=useMemo(()=>!q?row.sets:row.sets.map(set=>({...set,cards:set.cards.filter(c=>[c.name,cardText(c),c.pulledSetCode,c.regionalCodes,set.product.set_name].join(' ').toLocaleLowerCase(locale()).includes(q))})).filter(s=>s.cards.length),[row,q]);
  const expanded=sets.some(s=>!folded.has(s.product.set_name));
  return createPortal(<div className="rg-overlay" inert={nested||view?true:undefined} onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
  <div className="rg-catalog" role="dialog"><header><b>{row.name}</b>
  <button className="packs-expand-toggle" role="switch" aria-checked={expanded} onClick={()=>fold(expanded?new Set(row.sets.map(s=>s.product.set_name)):new Set())}><span className="packs-expand-track"><span/></span>{t(expanded?'Comprimi tutto':'Espandi tutto')}</button>
  <button className="packs-btn catalog-order" onClick={()=>order(a=>!a)}>{t(asc?'Vecchi → Recenti':'Recenti → Vecchi')}</button>
- <input value={query} onChange={e=>search(e.target.value)} placeholder={t('Cerca carte...')}/><button className="panel-close pack-pool-close" onClick={close}>×</button></header>
- <article key={query+asc}>{(asc?[...sets].reverse():sets).map(set=><SetGroup productInfo={productInfo} key={set.product.set_name} set={set} collapsed={folded.has(set.product.set_name)} toggle={()=>toggle(set.product.set_name)} open={open}/>)}{!sets.length&&t('Nessuna carta trovata per questo prodotto.')}</article></div></div>,document.body)
+ <input data-search="" value={query} onChange={e=>search(e.target.value)} placeholder={t('Cerca carte...')}/><button className="panel-close pack-pool-close" onClick={close}>×</button></header>
+ <article key={q+asc}>{(asc?[...sets].reverse():sets).map(set=><SetGroup productInfo={productInfo} key={set.product.set_name} set={set} collapsed={folded.has(set.product.set_name)} toggle={()=>toggle(set.product.set_name)} open={open}/>)}{!sets.length&&t('Nessuna carta trovata per questo prodotto.')}</article></div></div>,document.body)
 }
 export default function Gallery({db,profiles,buildPool,query,open,view,productInfo,nested}){
  const [singles,showSingles]=useState(()=>localStorage.singleTags==='1');
@@ -158,7 +154,7 @@ export default function Gallery({db,profiles,buildPool,query,open,view,productIn
  <div className="rg-scroll">{['NEW',...Object.keys(categories),'MASTER DUEL'].map(group=>{
  const list=filtered.filter(r=>r.group===group);
  return list.length?<section key={group}><h2>{group}</h2><div className="rg-grid">{list.map(row=><div key={row.name}><strong>{row.name}</strong>
- <div className="rg-sample">{row.card?<><button className="rg-card" onClick={()=>open(row.card)}><Face card={row.card}/></button><button className="pack-info-btn" aria-label={'Info '+row.name} onClick={()=>setInfo(row.name)}>i</button></>:t('Non disponibile')}</div><output>{row.split?row.split.map(([kind,rate])=><div key={kind}>{pct(rate,kind)}</div>):pct(row.rate,row.kind)}</output></div>)}</div></section>:null
+ <div className="rg-sample">{row.card?<><button className="rg-card" onClick={()=>open(row.card)}><Face card={row.card}/></button><button className="pack-info-btn" aria-label={'Info '+row.name} onClick={()=>setInfo(row.name)}>i</button></>:t('Non disponibile')}</div><output>{pct(row.rate)}</output></div>)}</div></section>:null
  })}{!filtered.length&&<p>{t('Non disponibile')}</p>}</div>
  {info&&rows.some(r=>r.name===info)&&<Catalog productInfo={productInfo} nested={nested} row={rows.find(r=>r.name===info)} close={()=>setInfo(null)} open={open} view={view}/>}</div>
 }

@@ -2,7 +2,9 @@
 
 Veylpack uses Ed25519 for the application manifest, public packages and central catalog. Windows Authenticode is pending Foundation enrollment. The intended attribution after activation is “Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)”. Check the individual release notes for actual signing status.
 
-[xHenryxx](https://github.com/xHenryxx) maintains the repository and build infrastructure, reviews external contributions and is the production approver. External changes require review before merge. Signing team members must use MFA on both GitHub and SignPath. See the [privacy policy](../README.md#privacy) and [Foundation terms](https://signpath.org/terms).
+The executable, installer and helpers use **xHenryx** as their company metadata. The [SignPath Foundation terms](https://signpath.org/terms) state that its certificate is issued to the Foundation, which is the publisher. Approval would therefore identify the Foundation as the verified publisher. File metadata cannot select the certificate subject. Check the actual signer of the first approved build before changing the status here.
+
+[xHenryx](https://github.com/xHenryxx) maintains the repository and build infrastructure, reviews external contributions and is the production approver. External changes require review before merge. Signing team members must use MFA on both GitHub and SignPath. See the [privacy policy](../README.md#privacy) and [Foundation terms](https://signpath.org/terms).
 
 ## Enrollment and activation
 
