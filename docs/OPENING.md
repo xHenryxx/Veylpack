@@ -8,7 +8,7 @@ The candidate installer and standalone launcher use `%LOCALAPPDATA%\Veylpack Pre
 
 1. Enable TCG. Add **Legend of Blue Eyes White Dragon**, or type 3 into its quantity field. Watch the red badge while covers move into **Open**. Bulk changes use up to ten recycled canvases drawn from loaded thumbnails. The badge counts the entire eligible selection.
 2. Open one pack to see its seal tear, or choose 24 to see the counter display followed by groups of packs. Compare **Structure Deck: Yugi Muto**, **Starter Deck: Yugi**, **25th Anniversary Tin: Dueling Mirrors**, **25th Anniversary Ultimate Kaiba Set** and **Legendary Decks II**. Try **Millennium Box Gold Edition** in OCG and **Alba Abyss** in MD.
-3. Cycle between 1×, 2× and 4×. Skip or Esc moves directly to results. System reduced motion skips staged playback. Changing speed, skipping and revisiting a page never draw cards. Repeat Opening starts a fresh draw with the previous quantities.
+3. Cycle between 1×, 2× and 4×. The speed also controls the final flip. Skip or Esc shows the faces immediately. Browsing pages keeps them face up. System reduced motion skips staged playback. Changing speed, skipping and revisiting a page never draw cards. Repeat Opening starts a fresh draw with the previous quantities.
 4. Results are grouped by product unit with up to ten cards per page. Use the arrow buttons or Left and Right keys. A long range has a number field for direct access. Left- or right-click a print, drag to turn it and release to return. Close the inspector before leaving results for PACKS or DECK.
 
 ## How it works

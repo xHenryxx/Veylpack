@@ -20,11 +20,12 @@ function Stepper({label,value,max,onChange}){
   <button type="button" aria-label={label+' +'} disabled={value===max-1} onClick={()=>onChange(value+1)}>›</button>
  </div>;
 }
-function Results({cards,draw,page,inspect}){
+function Results({cards,draw,page,inspect,instant,speed}){
  const start=draw.first+page*10,row=cards.slice(start,Math.min(start+10,draw.last));
  const columns=row.length<=5?row.length:Math.ceil(row.length/2);
  const grid=useRef();
  useLayoutEffect(()=>{
+  if(instant)return;
   // Match the projected fan of backs and deal from it into the final slots.
   const element=grid.current;
   const items=Array.from(element.children);
@@ -41,8 +42,8 @@ function Results({cards,draw,page,inspect}){
    item.style.setProperty('--from-y',y+'px');
    item.style.setProperty('--from-scale',scale);
   });
- },[]);
- return <section className="opening-results" style={{'--cols':columns,'--rows':row.length<=5?1:2}}>
+ },[instant]);
+ return <section className="opening-results" style={{'--deal-speed':speed,'--cols':columns,'--rows':row.length<=5?1:2}}>
   <div className="stage-ring"/>
   <div ref={grid} className="results-grid">
    {row.map((card,i)=>{
@@ -50,7 +51,7 @@ function Results({cards,draw,page,inspect}){
     const highlight=order>=15||rarity==='MD UR';
     const rank=order>=24?'#f1a4ff':highlight?'#ffd77f':order>4?'#6de9ef':'#bac5ea';
     return <button key={card.uid} className={'reveal-card'+(highlight?' reveal-star':'')}
-     style={{'--delay':i*45+'ms','--hue':rank,'--angle':(i-(row.length-1)/2)*3+'deg'}}
+     style={{'--delay':i*45/speed+'ms','--hue':rank,'--angle':(i-(row.length-1)/2)*3+'deg'}}
      title={cardText(card)+' · '+term(rarity)} onClick={()=>inspect(card)} onContextMenu={e=>{e.preventDefault();inspect(card)}}>
      <span className="reveal-body"><span className="reveal-front">
       <LocalizedImage card={card} foil={rarity} src={getLocalCardImage(card)} alt={cardText(card)} draggable={false}/>
@@ -63,12 +64,16 @@ function Results({cards,draw,page,inspect}){
 }
 export default function Opening({batch,close}){
  const {cards,plan}=batch;
- const [step,advance]=useState(0),[index,select]=useState(0),[page,browse]=useState(0);
+ const [step,advance]=useState(0),[index,select]=useState(0),[page,setPage]=useState(0);
+ const [instant,setInstant]=useState(false);
  const [view,inspect]=useState(null),[speed,rate]=useState(1);
  const ref=useRef(),velocity=useRef(1);
  const shots=useMemo(()=>timeline(plan),[plan]);
  const shot=shots[step],review=!shot,draw=drawAt(plan,index);
- const skip=()=>advance(shots.length),go=i=>{select(i);browse(0);};
+ // Skip includes the final flip. Browsing an existing pull also shows its face immediately.
+ const skip=()=>{setInstant(true);advance(shots.length);};
+ const browse=i=>{setInstant(true);setPage(i);};
+ const go=i=>{select(i);browse(0);};
  const pages=Math.ceil((draw.last-draw.first)/10),multiple=plan.count>1;
  const first=shot?.lanes[0]||draw,product=first.product;
  const mixed=shot?.lanes.some(l=>l.product!==product);
@@ -106,15 +111,15 @@ export default function Opening({batch,close}){
   window.addEventListener('keydown',key,true);
   return ()=>window.removeEventListener('keydown',key,true);
  });
- return createPortal(<div className="opening-room" role="dialog" aria-modal="true" tabIndex="-1" aria-label={title} ref={ref}>
+ return createPortal(<div className="opening-room" data-instant={instant||undefined} role="dialog" aria-modal="true" tabIndex="-1" aria-label={title} ref={ref}>
   <header>
    <div className="opening-code"><i/> {mixed?'VEYLPACK':first.spec.market}
     {!mixed&&product.set_code?.length<=10&&<span>{product.set_code}</span>}</div>
    <h2>{title}</h2>
    <div className="opening-tally">{shot?.display?'BOX · ':''}<strong>{status}</strong> / {number(plan.count)}</div>
   </header>
-  {review?<Results key={index+'-'+page} cards={cards} draw={draw} page={page} inspect={inspect}/>:
-   <Studio shots={shots} step={step} cards={cards} speed={velocity} next={()=>advance(step+1)}/>}
+  {review?<Results key={index+'-'+page} cards={cards} draw={draw} page={page} inspect={inspect} speed={speed} instant={instant}/>:
+   <Studio shots={shots} step={step} cards={cards} speed={velocity} next={()=>advance(i=>i===step?i+1:i)}/>}
   <footer>
    {review?<><button className="opening-packs" onClick={()=>close(false)}>‹　PACKS</button>
     <div className="opening-navigate">

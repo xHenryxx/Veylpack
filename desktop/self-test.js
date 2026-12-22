@@ -86,6 +86,7 @@ module.exports=async function selfTest(win,started,transfer) {
     await until(()=>run(`!!document.querySelector('.opening-stage[data-backend],.opening-results')`),'opening stage');
     await run(`document.querySelector('.opening-skip')?.click()`);
     await until(()=>run(`document.querySelectorAll('.reveal-card').length===9`),'opening results');
+    if(await run(`!!document.querySelector('.opening-room[data-instant]')&&[...document.querySelectorAll('.reveal-card,.reveal-body')].some(c=>c.getAnimations().some(a=>a.animationName==='turn-in'||a.animationName==='draw-in'))`))throw Error('Skip left a reveal animation running');
     await run(`document.querySelector('.opening-done').click()`);
     const after=await run(`window.electronAPI.readSession().then(s=>s?.cards?.length||0)`);if(after-before!==9)throw Error('Expected nine opened cards');
     await until(()=>run(`Array.from(document.querySelectorAll('.card-grid img')).filter(i=>i.complete&&i.naturalWidth>0).length>=9`),'grid images');
@@ -152,6 +153,8 @@ module.exports=async function selfTest(win,started,transfer) {
       await until(()=>run(`!!document.querySelector('.opening-results')`),'fixed result');
       for(const size of [10,expected.length-10]){
        await until(()=>run(`document.querySelectorAll('.reveal-card').length===${size} && [...document.querySelectorAll('.reveal-card img')].every(i=>i.naturalWidth>0) && [...document.querySelectorAll('.reveal-card canvas')].every(c=>c.dataset.backend)`),'animated opening prints');
+       const turnMs=await run(`parseFloat(getComputedStyle(document.querySelector('.reveal-body')).animationDuration)*1000`);
+       if(turnMs>(size===10?291:0))throw Error('Reveal pace '+turnMs+' ms');
        openingMaterials.push(...await run(`[...document.querySelectorAll('.reveal-card canvas')].map(c=>c.dataset.material)`));
        if(size===10)await run(`document.querySelector('.opening-step button:last-child').click()`);
       }
