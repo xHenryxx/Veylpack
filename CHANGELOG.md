@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.1 (unreleased)
+
+* Updates now run on the startup screen before the main window opens. Progress includes reused bytes. Interrupted preparation offers retry, offline use or exit. The helper restores the previous runtime and installer baseline if startup fails.
+* PACKS and DECK keep their scroll positions while page scrollbars stay hidden during transitions. DECK badges clear the toolbar while hovering at rest and yield to it during scrolling. Normal Monster flavour text is italic, including the monster half of Normal Pendulum cards.
+* Product detail previews follow pointer movement over small prints. Settings aligns the FPS switch with storage usage, fixes the Ko-fi gradient edge and adds a localized handwritten note.
+* Cache cleanup tolerates temporary files finalized during catalog downloads. The 4.1.0 catalog, installed languages and shared artwork remain compatible.
+* Certum SimplySign support is prepared for interactive signing. Signing and stable publication are disabled pending approval and issuance. Ed25519 update verification is unchanged.
+
 ## 4.1.0
 
 * Smoother scrolling in the Rarity Gallery and smaller, virtualized checklists. The renderer preloads nearby foils, reuses GPU textures and releases decoded copies. The [benchmark](https://github.com/xHenryxx/Veylpack/blob/main/docs/PERFORMANCE.md) now reports the rendering adapter and Windows process GPU counters where available.

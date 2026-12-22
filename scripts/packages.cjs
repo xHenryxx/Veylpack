@@ -3,7 +3,7 @@ const {version}=require('../package.json');
 const languages=['en','de','fr','it','pt'];
 // Compatibility packages for installed 3.1 clients. The independent, signed
 // library carries full published text, illustrations and versioned artwork.
-const dir=path.resolve('distribution/public');
+const dir=path.join(require('./delivery.cjs'),'public');
 const {packages,build,key,read}=require('./records.cjs').writer(dir,false);
 const buffer=fs.readFileSync('build-cache/public-ygojson.zip');
 const db={hash:require('node:crypto').createHash('sha256').update(buffer).digest('hex'),

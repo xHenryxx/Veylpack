@@ -1,15 +1,77 @@
 import {useEffect} from 'react';
+
+// Only the hovered copy escapes the grid clip. The actual controls always
+// receive pointer events. Scrolling restores normal grid clipping synchronously.
 export function useHoverBadges(){useEffect(()=>{
- let card=null,layer=null,copies=[],frame=0,point=null,timer=0,leaving=false;
- const clear=()=>{clearTimeout(timer);cancelAnimationFrame(frame);card?.classList.remove('badges-elevated');layer?.remove();card=null;layer=null;copies=[];};
- const fullyVisible=e=>{const view=e?.closest('.pool-scroll');if(!view)return false;const r=e.getBoundingClientRect(),v=view.getBoundingClientRect();return r.top>=Math.max(0,v.top)-.5&&r.bottom<=Math.min(innerHeight,v.bottom)+.5;};
- const paint=()=>{if(!card?.isConnected||document.body.classList.contains('dragging-cards')){clear();return;}layer.style.filter=card.querySelector('.card-art-layer[data-used=true]')?'grayscale(1) brightness(.53)':'none';const v=card.closest('.pool-scroll').getBoundingClientRect();const partial=!fullyVisible(card);layer.style.clipPath=`inset(${Math.max(0,v.top)}px ${partial?Math.max(0,innerWidth-v.right):0}px ${Math.max(0,innerHeight-v.bottom)}px ${partial?Math.max(0,v.left):0}px)`;
-  for(const {source,copy} of copies){const r=source.getBoundingClientRect(),css=getComputedStyle(source),scale=r.width/(source.offsetWidth||r.width);for(const key of ['color','background','border','borderRadius','boxShadow','fontFamily','fontWeight','display','alignItems','justifyContent','objectFit','filter'])copy.style[key]=css[key];Object.assign(copy.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',fontSize:parseFloat(css.fontSize)*scale+'px',margin:'0',padding:'0',visibility:'visible',pointerEvents:'none',boxSizing:'border-box'});}
-  frame=requestAnimationFrame(paint);
+ const shell=document.querySelector('.app-shell');
+ let card,layer,copies=[],frame,point,timer,scrolling=false,until=0;
+ const used=new MutationObserver(()=>{if(card)track()});
+ const clear=()=>{
+  used.disconnect();
+  cancelAnimationFrame(frame);
+  card?.classList.remove('badges-elevated');
+  layer?.remove();card=layer=null;copies=[];
  };
- const over=e=>{point={x:e.clientX,y:e.clientY};const next=e.target.closest?.('.card-cell');if(next===card){clearTimeout(timer);leaving=false;return;}if(!next){if(card&&!leaving){leaving=true;timer=setTimeout(clear,280);}return;}clear();leaving=false;if(!fullyVisible(next)||document.body.classList.contains('dragging-cards'))return;const badges=[...next.querySelectorAll('.banlist-badge-img,.rarity-badge')];if(!badges.length)return;card=next;layer=document.createElement('div');layer.className='hover-badge-layer';layer.style.setProperty('z-index','800','important');layer.setAttribute('aria-hidden','true');copies=badges.map(source=>{const copy=source.cloneNode(true);copy.className='hover-badge-copy';copy.removeAttribute('style');layer.appendChild(copy);return {source,copy};});document.body.appendChild(layer);card.classList.add('badges-elevated');paint();};
- const move=e=>{point={x:e.clientX,y:e.clientY};if(!card)over(e);};
- const scroll=e=>{if(!e.target.matches?.('.pool-scroll')||!card)return;cancelAnimationFrame(frame);paint();};
- document.addEventListener('pointerover',over);document.addEventListener('pointermove',move);document.addEventListener('scroll',scroll,true);window.addEventListener('blur',clear);
- return()=>{clear();clearTimeout(timer);document.removeEventListener('pointerover',over);document.removeEventListener('pointermove',move);document.removeEventListener('scroll',scroll,true);window.removeEventListener('blur',clear);};
+ const paint=()=>{
+  if(!card?.isConnected||document.body.classList.contains('dragging-cards'))return clear();
+  const space=card.closest('.deck-section').getBoundingClientRect();
+  const rects=copies.map(({source})=>source.getBoundingClientRect());
+  layer.style.filter=card.querySelector('.card-art-layer[data-used=true]')?'grayscale(1) brightness(.53)':'none';
+  layer.style.clipPath='inset('+Math.max(0,space.top)+'px 0px '+Math.max(0,innerHeight-space.bottom)+'px 0px)';
+  copies.forEach(({copy,font,width},i)=>{
+   const r=rects[i];
+   Object.assign(copy.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',fontSize:(font*r.width/width)+'px'});
+  });
+  if(performance.now()<until)frame=requestAnimationFrame(paint);
+ };
+ const track=()=>{
+  cancelAnimationFrame(frame);until=performance.now()+360;paint();
+ };
+ const inspect=target=>{
+  const next=target?.closest?.('.pool-scroll .card-cell');
+  if(scrolling||!next||!shell.classList.contains('section-main')||document.body.classList.contains('dragging-cards'))return clear();
+  if(next===card)return;
+  clear();
+  const badges=[...next.querySelectorAll('.banlist-badge-img,.rarity-badge')];
+  if(!badges.length)return;
+  card=next;
+  used.observe(next,{subtree:true,attributes:true,attributeFilter:['data-used']});
+  layer=document.createElement('div');
+  layer.className='hover-badge-layer';
+  layer.style.setProperty('z-index','800','important');
+  layer.setAttribute('aria-hidden','true');
+  copies=badges.map(source=>{
+   const copy=source.cloneNode(true),css=getComputedStyle(source);
+   copy.className='hover-badge-copy';copy.removeAttribute('style');
+   for(const key of ['color','background','border','borderRadius','boxShadow','fontFamily','fontWeight','display','alignItems','justifyContent','objectFit','filter'])copy.style[key]=css[key];
+   Object.assign(copy.style,{position:'fixed',margin:'0',padding:'0',visibility:'visible',boxSizing:'border-box'});
+   layer.appendChild(copy);
+   return {source,copy,font:parseFloat(css.fontSize),width:source.offsetWidth||1};
+  });
+  document.body.appendChild(layer);card.classList.add('badges-elevated');track();
+ };
+ const move=e=>{point=[e.clientX,e.clientY];if(!scrolling)inspect(e.target);};
+ const restore=()=>{
+  scrolling=false;
+  if(point&&document.hasFocus())inspect(document.elementFromPoint(...point));
+ };
+ const scrollingNow=e=>{
+  const target=e.detail?.scrollTarget||e.target;
+  if(!target.closest?.('.pool-scroll'))return;
+  if(!scrolling){scrolling=true;clear();}
+  clearTimeout(timer);timer=setTimeout(restore,140);
+ };
+ const reset=()=>{point=null;clearTimeout(timer);scrolling=false;clear();};
+ const leave=e=>{if(!e.relatedTarget)reset();};
+ const state=new MutationObserver(()=>{
+  if(!shell.classList.contains('section-main')||document.body.classList.contains('dragging-cards'))reset();
+  else if(card)track();
+ });
+ state.observe(shell,{attributes:true,attributeFilter:['class']});
+ state.observe(document.body,{attributes:true,attributeFilter:['class']});
+ const events=[[document,'pointerover',move],[document,'pointermove',move],[document,'pointerout',leave],
+  [document,'scroll',scrollingNow],[document,'wheel',scrollingNow],[document,'scrollbar-interaction',scrollingNow],
+  [window,'resize',reset],[window,'blur',reset]];
+ for(const [el,type,fn] of events)el.addEventListener(type,fn,{capture:true,passive:true});
+ return()=>{state.disconnect();reset();for(const [el,type,fn] of events)el.removeEventListener(type,fn,true);};
 },[]);}

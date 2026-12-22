@@ -1,3 +1,4 @@
+import {printMotion} from './foil/Foil';
 import PrintGrid from './PrintGrid';
 import {printKey,copies} from './printings.mjs';
 import {scope} from './markets.mjs';
@@ -112,7 +113,7 @@ const buildPoolByRarity = (cards, setName) => {
 
 const imageForInfo=(card,open,hover,fixed)=><span className="print-wrap" key={printKey(card)}>
  <LocalizedImage foil={finish(card)} card={card} className="pack-pool-thumb" src={getLocalCardImage(card)}
-  alt={cardText(card)} loading="lazy" style={styles.poolThumb} onClick={()=>open(card)} onPointerEnter={()=>hover(card)}/>
+  alt={cardText(card)} loading="lazy" style={styles.poolThumb} onClick={()=>open(card)} onPointerEnter={e=>{hover(card);printMotion(e)}} onPointerMove={printMotion} onPointerLeave={printMotion}/>
  {fixed&&copies(card)>1&&<b>×{copies(card)}</b>}</span>;
 
 const imageId=pack=>pack.cover?pack.cover+'.webp':pack.set_code+'.jpg';
@@ -165,10 +166,13 @@ export default function PackSimulator({
 
   const infoRef = useRef(null);
   const infoTrigger = useRef(null);
-  useEffect(()=>{
+  React.useLayoutEffect(()=>{
     if(infoPack?.nested)infoRef.current?.querySelector('button')?.focus({preventScroll:true});
     else if(!infoPack&&infoTrigger.current){
-      infoTrigger.current.focus({preventScroll:true});
+      const {button,article,offset}=infoTrigger.current;
+      button.focus({preventScroll:true});
+      // Restoring focus after inert can move a virtualized checklist.
+      if(article?.isConnected)article.scrollTop=offset;
       infoTrigger.current=null;
     }
   },[infoPack]);
@@ -331,7 +335,10 @@ export default function PackSimulator({
     event.stopPropagation();
 
     const nested=!!event.currentTarget.closest('.rg-catalog');
-    if(nested)infoTrigger.current=event.currentTarget;
+    if(nested){
+      const button=event.currentTarget,article=button.closest('article');
+      infoTrigger.current={button,article,offset:article?.scrollTop};
+    }
     const tile = event.currentTarget.closest?.(".pack-product-tile");
     const tileRect = tile?.getBoundingClientRect?.();
     const popoverWidth = 446;

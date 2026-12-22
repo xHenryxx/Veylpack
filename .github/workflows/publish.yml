@@ -19,11 +19,14 @@ jobs:
       - name: Validate signed artifacts and publish the verified draft
         shell: pwsh
         env:
-          SIGNPATH_ENABLED: ${{ vars.SIGNPATH_ENABLED }}
-          SIGNPATH_SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
+          CERTUM_ENABLED: ${{ vars.CERTUM_ENABLED }}
+          CERTUM_COMPONENTS_APPROVED: ${{ vars.CERTUM_COMPONENTS_APPROVED }}
+          CERTUM_SUBJECT: ${{ vars.CERTUM_SUBJECT }}
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
+          if ($env:CERTUM_ENABLED -cne 'true' -or $env:CERTUM_COMPONENTS_APPROVED -cne 'true') {throw 'Production signing is disabled'}
           $repo = $env:GITHUB_REPOSITORY
           $sha = $env:GITHUB_SHA
           $pass = gh api "repos/$repo/actions/workflows/windows.yml/runs?head_sha=$sha&event=push&status=success" | ConvertFrom-Json
@@ -54,8 +57,6 @@ jobs:
           }
           node scripts/release.cjs verify
           if ($LASTEXITCODE) {throw 'Signature or artifact failed verification'}
-          if ($env:SIGNPATH_ENABLED -eq 'true') {
-            ./scripts/authenticode.ps1 outer distribution
-          }
+          ./scripts/verify-signed-build.ps1 distribution
           if ((gh api "repos/$repo/commits/main" --jq .sha) -ne $sha) {throw 'Source changed during verification'}
           gh api --method PATCH "repos/$repo/releases/$($draft[0].id)" -F draft=false -F prerelease=false -f make_latest=true --jq .html_url

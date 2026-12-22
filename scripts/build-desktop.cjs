@@ -8,7 +8,8 @@ const {version}=require('../package.json');
 const root=path.resolve(__dirname,'..');
 process.chdir(root);
 if(process.platform!=='win32')throw Error('Build on Windows x64.');
-for(const dir of ['out','distribution'])fs.mkdirSync(dir,{recursive:true});
+const delivery=require('./delivery.cjs');
+for(const dir of ['out',delivery])fs.mkdirSync(dir,{recursive:true});
 const run=(exe,args,env={})=>execFileSync(exe,args,{stdio:'inherit',windowsHide:true,env:{...process.env,...env}});
 const repack=process.argv.includes('--repack');
 if(!repack){
@@ -17,7 +18,7 @@ fs.writeFileSync(attr,'using System.Reflection;\n[assembly:AssemblyCompany("xHen
 run(path.join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc.exe'),
  ['/nologo','/target:exe','/optimize+','/out:'+path.resolve('out/Storage.exe'),attr,path.resolve('scripts/Storage.cs')]);
 run(path.join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc.exe'),
- ['/nologo','/target:winexe','/optimize+','/out:'+path.resolve('out/Update.exe'),attr,path.resolve('scripts/Update.cs')]);
+ ['/nologo','/target:winexe','/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll','/optimize+','/out:'+path.resolve('out/Update.exe'),attr,path.resolve('scripts/Update.cs')]);
 run(process.execPath,[path.resolve('node_modules/electron-builder/cli.js'),'--win','--dir','--x64']);
  }else{
  for(const name of ['Veylpack.exe','resources/Storage.exe','resources/Update.exe'])
@@ -30,7 +31,7 @@ const identity=hash.digest('hex');
 async function build(){
  const nsis=await getMakeNsisPath(null);
  for(const setup of [false,true]){
-  const args=['/V2','/INPUTCHARSET','UTF8','/DVERSION='+version,'/DIDENTITY='+identity];
+  const args=['/V2','/INPUTCHARSET','UTF8','/DVERSION='+version,'/DDELIVERY='+delivery,'/DIDENTITY='+identity];
   if(setup){
    args.push('/DSETUP');
    if(!repack){

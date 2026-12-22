@@ -5,6 +5,8 @@ using System.Threading;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using Microsoft.Win32;
+using System.Windows.Forms;
+using System.Drawing;
 
 static class Update {
  static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Veylpack");
@@ -49,11 +51,57 @@ static class Update {
   info.WorkingDirectory=Path.GetDirectoryName(file);
   info.UseShellExecute=false;
   info.EnvironmentVariables.Remove("VEYLPACK_UPDATE_TICKET");
+  if(ticket==null && file==App)info.EnvironmentVariables["VEYLPACK_ROLLBACK"]="1";
   if(ticket!=null)info.EnvironmentVariables["VEYLPACK_UPDATE_TICKET"]=ticket;
   return Process.Start(info);
  }
+ // The old Electron process must release its runtime before NSIS starts.
+ // Keep a small status window alive through that gap, with no synthetic %.
+ static volatile bool restoring;
+ static volatile bool launched;
+ static string Message(string lang){
+  switch(lang){
+   case "it":return restoring?"Ripristino della versione precedente…":"Installazione dell’aggiornamento…";
+   case "fr":return restoring?"Restauration de la version précédente…":"Installation de la mise à jour…";
+   case "de":return restoring?"Vorherige Version wird wiederhergestellt…":"Update wird installiert…";
+   case "pt":return restoring?"Restaurando a versão anterior…":"Instalando a atualização…";
+   default:return restoring?"Restoring the previous version…":"Installing the update…";
+  }
+ }
+ [STAThread]
  static int Main(string[] args){
-  if(args.Length!=4||!Managed(AppDir)||!String.Equals(Path.GetDirectoryName(typeof(Update).Assembly.Location),Stage,StringComparison.OrdinalIgnoreCase))return 2;
+  if(args.Length==4)return Install(args); // older launchers
+  if(args.Length!=5)return 2;
+  Application.EnableVisualStyles();
+  using(var form=new Form()){
+   form.Text="Veylpack";
+   form.FormBorderStyle=FormBorderStyle.None;
+   form.StartPosition=FormStartPosition.CenterScreen;
+   form.BackColor=Color.FromArgb(32,31,53);
+   form.ForeColor=Color.FromArgb(237,232,255);
+   form.AutoScaleDimensions=new SizeF(96,96);
+   form.AutoScaleMode=AutoScaleMode.Dpi;
+   form.ClientSize=new Size(560,260);
+   var title=new Label{Text="Veylpack",AutoSize=true,Location=new Point(32,33),Font=new Font("Segoe UI",24,FontStyle.Bold)};
+   var note=new Label{Text=Message(args[4]),AutoSize=true,Location=new Point(34,98),Font=new Font("Segoe UI",12)};
+   form.Controls.AddRange(new Control[]{title,note,new Panel{BackColor=Color.FromArgb(117,229,221),Bounds=new Rectangle(36,154,488,5)}});
+   int result=2;
+   var worker=new Thread(delegate(){try{result=Install(args);}catch(Exception){result=2;}});
+   using(var timer=new System.Windows.Forms.Timer{Interval=100}){
+    timer.Tick+=delegate{
+     if(!worker.IsAlive){timer.Stop();form.Close();return;}
+     if(launched)form.Hide();
+     else{note.Text=Message(args[4]);if(!form.Visible)form.Show();}
+    };
+    form.FormClosing+=delegate(object sender,FormClosingEventArgs e){if(worker.IsAlive)e.Cancel=true;};
+    form.Shown+=delegate{worker.Start();timer.Start();};
+    Application.Run(form);
+   }
+   return result;
+  }
+ }
+ static int Install(string[] args){
+  if(!System.Text.RegularExpressions.Regex.IsMatch(args[1],"^[a-f0-9]{64}$")||(args[2]!="portable"&&args[2]!="setup")||!Managed(AppDir)||!String.Equals(Path.GetDirectoryName(typeof(Update).Assembly.Location),Stage,StringComparison.OrdinalIgnoreCase))return 2;
   bool portable=args[2]=="portable";
   string payload=Path.Combine(Stage,portable?"Veylpack.exe":"Veylpack_Setup.exe");
   string launcher=Environment.GetEnvironmentVariable("VEYLPACK_PORTABLE");
@@ -63,6 +111,7 @@ static class Update {
   string failed=Path.Combine(Stage,"failed-"+ticket);
   string uninstaller=Path.Combine(Root,"Uninstall.exe");
   string undo=Path.Combine(Stage,ticket+".uninstaller");
+  string setupBase=Path.Combine(Stage,"setup.base"),oldBase=Path.Combine(Stage,ticket+".base");
   string backup=launcher+"."+ticket+".old";
   bool replaced=false,attempted=false;
   string old=File.ReadAllText(Path.Combine(AppDir,".veylpack-runtime"));
@@ -77,6 +126,7 @@ static class Update {
    using(var input=File.Open(payload,FileMode.Open,FileAccess.Read,FileShare.Read)){
     if(Digest(input)!=args[1])throw new Exception("Invalid update digest");
     Snapshot(AppDir,snapshot);
+    if(!portable&&File.Exists(setupBase))File.Copy(setupBase,oldBase);
     if(!portable&&File.Exists(uninstaller))File.Copy(uninstaller,undo);
     if(portable){
      if(String.IsNullOrEmpty(launcher)||!Path.IsPathRooted(launcher)||launcher.StartsWith(@"\\")||
@@ -90,26 +140,33 @@ static class Update {
     }
     attempted=true;
     using(var setup=Start(payload,"/S /UPDATE",null)){
-     setup.WaitForExit();
+     if(!setup.WaitForExit(180000)){
+      setup.Kill();setup.WaitForExit(10000);throw new IOException("Installer timed out");
+     }
      if(setup.ExitCode!=0)throw new Exception("Installer failed");
     }
    }
    if(!Managed(snapshot)||!Managed(AppDir))throw new Exception("Missing rollback copy");
    using(var next=Start(App,"",ticket)){
+    launched=true;
     for(int n=0;n<900;n++){
      if(File.Exists(ready)){
       Retire(snapshot);
-      try{File.Delete(ready);File.Delete(undo);}catch(IOException){}
-      try{File.Delete(payload);if(replaced)File.Delete(backup);}catch(IOException){}
+      try{File.Delete(ready);File.Delete(undo);File.Delete(oldBase);}catch(IOException){}catch(UnauthorizedAccessException){}
+      try{File.Delete(payload);if(replaced)File.Delete(backup);}catch(IOException){}catch(UnauthorizedAccessException){}
       return 0;
      }
      if(next.WaitForExit(100))break;
     }
-    if(!next.HasExited){next.Kill();next.WaitForExit();}
+    if(!next.HasExited){next.Kill();next.WaitForExit(10000);}
    }
    throw new Exception("New version failed to start");
   }catch(Exception e){
-   File.WriteAllText(Path.Combine(Stage,"rollback.log"),DateTime.UtcNow.ToString("o")+" "+e.Message);
+   restoring=true;launched=false;
+   try{
+    File.WriteAllText(Path.Combine(Stage,"rejected"),args[1]);
+    File.WriteAllText(Path.Combine(Stage,"rollback.log"),DateTime.UtcNow.ToString("o")+" "+e.Message);
+   }catch(IOException){}catch(UnauthorizedAccessException){}
    if(replaced)File.Replace(backup,launcher,null);
    if(attempted && Managed(snapshot) && File.ReadAllText(Path.Combine(snapshot,".veylpack-runtime"))==old){
     if(Managed(AppDir))MoveRuntime(AppDir,failed);
@@ -119,7 +176,8 @@ static class Update {
     if(!portable&&!String.IsNullOrEmpty(oldVersion))Registry.SetValue(@"HKEY_CURRENT_USER\"+RegistryKey,"DisplayVersion",oldVersion);
    }
    if(!attempted)Retire(snapshot);
-   if(attempted)File.WriteAllText(Path.Combine(Stage,"rejected"),args[1]);
+   if(File.Exists(oldBase)){File.Copy(oldBase,setupBase,true);File.Delete(oldBase);}
+   if(!attempted && File.Exists(undo))File.Delete(undo);
    if(Managed(AppDir))Start(App,"",null);
    return 1;
   }

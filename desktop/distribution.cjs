@@ -35,8 +35,8 @@ async function request(url,options={}){
  if(!r.ok||target.protocol!=='https:'||!['github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'].includes(target.hostname))throw Error('Release unavailable '+r.status);
  return r;
 }
-async function small(url,limit){
- const res=await request(url,{signal:AbortSignal.timeout(15000)});
+async function small(url,limit,signal){
+ const res=await request(url,{signal});
  let size=0;const chunks=[];
  for await(const b of res.body){
   if((size+=b.length)>limit)throw Error('Oversized manifest');
@@ -44,8 +44,8 @@ async function small(url,limit){
  }
  return Buffer.concat(chunks);
 }
-async function latest(){
- const [raw,sig]=await Promise.all([small(base+'release.json',1024*1024),small(base+'release.json.sig',200)]);
+async function latest(signal=AbortSignal.timeout(15000)){
+ const [raw,sig]=await Promise.all([small(base+'release.json',1024*1024,signal),small(base+'release.json.sig',200,signal)]);
  const m=verify(raw,sig);
  for(const item of m.files)allowed(item);
  return m;

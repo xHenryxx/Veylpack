@@ -319,15 +319,6 @@ const sortCardsSmart = (cards, sortByRarity = false) => {
   });
 };
 
-function UpdateNotice(){
- const [info,setInfo]=useState(null);
- const {language}=useLanguage();
- useEffect(()=>window.electronAPI?.onAppUpdate?.(setInfo),[]);
- if(!info)return null;
- const ready={en:'Restarts on exit',it:'Riavvio alla chiusura',de:'Neustart beim Beenden',fr:'Redémarrage à la fermeture',pt:'Reinício ao fechar'};
- return <aside className="version-notice" role="status"><b>Veylpack {info.version}</b> {info.ready?ready[language]:info.percent+'%'}
- <progress max={100} value={info.percent}/></aside>;
-}
 function App() {
   const {revision:languageRevision}=useLanguage();useEffect(() => initializeLanguage(), []);
   useAppearance();
@@ -899,7 +890,6 @@ function App() {
   return (
     <div className={`app-shell section-${activeSection}`}>
       <FrameMeter/>
-      <UpdateNotice/>
       <DownloadStatus status={cacheStatus} />
       {offlineDb&&!offlineDb.cards.length&&<div className="library-start" role="status">
         <h2>Veylpack</h2>

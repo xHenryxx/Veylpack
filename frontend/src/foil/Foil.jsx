@@ -208,14 +208,36 @@ export function attachDrag(element){
  c.release=()=>{t.drag=null;move(t,0,0);};
  return c;
 }
+function tiltTransform(x,y){
+ return (x||y)&&!reduce.matches&&quality()!=='off'?
+  'perspective(950px) rotateY('+x*7+'deg) rotateX('+(-y*7)+'deg)':'';
+}
+function coordinates(img,e){
+ const r=img.getBoundingClientRect();
+ return r.width&&r.height?[clamp(2*(e.clientX-r.left)/r.width-1),clamp(2*(e.clientY-r.top)/r.height-1)]:[0,0];
+}
+// Each product dialog has its own pair. Remember a movement that arrived
+// before React mounted the new preview, including on uncoated prints.
+const previews=new WeakMap();
+export function printMotion(e){
+ const img=e.currentTarget,scope=img.closest('.pack-pool-popover');
+ if(!scope||(restoring&&e.isTrusted&&e.type!=='pointerleave'))return;
+ const [x,y]=e.type==='pointerleave'?[0,0]:coordinates(img,e);
+ const pair=previews.get(scope)||{};
+ if(!pair.panel?.isConnected)pair.panel=scope.querySelector('.pool-preview');
+ Object.assign(pair,{x,y,source:img});
+ previews.set(scope,pair);
+ pair.panel?.style.setProperty('--print-pose',tiltTransform(x,y)||'none');
+ if(pair.large)move(pair.large,x,y);
+}
 function move(t,x,y){
  const tilt=[x,y].map(v=>Math.round(v*90)/90);
  for(const other of live){
   if(other!==t&&(!t.uid||other.uid!==t.uid))continue;
   if(other.tilt[0]===tilt[0]&&other.tilt[1]===tilt[1])continue;
   other.tilt=tilt;other.priority=Boolean(x||y)||other.large;
-  const transform=quality()==='high'&&!other.viewer&&!other.drag&&other.large&&other.priority&&(x||y)?
-    'perspective(950px) rotateY('+x*7+'deg) rotateX('+(-y*7)+'deg)':'';
+  if(other.pack)other.hover=Boolean(x||y);
+  const transform=quality()==='high'&&!other.viewer&&!other.drag&&other.large&&other.priority?tiltTransform(x,y):'';
   other.canvas.style.transform=other.img.style.transform=transform;
   paint(other);
  }
@@ -229,6 +251,12 @@ export default function Foil({card,rarity,src}){
   const viewer=host.classList.contains('rg-front');
   const t={viewer,pack,seed:seedFor(card),canvas,img,layout,rarity,uid:card.uid,large,priority:large,visible:false,tilt:[0,0]};
   live.add(t);
+  const scope=pack&&host.closest('.pack-pool-popover');
+  if(scope){
+   const pair=previews.get(scope)||{};
+   pair.large=t;pair.panel=host;previews.set(scope,pair);
+   if(pair.source?.isConnected)move(t,pair.x,pair.y);
+  }
   const fit=()=>{
    if(!t.visible&&!t.near){t.sizeKey=null;return;}
    if(!img.complete||!img.naturalWidth||!img.offsetWidth)return;
@@ -268,9 +296,7 @@ export default function Foil({card,rarity,src}){
   const motion=e=>{
    if((restoring&&e.isTrusted)||!document.hasFocus()||t.drag||quality()==='off'||viewer&&target.classList.contains('held'))return;
    t.hover=true;
-   const r=img.getBoundingClientRect();
-   if(!r.width||!r.height)return;
-   move(t,clamp(2*(e.clientX-r.left)/r.width-1),clamp(2*(e.clientY-r.top)/r.height-1));
+   move(t,...coordinates(img,e));
   };
   const reset=()=>{if(restoring||document.hidden||!document.hasFocus())return;t.hover=false;if(!t.drag&&(!viewer||!target.classList.contains('held')))move(t,0,0);};
   const orient=e=>{if(viewer)move(t,...e.detail);};
@@ -281,6 +307,7 @@ export default function Foil({card,rarity,src}){
   img.addEventListener('load',fit);target.addEventListener('pointermove',motion);target.addEventListener('pointerleave',reset);
   window.addEventListener('appearance',fit);
   return ()=>{
+   if(scope&&previews.get(scope)?.large===t)delete previews.get(scope).large;
    host.removeEventListener('orient',orient);
    ahead?.disconnect();upcoming.delete(t);t.near=false;
    syncStyle.disconnect();observer.disconnect();resize.disconnect();live.delete(t);visible.delete(t);pending.delete(t);t.visible=false;

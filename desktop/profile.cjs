@@ -202,7 +202,11 @@ async function cleanCache(root) {
     for(const name of entries){
       if(!/\.[\da-f-]{36}\.tmp$/.test(name))continue;
       const file=path.join(dir,name);
-      if(Date.now()-(await io.lstat(file)).mtimeMs>86400000)await io.unlink(file);
+      // An atomic catalog write may have renamed the temporary file
+      // between readdir and lstat. Continue cleaning the remaining entries.
+      try{
+        if(Date.now()-(await io.lstat(file)).mtimeMs>86400000)await io.unlink(file);
+      }catch(error){if(error.code!=='ENOENT')throw error;}
     }
     if(path.basename(dir)!=='display-en-v2')continue;
     // Keep the prepared English set. Retire only superseded display copies

@@ -28,7 +28,7 @@ VIAddVersionKey "FileVersion" "${VERSION}"
   OutFile "..\out\make-uninstaller.exe"
   SilentInstall silent
  !else
-  OutFile "..\distribution\Veylpack_Setup.exe"
+  OutFile "${DELIVERY}\Veylpack_Setup.exe"
  !endif
  !insertmacro MUI_PAGE_WELCOME
  !insertmacro MUI_PAGE_INSTFILES
@@ -40,7 +40,7 @@ VIAddVersionKey "FileVersion" "${VERSION}"
  !endif
 !else
  SilentInstall silent
- OutFile "..\distribution\Veylpack.exe"
+ OutFile "${DELIVERY}\Veylpack.exe"
 !endif
 !ifdef SETUP
 !insertmacro MUI_LANGUAGE "English"

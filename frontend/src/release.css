@@ -68,8 +68,6 @@
 .inspector-combat>span:has(.card-symbol)>:is(b,small){grid-column:2;justify-self:start}
 
 
-.version-notice{position:fixed;right:1.5em;bottom:1.5em;z-index:9999;display:grid;grid-template-columns:1fr auto;gap:.45em 1em;color:#e5fff9;background:#151930f5;padding:1em 1.25em;border-radius:1em;border:1px solid #78ddd86b;box-shadow:0 6px 24px #08071880;font-size:14px;pointer-events:none}
-.version-notice progress{grid-column:1/-1;width:100%;height:.38em;accent-color:#79dcd7}
 
 .prefs220 .language-progress > div {
   display:flex; align-items:center; gap:1em; margin:.4em 0;
@@ -89,7 +87,7 @@
 .prefs220 .language-option-list [role=option][aria-selected=true] b{color:#aeffed}
 
 .prefs220 .operation-row .fps-settings button[role=switch]{background:none!important;border:none!important;gap:6px;padding:0 4px!important;cursor:pointer;font:600 13px 'Segoe UI'}
-.prefs220 .management-row button.coffee{width:100%;height:100%!important;min-height:54px;padding:0 .4em;border-radius:14px;font-size:clamp(12px,1vw,15px);background:linear-gradient(115deg,#353767,#544378 34%,#813e65 66%,#ad5358) 0% 50% / 250% 100%!important;border-color:#f6b6d665!important;padding:0 .4em!important}
+.prefs220 .management-row button.coffee{width:100%;height:100%!important;min-height:54px;padding:0 .4em;border-radius:14px;font-size:clamp(12px,1vw,15px);background:linear-gradient(115deg,#353767,#544378 34%,#813e65 66%,#ad5358) 0% 50% / 250% 100% no-repeat padding-box!important;border-color:#77679c!important;padding:0 .4em!important}
 .prefs220 .management-row button.coffee svg{height:46px;width:54px;overflow:visible;flex:0 1 54px}
 .prefs220 .management-row button.coffee b{white-space:nowrap;font-size:clamp(11px,.88vw,14px)}
 .coffee .cup{animation:vp-float 3s ease-in-out infinite}
@@ -108,3 +106,38 @@
 body:has([role=dialog],[role=listbox],.save-panel,.import-panel,.settings-panel,.pack-pool-popover,.rg-view) .hover-badge-layer{display:none!important}
 body:has([role=dialog],[role=listbox],.save-panel,.import-panel,.settings-panel,.pack-pool-popover,.rg-view) .card-cell.badges-elevated :is(.rarity-badge,.banlist-badge-img){visibility:visible!important}
 .pool-scroll{isolation:isolate}
+
+.app-scrollbars[data-moving] .app-scrollbar[data-page]{display:none!important}
+.pack-pool-popover .pool-preview :is(img,canvas.material-face){
+ transform:var(--print-pose,none)!important;
+ transform-origin:center;
+ transition:transform .16s ease-out!important;
+}
+.card-inspector .inspector-effects .card-effect[data-flavour=true] > div,
+.card-inspector .inspector-effects .card-effect[data-flavour=true] > div *{font-style:italic!important}
+
+.prefs220 .management-row:before{content:none}
+.prefs220 .management-head{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+ align-items:center;margin:6px 0 9px;
+}
+.prefs220 .management-head .operation-row{margin:0;gap:4px;justify-content:space-between;flex-wrap:nowrap;position:relative}
+.operation-row [role=alert]{position:absolute;top:-18px;right:0;color:#ffb4cc;font-size:11px}
+.prefs220 .operation-row [role=group]{gap:0;min-width:0;padding:2px}
+.prefs220 .operation-row [role=group] button{padding:7px 5px;font-size:11px}
+.prefs220 .management-head .fps-settings{flex:none}
+.prefs220 .management-head .fps-settings button[role=switch]{gap:4px;padding:0!important;font-size:12px}
+.prefs220 .coffee-note{display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.coffee-note span{
+ white-space:pre-line;text-align:center;transform:rotate(-2.5deg);
+ font:600 clamp(10px,2.94cqw,13px)/1.35 "Segoe Print","Segoe Script",cursive;
+ color:#dfccff;text-shadow:0 0 9px #b992ff35;
+}
+.coffee-note span::first-line{color:#ffd4e5}
+.prefs220 .coffee-note svg{width:26px;height:36px;color:#edb3dc;transform:translateY(4px)}
+html:lang(pt) .prefs220 .operation-row [role=group] button{font-size:10px;padding-inline:3px}
+@container (max-width:390px){
+ .prefs220 .management-head{gap:12px}
+ .prefs220 .operation-row [role=group] button{padding-inline:3px;font-size:10px}
+ .prefs220 .coffee-note svg{width:20px}
+}

@@ -48,7 +48,9 @@ let closing = false;
 const startupStarted = Date.now();
 const instanceLock = app.requestSingleInstanceLock();
 if (!instanceLock) app.quit();
-app.on('second-instance', () => { if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.show(); mainWindow.focus(); } });
+app.on('second-instance', () => {
+ if(startupWindow){startupWindow.window.focus();return;}
+ if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.show(); mainWindow.focus(); } });
 
 const safeJoin = (baseDir, ...parts) => {
   const target = path.normalize(path.join(baseDir, ...parts));
@@ -178,14 +180,14 @@ function createWindow() {
     mainWindow.setOpacity(1);
     mainWindow.show();
     if (!process.env.YGO_TEST) mainWindow.webContents.setBackgroundThrottling(true);
-    if(startupWindow&&!startupWindow.isDestroyed())startupWindow.destroy();
-    
+    startupWindow?.finish();startupWindow=null;
   };
   ipcMain.on('interface-ready', event => {
     if (event.sender === mainWindow.webContents){reveal();interfaceReady.resolve(Date.now());updater.acknowledge().catch(console.warn);}
   });
   if (process.env.YGO_TEST) mainWindow.once('ready-to-show', reveal);
 
+  startupWindow?.emit({phase:'graphics'});
   mainWindow.loadFile(path.join(getBuildDir(), 'index.html'));
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -290,24 +292,38 @@ async function updateDynamicBanlists() {
 
 app.whenReady().then(async () => {
   if (!instanceLock) return;
-  if(!process.env.YGO_TEST){startupWindow=new BrowserWindow({width:560,height:260,frame:false,resizable:false,show:false,backgroundColor:'#17172a',webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});startupWindow.once('ready-to-show',()=>startupWindow.show());startupWindow.loadFile(path.join(__dirname,'desktop/startup.html'),{query:{lang:startupLanguage()}});}
-
+  const language=startupLanguage();
+  const selfTest=process.env.YGO_SELF_TEST==='1';
+  const publicTest=selfTest&&process.env.VEYLPACK_PUBLIC_TEST==='1';
+  if(!process.env.YGO_TEST)startupWindow=require('./desktop/splash.cjs')(language);
+  hardware.detect(app,gpuPreference).catch(console.warn);
+  let release;
+  if(startupWindow&&!customProfile&&!selfTest&&!benchmarking&&updater.eligible(app)){
+    const result=await updater.start({
+      current:app.getVersion(),folder:updater.updates(),portable:process.env.VEYLPACK_PORTABLE,
+      language,emit:startupWindow.emit,choose:startupWindow.choose
+    });
+    if(result.quit){app.quit();return;}
+    release=result.release;
+  }
+  delete process.env.VEYLPACK_ROLLBACK;
+  const first=!fs.existsSync(path.join(getUserDataDir(),'cards.json'));
+  const libraryStage={phase:first?'initial':'library'};
+  startupWindow?.emit(libraryStage);
   if (!customProfile && previousBuilds(profile).length) {
     await maintain(profile).catch(error=>console.warn('Legacy assets retained',error.message));
   }
   dataCache = new DataCache(getUserDataDir(), getSeedDataDir(), status => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('cache-status', status);
   });
-  const selfTest=process.env.YGO_SELF_TEST==='1';
-  const publicTest=selfTest&&process.env.VEYLPACK_PUBLIC_TEST==='1';
   if(selfTest&&!publicTest)global.fetch=async()=>{throw new Error('Offline packaged verification');};
   let library;
-  hardware.detect(app,gpuPreference).catch(console.warn);
-  const remote=!customProfile&&!selfTest?require('./desktop/distribution.cjs').latest().catch(()=>null):Promise.resolve(null);
-  // Load the UI, fonts and session while the signed index is checked.
-  // Only catalog-dependent IPC and media wait for the data provider.
+  // Share the authenticated check with the catalog, including offline launches.
+  const remote=Promise.resolve(release);
   registerLocalDataProtocol();
   createWindow();
+  let preparing=true;
+  mainWindow.webContents.once('dom-ready',()=>{if(preparing)startupWindow?.emit(libraryStage);});
   if((!process.env.YGO_TEST&&(!selfTest||publicTest))||process.env.VEYLPACK_COMPILED_TEST){
     const central=require('./desktop/library.cjs'),bundled=require('./desktop/content.json');
     dataCache.central=true;
@@ -327,6 +343,8 @@ app.whenReady().then(async () => {
    if(item&&item.job.total)dataCache.emit({phase:'transfer',code:item.code,completed:item.job.received,total:item.job.total,coverReady:false});
    else if(dataCache.status.phase==='transfer')dataCache.emit({phase:status.languages.some(l=>l.job?.phase==='error')?'partial':'complete',failures:1,coverReady:false});
   });
+  preparing=false;
+  startupWindow?.emit({phase:'collection'});
   const cardsLoaded=dataCache.read('cards.json');
   languages.prints=prints;
   await languages.init();
@@ -344,6 +362,7 @@ app.whenReady().then(async () => {
     }catch(error){console.warn(error);}
   },12000);
   catalogReady.resolve();
+  startupWindow?.emit({phase:'starting'});
   if(benchmarking){
     interfaceReady.promise.then(async interactive=>{
       await dataCache.transfer;
@@ -356,13 +375,6 @@ app.whenReady().then(async () => {
     });
   }
   if (process.env.YGO_SELF_TEST === '1') require('./desktop/self-test')(mainWindow, startupStarted,dataCache.transfer);
-  if (!process.env.YGO_TEST && !process.env.YGO_SELF_TEST) {
-    interfaceReady.promise.then(async()=>{
-      const send=(event,value)=>{if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send(event,value);};
-      if(!customProfile)updater.check(app,getUserDataDir(),s=>send('app-update',s),remote).catch(e=>console.warn('Keeping installed release:',e.message));
-
-    });
-  }
 });
 
 app.on('window-all-closed', () => {
@@ -525,4 +537,3 @@ ipcMain.handle('foil-source',async(_event,src)=>{
  throw Error('Unsupported card image');
 });
 ipcMain.handle('hardware-info',()=>hardware.info());
-app.on('will-quit',()=>{updater.apply();});

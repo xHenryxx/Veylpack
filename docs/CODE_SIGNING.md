@@ -1,21 +1,34 @@
 # Code signing policy
 
-Veylpack uses Ed25519 for the application manifest, public packages and central catalog. Windows Authenticode is pending Foundation enrollment. The intended attribution after activation is “Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)”. Check the individual release notes for actual signing status.
+**4.1.1 development builds are unsigned. Production publishing is disabled.** The current stable release remains available. The project is awaiting confirmation of eligibility, component coverage, voluntary donations and the terms of integration for [Certum Open Source Code Signing in the Cloud](https://shop.certum.eu/open-source-code-signing-on-simplysign.html). No certificate or unattended signing capability is assumed.
 
-The executable, installer and helpers use **xHenryx** as their company metadata. The [SignPath Foundation terms](https://signpath.org/terms) state that its certificate is issued to the Foundation, which is the publisher. Approval would therefore identify the Foundation as the verified publisher. File metadata cannot select the certificate subject. Check the actual signer of the first approved build before changing the status here.
+[xHenryx](https://github.com/xHenryxx) reviews changes and authorizes releases. GitHub Actions builds and tests unsigned inputs. Only the operator's Windows machine performs signing. Veylpack continues to use its existing Ed25519 public key for release, package and catalog manifests. Clients verify the signed manifest and check the size and SHA-256 of each payload before applying it.
 
-[xHenryx](https://github.com/xHenryxx) maintains the repository and build infrastructure, reviews external contributions and is the production approver. External changes require review before merge. Signing team members must use MFA on both GitHub and SignPath. See the [privacy policy](../README.md#privacy) and [Foundation terms](https://signpath.org/terms).
+## Activation after issuance
 
-## Enrollment and activation
+1. Obtain confirmation that the application, storage helper, update helper, uninstaller, standalone launcher and setup executable are covered. If any component is excluded, keep the production gate closed. Check the issued publisher and Windows file metadata against the provider's instructions.
+2. Install [SimplySign Desktop](https://support.certum.eu/en/installation-of-the-simplysign-application/), Windows SDK Signing Tools, PowerShell 7.4 or newer and a current 7-Zip with `7z.exe` on PATH. Authenticate in SimplySign Desktop. The Windows provider must expose the issued code signing certificate in the current user's Personal store. Use `Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert` to inspect its identity.
+3. Set the non-secret environment variables `CERTUM_SUBJECT` (exact subject) and `CERTUM_THUMBPRINT` (40 hex characters). Only after confirmation and issuance set `CERTUM_COMPONENTS_APPROVED` and `CERTUM_ENABLED` to the literal value `true`. Set the same four non-secret repository variables for independent verification in the publish workflow. Leave them absent while pending. Recheck them at renewal.
+4. Keep credentials, secrets, session tokens, PINs, OTPs, certificate exports and private keys out of the checkout, CI and logs. Respond to authorization prompts only through the provider's own software. The Ed25519 key remains protected separately on the release machine.
 
-1. Apply under the free Foundation program for xHenryxx/Veylpack. Disclose the customized Electron application host, NSIS wrappers and all separately licensed resources. Confirm the Foundation accepts the exact artifact list before enabling production. Leave unmodified dependencies, Electron libraries and externally supplied binaries outside the signing requests. If the customized application host is excluded, remove that target consistently from staging, XML, verification and the repack step before activation.
-2. Connect the GitHub project as a trusted build source, scoped to this repository. Require the reviewed Windows workflow on main, MFA, manual production approval and a submitter limited to requests for this project. Configure the approved publisher identity, SHA-256 Authenticode and SHA-256 RFC 3161 time stamping. The Foundation owns the certificate and may revoke it. Microsoft controls SmartScreen reputation.
-3. Validate and import [veylpack-inner](../.github/signpath/veylpack-inner.xml) and [veylpack-outer](../.github/signpath/veylpack-outer.xml) with these exact configuration slugs. Both require the Veylpack product name and the build’s four-part version. Check against the organization’s [artifact schema](https://docs.signpath.io/artifact-configuration/syntax).
-4. Store the scoped submitter token in the GitHub Actions secret `SIGNPATH_API_TOKEN`. Set repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_POLICY` and `SIGNPATH_SUBJECT`. The last value must exactly match the Windows certificate subject issued by the Foundation. Never send the token through chat, include it in a build artifact or commit it. Enable `SIGNPATH_ENABLED=true` only once the organization, scope and approval policy are verified.
+## Operator procedure
 
-## Production sequence
+Use a clean checkout of the exact reviewed and CI-tested commit. Rebuild unsigned inputs locally with certificate autodiscovery disabled. The candidate flag must be unset. The operator checks the source, dependencies and output before invoking the interactive signing step.
 
-1. On a main build, the pinned [SignPath action](https://github.com/SignPath/github-action-submit-signing-request) submits the application, two first-party helpers and uninstaller. Check the commit, source repository, actions run, version and filenames before approving. The Windows job checks the expected signer, WinTrust result, product metadata and SHA-256 timestamp imprint for each returned PE.
-2. Repack with those exact inner files, then submit and approve the standalone launcher and installer. Verify both, smoke-test and produce the `windows-verified` artifact. Pull requests and development branches cannot request production signatures through this workflow.
-3. For an Authenticode release, use that precise main artifact, repeat the clean Windows checks with it and run `scripts/authenticode.ps1 outer distribution` using PowerShell 7 with the expected subject configured. Never rebuild a signed executable between that step and publication. Run the [release procedure](../RELEASE.md) to create hashes, differential blocks, signed manifests and the draft. The publication workflow checks the publisher and time stamps again when enabled.
-4. Any rejected, missing or invalid required signature blocks promotion. Review certificate changes directly with the Foundation. Keep the existing Ed25519 release identity independent of Authenticode. Update README and release status on the first actually signed build.
+```powershell
+$env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
+npm ci
+npm --prefix frontend ci
+npm test
+npm run source
+npm run dist
+node scripts/packages.cjs
+pwsh -NoProfile -File scripts/simplysign.ps1
+pwsh -NoProfile -File scripts/verify-signed-build.ps1 distribution
+```
+
+Stop at any error. The script selects a Microsoft-signed SDK tool or accepts its explicit path with `-SignTool`. As described in the [Certum SignTool guide](https://www.files.certum.eu/documents/manual_pl/Podpisywanie_narzedziem_signtool_i_jarsign_Code_Signing_w_chmurze.pdf#page=12) and [Microsoft's reference](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool), `/sha1` selects the certificate by thumbprint. `/fd SHA256` sets the file digest and `/tr http://time.certum.pl/ /td SHA256` requests an RFC 3161 timestamp. Confirm the timestamp endpoint with Certum when activating.
+
+The script signs the application, both helpers and the uninstaller first. It verifies those four files, rebuilds both NSIS packages with a fresh runtime identity and signs both outer executables. The validator checks Windows trust, the exact subject and thumbprint, product name and version, the CMS signature, timestamp signature and the SHA-256 imprint of the Authenticode signature. It extracts the signed packages independently and compares the embedded application, helpers and app archive byte for byte. It also checks the installer's embedded uninstaller.
+
+Run the complete [release checks](../RELEASE.md) on the final signed files. Only then prepare the Ed25519 manifests. The local preparation and draft commands and the GitHub publish workflow reject unsigned builds. A failed signing run requires fresh unsigned inputs. Do not upload a partially signed set. If compromise is suspected, disable publishing, contact the provider to revoke the certificate, investigate affected builds and renew the pinned identity before resuming.

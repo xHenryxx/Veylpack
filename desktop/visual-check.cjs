@@ -48,6 +48,11 @@ module.exports=async function visualCheck(win,run,output){
    await run(query(selector(id))+'.dispatchEvent(new MouseEvent("mouseover",{bubbles:true}))');
    await wait('Array.from(document.querySelectorAll(".inspector-combat b"),b=>b.textContent).join(",")==='+JSON.stringify(expected),'ATK and DEF '+expected);
   }
+  for(const [id,style] of [[89631139,'italic'],[76922029,'normal']]){
+   await run(query(selector(id))+'.dispatchEvent(new MouseEvent("mouseover",{bubbles:true}))');
+   await wait('getComputedStyle(document.querySelector(".card-effect div")).fontStyle==="'+style+'"','monster text '+style);
+  }
+  report.flavour=true;
   report.stats=true;
   await find('.top-search');
   assert.equal(await run('document.activeElement.spellcheck'),false);
@@ -60,6 +65,16 @@ module.exports=async function visualCheck(win,run,output){
   report.typeToSearch=true;
   await run('document.querySelector(".rarity-reveal input:not(:checked)")?.click()');
   await sleep(550);
+  const firstCard=await rect('.card-cell img.card-hover');
+  mouse('mouseMove',firstCard.x+firstCard.width*.5,firstCard.y+firstCard.height*.35);
+  await wait('!!document.querySelector(".hover-badge-copy")','visible hover badge');
+  assert.equal(await run('getComputedStyle(document.querySelector(".hover-badge-layer")).pointerEvents'),'none');
+  assert.ok(await run('parseFloat(document.querySelector(".hover-badge-layer").style.clipPath.slice(6))<document.querySelector(".pool-scroll").getBoundingClientRect().top'));
+  assert.equal(await run('(()=>{document.querySelector(".pool-scroll").dispatchEvent(new WheelEvent("wheel",{bubbles:true,deltaY:-10}));return !document.querySelector(".hover-badge-layer")})()'),true);
+  await wait('!!document.querySelector(".hover-badge-layer")','restore badge at rest');
+  mouse('mouseMove',1,1);
+  await wait('!document.querySelector(".hover-badge-layer")','leave hovered card');
+  report.hoverBadges=true;
   await screen('deck');
   for(const [id] of prints.slice(0,3)){
    await open(selector(id));await sleep(360);
@@ -108,6 +123,11 @@ module.exports=async function visualCheck(win,run,output){
   await sleep(450);
   await run('document.querySelector(".coffee").scrollIntoView({block:"center"})');
   assert.ok((await rect('.coffee svg')).height>=40);
+  assert.ok(Math.abs((await rect('.fps-settings i')).right-(await rect('.total-data')).right)<1,'FPS alignment');
+  assert.ok((await rect('.coffee-note svg')).height>15);
+  assert.equal(await run('getComputedStyle(document.querySelector(".coffee")).backgroundRepeat'),'no-repeat');
+  assert.ok((await rect('.operation-row [role=group]')).right<=(await rect('.fps-settings')).left);
+  assert.equal(await run('Array.from(document.querySelectorAll(".operation-row [role=group]"),g=>g.scrollWidth<=g.clientWidth+1).every(Boolean)'),true);
   await capture('settings');
   assert.equal(await run('!!document.querySelector(".operation-row .fps-settings button")&&!document.querySelector(".fps-settings small")'),true);
   const box=await rect('button.coffee');
@@ -153,8 +173,14 @@ module.exports=async function visualCheck(win,run,output){
   await sleep(420);
   const galleryState=()=>run('(()=>{const page=document.querySelector(".rg-scroll");return [page.scrollTop,...Array.from(page.querySelectorAll(".rg-card img"),i=>i.src)]})()');
   const first=await galleryState();
-  await run('document.querySelectorAll(".app-tab")[1].click()');await sleep(540);
-  await run('document.querySelectorAll(".app-tab")[0].click()');await sleep(540);
+  for(const tab of [1,0]){
+   await run('document.querySelectorAll(".app-tab")['+tab+'].click()');
+   await sleep(110);
+   assert.equal(await run('!document.querySelector(".section-slider").getAnimations().some(a=>a.transitionProperty==="transform"&&a.playState==="running")||![...document.querySelectorAll(".app-scrollbar[data-page]")].some(b=>b.offsetHeight)'),true);
+   await sleep(430);
+   await wait('!document.querySelector(".app-scrollbars").hasAttribute("data-moving")','scrollbar recovery');
+  }
+  report.transitions=true;
   assert.deepEqual(await galleryState(),first);
   await run('document.querySelector(\'.rg-sample [aria-label="Info Ultra Rare"]\').click()');
   await wait('document.querySelector(".rg-product-info")','catalog');
@@ -176,6 +202,16 @@ module.exports=async function visualCheck(win,run,output){
   await wait('document.querySelector(".pool-thumbs .print-wrap img")?.naturalWidth>0','product print grid');
   assert.ok((await rect('.pool-thumbs .print-wrap')).width<120,'Oversize product print');
   await capture('product');
+  const thumb='.pool-thumbs .print-wrap img';
+  const big='getComputedStyle(document.querySelector(".pool-preview img")).transform';
+  const thumbRect=await rect(thumb);
+  mouse('mouseMove',thumbRect.x+thumbRect.width*.65,thumbRect.y+thumbRect.height*.5);
+  await sleep(80);
+  mouse('mouseMove',thumbRect.x+thumbRect.width*.2,thumbRect.y+thumbRect.height*.35);
+  await wait(big+'.startsWith("matrix3d")','product preview tilt');
+  mouse('mouseMove',1,1);
+  await wait(big+'==="none"','product preview reset');
+  report.productTilt=true;
   await run('document.activeElement.blur();const clip=new DataTransfer();clip.setData("text/plain","àè");document.body.dispatchEvent(new ClipboardEvent("paste",{clipboardData:clip,bubbles:true,cancelable:true}))');
   await wait('document.querySelector(".pack-pool-popover input").value==="àè"','nested paste');
   await close();

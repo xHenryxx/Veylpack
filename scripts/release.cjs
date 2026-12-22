@@ -6,7 +6,7 @@ const {version}=require('../package.json');
 const library=require('../desktop/content.json');
 const {blocks}=require('../desktop/installer.cjs');
 const repo='xHenryxx/Veylpack',tag='v'+version;
-const folder=path.resolve('distribution'),pub=path.join(folder,'public');
+const folder=require('./delivery.cjs'),pub=path.join(folder,'public');
 const read=f=>fs.readFileSync(f);
 const artifact=name=>path.join(name.startsWith('packages.')||name.endsWith('.vpk')?pub:folder,name);
 const bytes=name=>read(artifact(name));
@@ -92,6 +92,11 @@ function draft(){
  console.log(call('release','create',tag,'--repo',repo,'--title','Veylpack '+version,'--target',head,'--draft','--notes-file',artifact('notes.md'),...files.map(artifact)));
 }
 (async()=>{
+ if(['prepare','draft'].includes(process.argv[2])){
+  if(process.env.VEYLPACK_CANDIDATE==='1')throw Error('Local candidate only');
+  if(process.env.CERTUM_ENABLED!=='true')throw Error('Production signing disabled');
+  execFileSync('pwsh',['-NoProfile','-NonInteractive','-File',path.resolve('scripts/verify-signed-build.ps1'),folder],{stdio:'inherit'});
+ }
  switch(process.argv[2]){
  case 'prepare':return prepare();
  case 'draft':return draft();

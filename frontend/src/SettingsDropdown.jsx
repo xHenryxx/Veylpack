@@ -57,7 +57,16 @@ export default function SettingsDropdown({anchor,close}){
  <button className="settings-panel__close" onClick={close} aria-label={t('Chiudi impostazioni')}><Icon kind="close"/></button>
  <AppearanceSettings><LanguagePicker/></AppearanceSettings>
  <section className="prefs-management"><h3><Icon kind="file"/>{t('Gestione')}</h3>
- <OperatingProfile/>
+ <div className="management-head">
+  <OperatingProfile/>
+  <div className="coffee-note">
+   <span>{t('Ti piace Veylpack?')}</span>
+   <svg viewBox="0 0 32 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 9c16-4 30 9 18 15-8 4-9-5-3-5 8 0 10 11 4 18m-4-7 4 7 7-5"/>
+    <path d="M19 1v6m-3-3h6M5 17v4m-2-2h4" stroke="#ffe0a3" strokeWidth="1.4"/>
+   </svg>
+  </div>
+ </div>
  <div className="management-row"><div className="total-data"><Icon kind="database"/><span><b>{stats?formatBytes(stats.bytes):'…'}</b>{t('Dati totali Veylpack')}</span></div>
  <button className="coffee" onClick={()=>window.electronAPI.support()} title="Ko-fi · xHenryx">
  <svg viewBox="0 0 76 64" aria-hidden="true">

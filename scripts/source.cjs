@@ -16,7 +16,7 @@ function include(dir,pattern){
  }
 }
 for(const f of ['.gitignore','.gitattributes','YGOJSON-LICENSE.txt','desktop/release.pub','AGENTS.md',
- '.github/signpath/veylpack-inner.xml','.github/signpath/veylpack-outer.xml',
+ 'scripts/delivery.cjs','scripts/simplysign.ps1','scripts/verify-signed-build.ps1',
  'scripts/verify-catalog.cjs','.github/workflows/windows.yml','.github/workflows/publish.yml','.github/dependabot.yml','docs/PULL_RATES.md',
  'scripts/sign.cjs','scripts/sign.ps1','scripts/records.cjs','scripts/packages.cjs','scripts/collect.cjs','scripts/graphics.cjs',
  'scripts/compile.cjs','scripts/check-prints.cjs','scripts/skill.cjs','scripts/authenticode.ps1','docs/CODE_SIGNING.md','docs/PERFORMANCE.md',
@@ -34,12 +34,13 @@ include('frontend/src/foil',/\.(js|jsx|css|frag)$/);
 include('frontend/src/i18n',/\.(js|jsx|json)$/);
 include('frontend/src/banlist',/\.txt$/);
 include('frontend/public/packs_settings',/^(format_pack_settings|product_pull_rates)\.txt$/);
-include('tests',/^(banlist-dates|card-filters|core|identity|filters-v213|gallery-v226|gallery-v227|localization-v218|pack-collation|pack-rates|performance-v215|presentation|updates-v220|distribution|release|precompiled|experience)\.test\.cjs$/);
+include('tests',/^(banlist-dates|card-filters|core|identity|filters-v213|gallery-v226|gallery-v227|localization-v218|pack-collation|pack-rates|performance-v215|presentation|updates-v220|distribution|release|precompiled|experience|startup)\.test\.cjs$/);
 const output=zipSync(entries,{level:9,mtime:new Date(2026,0,1)});
 const unpacked=unzipSync(output);
 for(const [file,original] of Object.entries(entries)){
  if(!original.equals(unpacked[file]))throw Error('Archive mismatch: '+file);
 }
-fs.mkdirSync('distribution',{recursive:true});
-fs.writeFileSync('distribution/Veylpack_Source.zip',output);
+const delivery=require('./delivery.cjs');
+fs.mkdirSync(delivery,{recursive:true});
+fs.writeFileSync(path.join(delivery,'Veylpack_Source.zip'),output);
 console.log(Object.keys(entries).length+' checked source files, '+output.length+' bytes');
