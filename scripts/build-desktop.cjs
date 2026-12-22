@@ -9,6 +9,7 @@ const root=path.resolve(__dirname,'..');
 process.chdir(root);
 if(process.platform!=='win32')throw Error('Build on Windows x64.');
 const delivery=require('./delivery.cjs');
+const preview=process.env.VEYLPACK_CANDIDATE==='1';
 for(const dir of ['out',delivery])fs.mkdirSync(dir,{recursive:true});
 const run=(exe,args,env={})=>execFileSync(exe,args,{stdio:'inherit',windowsHide:true,env:{...process.env,...env}});
 const repack=process.argv.includes('--repack');
@@ -19,7 +20,7 @@ run(path.join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc
  ['/nologo','/target:exe','/optimize+','/out:'+path.resolve('out/Storage.exe'),attr,path.resolve('scripts/Storage.cs')]);
 run(path.join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc.exe'),
  ['/nologo','/target:winexe','/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll','/optimize+','/out:'+path.resolve('out/Update.exe'),attr,path.resolve('scripts/Update.cs')]);
-run(process.execPath,[path.resolve('node_modules/electron-builder/cli.js'),'--win','--dir','--x64']);
+run(process.execPath,[path.resolve('node_modules/electron-builder/cli.js'),'--win','--dir','--x64',...(preview?['--config.extraMetadata.veylpackChannel=preview']:[])]);
  }else{
  for(const name of ['Veylpack.exe','resources/Storage.exe','resources/Update.exe'])
   fs.copyFileSync(path.join('out/signed-inner',name),path.join('out/win-unpacked',name));
@@ -32,6 +33,7 @@ async function build(){
  const nsis=await getMakeNsisPath(null);
  for(const setup of [false,true]){
   const args=['/V2','/INPUTCHARSET','UTF8','/DVERSION='+version,'/DDELIVERY='+delivery,'/DIDENTITY='+identity];
+  if(preview)args.push('/DPREVIEW');
   if(setup){
    args.push('/DSETUP');
    if(!repack){

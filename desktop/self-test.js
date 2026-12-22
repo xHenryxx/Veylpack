@@ -83,6 +83,10 @@ module.exports=async function selfTest(win,started,transfer) {
     await run(`document.querySelectorAll('.app-tab')[0].click()`);await sleep(400);
     await run(`{const tile=[...document.querySelectorAll('.pack-product-tile')].find(e=>e.querySelector('.pack-caption')?.textContent==='Legend of Blue Eyes White Dragon'&&e.querySelector('.pack-counter-input'));if(!tile)throw Error('Missing core set');tile.querySelector('.pack-counter-input').parentElement.querySelectorAll('button')[1].click();}`);await sleep(100);
     await run(`[...document.querySelectorAll('.packs-open-btn')].find(b=>b.textContent.startsWith('Open')).click()`);await until(()=>run(`window.electronAPI.readSession().then(s=>(s?.cards?.length||0)>=${before+9})`),'pack opening');
+    await until(()=>run(`!!document.querySelector('.opening-stage[data-backend],.opening-results')`),'opening stage');
+    await run(`document.querySelector('.opening-skip')?.click()`);
+    await until(()=>run(`document.querySelectorAll('.reveal-card').length===9`),'opening results');
+    await run(`document.querySelector('.opening-done').click()`);
     const after=await run(`window.electronAPI.readSession().then(s=>s?.cards?.length||0)`);if(after-before!==9)throw Error('Expected nine opened cards');
     await until(()=>run(`Array.from(document.querySelectorAll('.card-grid img')).filter(i=>i.complete&&i.naturalWidth>0).length>=9`),'grid images');
     const images=await run(`Array.from(document.querySelectorAll('.card-grid img')).filter(i=>i.complete&&i.naturalWidth>0).length`);
@@ -136,8 +140,26 @@ module.exports=async function selfTest(win,started,transfer) {
       await fs.writeFile(path.join(output,'localized.png'),(await win.webContents.capturePage()).toPNG());
       await run('window.electronAPI.languageActivate("en")');
     }
+    let openingMaterials=[];
+    if(!publicTest&&process.env.VEYLPACK_OPENING_TEST){
+      const expected=JSON.parse(process.env.VEYLPACK_OPENING_TEST);
+      await run('document.querySelectorAll(".app-tab")[0].click()');await sleep(550);
+      await run(`[...document.querySelectorAll('.pack-product-tile')].find(t=>t.querySelector('.pack-caption').textContent==='Structure Deck: Studio').click()`);
+      await until(()=>run(`document.querySelector('.open-count')?.textContent==='1'`),'selection badge');
+      await run(`document.querySelector('.pack-collect').click()`);
+      await until(()=>run(`!!document.querySelector('.opening-stage[data-backend],.opening-results')`),'3D carton');
+      await run(`document.querySelector('.opening-speed')?.click()`);
+      await until(()=>run(`!!document.querySelector('.opening-results')`),'fixed result');
+      for(const size of [10,expected.length-10]){
+       await until(()=>run(`document.querySelectorAll('.reveal-card').length===${size} && [...document.querySelectorAll('.reveal-card img')].every(i=>i.naturalWidth>0) && [...document.querySelectorAll('.reveal-card canvas')].every(c=>c.dataset.backend)`),'animated opening prints');
+       openingMaterials.push(...await run(`[...document.querySelectorAll('.reveal-card canvas')].map(c=>c.dataset.material)`));
+       if(size===10)await run(`document.querySelector('.opening-step button:last-child').click()`);
+      }
+      for(const name of expected.slice(0,14))if(!openingMaterials.includes(name))throw Error('Missing opening material '+name+' '+JSON.stringify(openingMaterials));
+      await run(`document.querySelector('.reveal-card').click()`);await until(()=>run(`!!document.querySelector('.rg-turn')`),'inspect result');
+    }
     if(publicTest&&!before&&!edison)visual=await require('./visual-check.cjs')(win,run,output);
-    await fs.writeFile(path.join(output,'result.json'),JSON.stringify({mode,visual,artwork:artwork.length,material,library,bytes:storage.bytes,allocated:storage.allocated,portable:storage.portable,localization,edison,packaged:app.isPackaged,startupMs,before,after,openedNine:after-before===9,images,offline:true,errors},null,2));
+    await fs.writeFile(path.join(output,'result.json'),JSON.stringify({mode,visual,openingMaterials,artwork:artwork.length,material,library,bytes:storage.bytes,allocated:storage.allocated,portable:storage.portable,localization,edison,packaged:app.isPackaged,startupMs,before,after,openedNine:after-before===9,images,offline:true,errors},null,2));
     await sleep(500);
   } catch(e) {await fs.writeFile(path.join(output,'grid.json'),JSON.stringify({errors,grid:await run(`[...document.querySelectorAll('.card-grid img')].map(i=>[i.src,i.naturalWidth])`)}));await fs.writeFile(path.join(output,'error.txt'),e.stack);await fs.writeFile(path.join(output,'error-ui.txt'),await run(`document.body.innerText`).catch(()=>''));app.exit(1);return;}
   app.exit();

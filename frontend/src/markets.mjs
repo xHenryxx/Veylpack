@@ -74,6 +74,11 @@ export function enrich(db,extra){
    db.productsByName.set(key,p);db.products.push(p);
   }
   const product=db.productsByName.get(key);
+  // Keep the high-resolution local packaging separate from the catalog thumbnail.
+  const keyArt=extra.covers?.[x.format+':'+x.name];
+  if(keyArt)product.packArt=keyArt;
+  product.packSize=x.prints.length;
+  if(x.cover)product.packHint=x.cover.split('/').pop();
   if(product.catalogOnly&&!existing.length&&rows.length<x.prints.length)product.coverage=rows.length+'/'+x.prints.length;
   if(x.format!=='TCG'||!product.set_image){
    product.cover=extra.covers?.[x.format+':'+x.name];

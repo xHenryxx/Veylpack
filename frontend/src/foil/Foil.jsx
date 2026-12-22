@@ -120,6 +120,11 @@ function recover(renderer,error){
 }
 function bind(renderer){
  const deliver=async data=>{
+  if(data.stage){
+   const listener=studioRequests.get(data.stage);
+   if(listener)listener(data);else data.bitmap?.close();
+   return;
+  }
   if(data.device){
    document.documentElement.dataset.renderer=data.device;
    document.documentElement.dataset.textureBudget=String(data.budget);
@@ -170,6 +175,29 @@ function bind(renderer){
 }
 function ensureWorker(){
  if(!worker){worker=startRenderer();bind(worker);}
+}
+// Share the foil worker, command queue and animation clock with the 3D stage.
+// At most one frame may be outstanding. Late bitmaps are closed after a skip.
+const studioRequests=new Map();
+let stageTick=null;
+export function animateStage(update){
+ stageTick=update;startClock();
+ return ()=>{if(stageTick===update)stageTick=null;};
+}
+export function openingCommand(op,payload={},timeout=3500){
+ ensureWorker();
+ const renderer=worker,id=++seq;
+ if(op==='release'){renderer.postMessage({stage:{op}});return;}
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{studioRequests.delete(id);reject(Error('Opening renderer timeout'));},timeout);
+  studioRequests.set(id,data=>{
+   clearTimeout(timer);studioRequests.delete(id);
+   if(data.error)reject(Error(data.error));else resolve(data.bitmap);
+  });
+  atlas.then(()=>{
+   if(renderer===worker&&studioRequests.has(id))renderer.postMessage({stage:{...payload,op,id}});
+  });
+ });
 }
 if(window.electronAPI?.foilAtlas)requestIdleCallback(()=>{
  if(!document.hidden&&quality()!=='off')ensureWorker();
@@ -329,7 +357,7 @@ function lighting(t){
 }
 // Portal changes, not animation frames, invalidate overlay lookup.
 let overlay,dirty=true;
-const layers='.rg-view,.pack-pool-popover,.rg-catalog';
+const layers='.rg-view,.pack-pool-popover,.rg-catalog,.opening-room';
 new MutationObserver(records=>{
  if(dirty)return;
  for(const r of records)for(const n of [...r.addedNodes,...r.removedNodes]){
@@ -338,7 +366,7 @@ new MutationObserver(records=>{
 }).observe(document.body,{childList:true,subtree:true});
 function activeOverlay(){
  if(dirty){
-  overlay=document.querySelector('.rg-view')||document.querySelector('.pack-pool-popover')||document.querySelector('.rg-catalog');
+  overlay=document.querySelector('.rg-view')||document.querySelector('.opening-room')||document.querySelector('.pack-pool-popover')||document.querySelector('.rg-catalog');
   dirty=false;
  }
  return overlay;
@@ -346,7 +374,7 @@ function activeOverlay(){
 let clock=0,lastTick=performance.now();
 document.addEventListener('visibilitychange',()=>{lastTick=performance.now()});
 let raf;
-function startClock(){if(!raf&&visible.size&&!document.hidden)raf=requestAnimationFrame(tick);}
+function startClock(){if(!raf&&(visible.size||stageTick)&&!document.hidden)raf=requestAnimationFrame(tick);}
 document.addEventListener('visibilitychange',startClock);
 window.addEventListener('focus',startClock);
 window.addEventListener('appearance',startClock);
@@ -355,7 +383,9 @@ function tick(now){
  raf=null;
  const dt=Math.max(0,Math.min(60,now-lastTick));
  lastTick=now;
- if(document.hidden||!document.hasFocus()||quality()==='off'||reduce.matches)return;
+ if(document.hidden)return;
+ if(stageTick){stageTick(now);startClock();}
+ if(!document.hasFocus()||quality()==='off'||reduce.matches)return;
  clock+=dt/1000;
  const overlay=activeOverlay();
  // While scrolling, reserve time for newly visible textures and Chromium's

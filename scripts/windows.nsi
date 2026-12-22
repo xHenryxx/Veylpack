@@ -8,14 +8,19 @@ Var Updating
 !ifdef SETUP
 !include "MUI2.nsh"
 !endif
-!define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Veylpack"
-Name "Veylpack"
+!ifdef PREVIEW
+ !define BRAND "Veylpack Preview"
+!else
+ !define BRAND "Veylpack"
+!endif
+!define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${BRAND}"
+Name "${BRAND}"
 Icon "..\assets\icon.ico"
 !define MUI_ICON "..\assets\icon.ico"
 !define MUI_UNICON "..\assets\icon.ico"
-BrandingText "Veylpack ${VERSION}"
+BrandingText "${BRAND} ${VERSION}"
 SetCompressor zlib
-InstallDir "$LOCALAPPDATA\Veylpack"
+InstallDir "$LOCALAPPDATA\${BRAND}"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Veylpack"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
@@ -58,7 +63,7 @@ Section
  WriteUninstaller "$EXEDIR\Uninstall.exe"
 !else
  SetShellVarContext current
- StrCpy $INSTDIR "$LOCALAPPDATA\Veylpack"
+ StrCpy $INSTDIR "$LOCALAPPDATA\${BRAND}"
  System::Call 'kernel32::CreateMutexW(p 0,i 0,w "Local\VeylpackExtract") p .r0 ?e'
  Pop $1
  ${If} $1 == 183
@@ -123,9 +128,9 @@ Section
   File "..\out\Uninstall.exe"
  !endif
  SetOutPath "$INSTDIR\app"
- CreateShortcut "$DESKTOP\Veylpack.lnk" "$INSTDIR\app\Veylpack.exe"
- CreateShortcut "$SMPROGRAMS\Veylpack.lnk" "$INSTDIR\app\Veylpack.exe"
- WriteRegStr HKCU "${UNKEY}" "DisplayName" "Veylpack"
+ CreateShortcut "$DESKTOP\${BRAND}.lnk" "$INSTDIR\app\Veylpack.exe"
+ CreateShortcut "$SMPROGRAMS\${BRAND}.lnk" "$INSTDIR\app\Veylpack.exe"
+ WriteRegStr HKCU "${UNKEY}" "DisplayName" "${BRAND}"
  WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\app\Veylpack.exe"
  WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
  WriteRegStr HKCU "${UNKEY}" "Publisher" "xHenryx"
@@ -144,7 +149,7 @@ SectionEnd
 !ifdef CAPTURE
 Section "Uninstall"
  SetShellVarContext current
- StrCpy $INSTDIR "$LOCALAPPDATA\Veylpack"
+ StrCpy $INSTDIR "$LOCALAPPDATA\${BRAND}"
  SetOutPath "$TEMP"
  IfFileExists "$INSTDIR\app\.veylpack-runtime" 0 cleanup
  ClearErrors
@@ -156,8 +161,8 @@ Section "Uninstall"
  cleanup:
  !insertmacro CleanManaged ".previous"
  !insertmacro CleanManaged ".staging"
- Delete "$DESKTOP\Veylpack.lnk"
- Delete "$SMPROGRAMS\Veylpack.lnk"
+ Delete "$DESKTOP\${BRAND}.lnk"
+ Delete "$SMPROGRAMS\${BRAND}.lnk"
  DeleteRegKey HKCU "${UNKEY}"
  MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "Permanently delete your collection, saved session, preferences, downloads and all local Veylpack data? Choose No to keep them." /SD IDNO IDNO keep
  RMDir /r "$INSTDIR\profile"

@@ -13,9 +13,11 @@
 
 ![The Rarity Gallery with foil effects, rarity filters and pull chances](docs/gallery.jpg)
 
-## 4.1.1 preview
+## 4.2.0 preview
 
-The download above still points to the stable release. The development build handles updates on the loading screen before opening a collection. In PACKS, moving over a print tilts its large preview. DECK keeps hover badges visible over the toolbar while stationary and uses italics for Normal Monster flavour text. [See the changelog](CHANGELOG.md).
+This branch adds a 3D opening table to PACKS. Select one or more products, watch the red badge and choose Open. Tear through packs, lift a tin lid or unfold a deck, then inspect each pull with the existing foil viewer. Speed and Skip only control playback. [Try examples and read about packaging](docs/OPENING.md).
+
+The download above still points to the stable release. A local candidate installs as **Veylpack Preview** with a separate collection and library. [See the changelog](CHANGELOG.md).
 
 ## Get started
 
@@ -44,7 +46,7 @@ Veylpack is an independent fan project by [xHenryx](https://github.com/xHenryxx)
 
 ## Code signing policy
 
-Certum SimplySign integration is staged and disabled pending approval and certificate issuance. The 4.1.1 candidate is unsigned and has not been published. The app checks Ed25519 signatures on releases and catalog updates. [xHenryx](https://github.com/xHenryxx) maintains the project, reviews contributions and approves production builds. See the [signing procedure](docs/CODE_SIGNING.md) and [privacy policy](#privacy).
+Certum SimplySign integration is staged and disabled pending approval and certificate issuance. The 4.2.0 candidate is unsigned and has not been released. The app checks Ed25519 signatures on releases and catalog updates. [xHenryx](https://github.com/xHenryxx) maintains the project, reviews contributions and approves production builds. See the [signing procedure](docs/CODE_SIGNING.md) and [privacy policy](#privacy).
 
 ## Privacy
 

@@ -6,13 +6,15 @@ A free, multilingual Windows desktop app for exploring Yu-Gi-Oh! releases, openi
 
 ## Windows x64
 
+For the 4.2 candidate, use the separate **Veylpack Preview** shortcut. The following download and installation paths apply to stable releases.
+
 Run **Veylpack_Setup.exe** for a per-user installation with a Desktop shortcut. **Veylpack.exe** is the portable launcher. It extracts the same application once to `%LOCALAPPDATA%\Veylpack\app`. Both versions share one profile on the current PC. Close Veylpack before upgrading.
 
 [Download the Windows installer](https://github.com/xHenryxx/Veylpack/releases/latest/download/Veylpack_Setup.exe) or [browse releases](https://github.com/xHenryxx/Veylpack/releases). See our [Code signing policy](CODE_SIGNING.md) for the status of Certum signing. The standalone launcher shares its runtime and user profile with the installer.
 
 Both include the original graphics and typography, the interface in five languages and a signed catalog index. No extra fonts or personal kit are required. Leave the app online for the first transfer. In 4.1, precompiled English prints and product resources total about 5.76 GB, including the shared artwork. Allow extra space for the application, the update baseline and the catalog. A visible card can load before its archive finishes. Transfers resume after interruption. Once downloaded, cards, pack simulation, language packs and the deck editor work offline.
 
-Select TCG, OCG or MD above the product list. Only products with available packaging images appear in PACKS. Checklists without covers remain searchable in the Rarity Gallery. [How simulated draws work](PULL_RATES.md).
+Select TCG, OCG or MD above the product list. The 4.2 preview also shows products with a playable checklist and missing cover art. Choose Open to start. Speed cycles through 1×, 2× and 4×. Skip takes you to the actual results. Use the arrows to browse or select a card to inspect it. [Opening controls and preview installation](OPENING.md). [How simulated draws work](PULL_RATES.md).
 
 Right-click a card in the collection, the large preview, Main Deck or Extra Deck to inspect it. Drag the print to see the back. Release to reset the angle, then press Esc or click outside to close. The preview shows ? for unknown combat values and 0 for zero.
 

@@ -11,7 +11,10 @@ const gpuPreference=require('./desktop/gpu.cjs').configure(app);
 if(process.env.VEYLPACK_SOFTWARE_RASTER==='1')app.commandLine.appendSwitch('disable-gpu-rasterization');
 const {chooseProfile,maintain,cleanCache,previousBuilds} = require('./desktop/profile.cjs');
 const local = process.env.LOCALAPPDATA || app.getPath('appData');
-const customProfile = process.env.YGO_PROFILE;
+// Preview installers must never migrate, update or uninstall a stable profile.
+const preview=app.isPackaged&&require('./package.json').veylpackChannel==='preview';
+const customProfile=process.env.YGO_PROFILE||(preview?path.join(local,'Veylpack Preview','profile'):undefined);
+if(preview&&customProfile)fs.mkdirSync(customProfile,{recursive:true});
 let profile;
 try {
   profile = customProfile || chooseProfile(local);
@@ -151,7 +154,7 @@ function createWindow() {
     minHeight: 400,
     show: false,
     opacity: process.env.YGO_TEST ? 1 : 0,
-    title: 'Veylpack',
+    title: preview?'Veylpack Preview':'Veylpack',
     autoHideMenuBar: true,
     backgroundColor: '#17172a',
     webPreferences: {
@@ -523,6 +526,20 @@ onCatalog('language-remove',(_e,code)=>languages.remove(code));
 onCatalog('language-cancel',(_e,code)=>languages.cancel(code));
 
 // Only existing card assets are exposed, never an arbitrary renderer path.
+ipcMain.handle('opening-surface',async(_event,src)=>{
+ if(typeof src!=='string'||src.length>200)return null;
+ let file;
+ if(src==='ygo-data://media/back.webp')file=mediaPath('back.webp');
+ else {
+  const match=/^ygo-data:\/\/(?:(covers)\/([a-f0-9]{20}\.webp)|(products)\/([\w.-]+\.jpg))$/.exec(src);
+  if(!match)return null;
+  await catalogReady.promise;
+  const type=match[1]||match[3],name=match[2]||match[4];
+  file=resolveDataFile(type,name)||await dataCache?.lookup?.(type+'/'+name);
+ }
+ if(!file||!fs.existsSync(file)||(await fsp.stat(file)).size>8*1024*1024)return null;
+ return fsp.readFile(file);
+});
 ipcMain.handle('foil-atlas',async()=>{
  const file=mediaPath('marks.png');
  if((await fsp.stat(file)).size>8*1024*1024)throw Error('Oversized material atlas');

@@ -1,3 +1,6 @@
+import Opening from './opening/Opening';
+import {planOpening,packageFor} from './opening/plan.mjs';
+import {useFlights} from './opening/transfer';
 import {printMotion} from './foil/Foil';
 import PrintGrid from './PrintGrid';
 import {printKey,copies} from './printings.mjs';
@@ -118,6 +121,27 @@ const imageForInfo=(card,open,hover,fixed)=><span className="print-wrap" key={pr
 
 const imageId=pack=>pack.cover?pack.cover+'.webp':pack.set_code+'.jpg';
 
+// A quantity change must not rebuild thousands of unrelated product tiles.
+const ProductTile=React.memo(function ProductTile({pack,amount,available,tileRefs,changePackAmount,openInfoPopover,setFailedImages}){
+ const image=getLocalProductImage(pack);
+ return (
+          <div ref={(el) => {if (el) tileRefs.current.set(pack.set_name, el);else tileRefs.current.delete(pack.set_name);}} data-date={pack.tcg_date} className="pack-product-tile" data-image-ready={!image||!available?"true":undefined} style={styles.productTile}
+          onClick={(e) => {if(e.target.closest('button,input,.pack-pool-popover'))return;changePackAmount(pack.set_name, amount, amount + 1);}}
+          onContextMenu={(e) => {if(e.target.closest('button,input,.pack-pool-popover'))return;e.preventDefault();changePackAmount(pack.set_name, amount, amount - 1);}}>
+                  <button className="pack-info-btn" style={styles.infoButton} onClick={(e) => openInfoPopover(e, pack)}>i</button>
+                   {(!image||!available)?<div className="missing-cover opening-cover">{pack.format||'TCG'}<small>{pack.set_code?.length<12?pack.set_code:'VEYLPACK'}</small></div>:<img className="pack-product-image"  onLoad={(e) => {e.currentTarget.parentElement.dataset.imageReady = "true";}} src={image} alt={pack.set_name} loading="lazy" decoding="async" style={styles.packImage} onError={() => setFailedImages(prev=>prev.has(pack.set_code)?prev:new Set([...prev,pack.set_code]))} />}
+                  <div className="pack-caption" style={styles.packCaption}>{pack.set_name}</div>
+                  <div className="pack-counter" style={styles.counter}>
+                    <button style={styles.counterButton} onClick={() => changePackAmount(pack.set_name, amount, amount - 1)}>-</button>
+                    <input className="pack-counter-input" type="number" min="0" value={amount} onChange={(e) => changePackAmount(pack.set_name, amount, Number(e.target.value || 0))} />
+                    <button style={styles.counterButton} onClick={() => changePackAmount(pack.set_name, amount, amount + 1)}>+</button>
+                  </div>
+
+
+                </div>
+ );
+});
+
 export default function PackSimulator({
   onOpenPacks,
   setPage,
@@ -127,6 +151,7 @@ export default function PackSimulator({
   offlineDb:fullDb = null,markets
 }) {
   const [view,open]=useState(null);
+  const [batch,present]=useState(null);
   const [packs, setPacks] = useState([]);
   const offlineDb=useMemo(()=>scope(fullDb,markets),[fullDb,markets]);
   const {revision}=useLanguage();
@@ -254,19 +279,21 @@ export default function PackSimulator({
     return ()=>{cancelIdleCallback(handle);cancel?.()};
   },[activePage,packs,offlineDb,search,productProfiles,gallery]);
 
-  const visiblePacks=useMemo(()=>packs.filter(pack=>getLocalProductImage(pack)&&!failedImages.has(pack.set_code)&&(!window.electronAPI?.productImages||available?.has(imageId(pack)))),[packs,available,failedImages]);
+  // Missing packaging never disables a catalog entry with actual prints.
+  const visiblePacks=window.electronAPI?.productImages&&!available?[]:packs;
+  const repeatSelection=repeatOnly?lastSelection:null;
   const filteredPacks = useMemo(() => {
     const query = packSearch.trim().toLowerCase();
     return visiblePacks.filter((pack) => {
       
       
-      if (repeatOnly) return Number(lastSelection[pack.set_name] || 0) > 0;
+      if (repeatSelection) return Number(repeatSelection[pack.set_name] || 0) > 0;
       const matchesSearch=!query||keywords(pack).includes(query);
       if (!matchesSearch) return false;
       if (!selectedFormat) return true;
       return selectedFormat.normalizedProductNames.has(normalizeName(pack.set_name));
     });
-  }, [visiblePacks, packSearch, selectedFormat, repeatOnly, lastSelection, offlineDb, search]);
+  }, [visiblePacks, packSearch, selectedFormat, repeatSelection, offlineDb, search]);
 
   const grouped = useMemo(() => {
     return [...filteredPacks].sort((a, b) => (yearOrder === "asc" ? 1 : -1) * (a.tcg_date||'').localeCompare(b.tcg_date||'') || a.set_name.localeCompare(b.set_name)).reduce((acc, pack) => {
@@ -289,11 +316,11 @@ export default function PackSimulator({
   };
 
   const tileRefs = useRef(new Map());
-  const changePackAmount = (setName, amount) => {
-    const before = selected[setName] || 0;const after = Number.isFinite(amount) ? Math.min(10000, Math.max(0, Math.floor(amount))) : 0;
+  const changePackAmount = React.useCallback((setName,before,amount) => {
+    const after = Number.isFinite(amount) ? Math.min(10000, Math.max(0, Math.floor(amount))) : 0;
     if (before !== after) tileRefs.current.get(setName)?.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: after > before ? 'translateY(-3px) scale(1.025)' : 'scale(.975)', filter: after > before ? 'brightness(1.3)' : 'brightness(.8)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
     setSelected((prev) => ({ ...prev, [setName]: Number.isFinite(amount) ? Math.min(10000, Math.max(0, Math.floor(amount))) : 0 }));
-  };
+  },[]);
 
   const increaseVisiblePacks = () => {
     setRepeatOnly(false);
@@ -330,7 +357,7 @@ export default function PackSimulator({
   const collapseAllYears = () => setCollapsedYears(Object.fromEntries(years.map((y) => [y, true])));
   const expandAllYears = () => setCollapsedYears(Object.fromEntries(years.map((y) => [y, false])));
 
-  const openInfoPopover = (event, pack) => {
+  const openInfoPopover = React.useCallback((event, pack) => {
     event.preventDefault();
     event.stopPropagation();
 
@@ -354,7 +381,7 @@ export default function PackSimulator({
     null :
     { ...pack, popoverSide, nested }
     );
-  };
+  },[]);
 
   const getCardsForSet = async (setName) => {
     const key = normalizeName(setName);
@@ -365,24 +392,24 @@ export default function PackSimulator({
   };
 
   const openPacks = async () => {
-    if (loading) return;
+    if (loading||batch) return;
     const chosenPacks = eligible;
     if (!chosenPacks.length||gallery) return;
     if (!offlineDb?.cards?.length || !offlineDb?.products?.length) return alert("Database offline mancante. Apri Impostazioni > Update prima di aprire pacchetti.");
 
     setLastSelection(Object.fromEntries(chosenPacks));
     setLoading(true);
-    setProgress(1);
-    // Yield to the UI without depending on a visible animation frame.
-    await new Promise((resolve) => setTimeout(resolve, 16));
+    setProgress(0);
 
-    let allCards = [];
+    const allCards=[],records=[];
+    let yielded=performance.now();
     let completed = 0;
     const total = chosenPacks.reduce((sum, [, amount]) => sum + amount, 0);
 
+    const products=new Map(packs.map(p=>[normalizeName(p.set_name),p]));
     for (const [setName, amount] of chosenPacks) {
       try {
-        const packInfo = packs.find((p) => normalizeName(p.set_name) === normalizeName(setName));
+        const packInfo = products.get(normalizeName(setName));
         const realSetName = packInfo?.set_name || setName;
         const cards = await getCardsForSet(realSetName);
         const profile = productProfile(packInfo,productProfiles);
@@ -390,13 +417,21 @@ export default function PackSimulator({
         const fixed=fixedProduct&&openFixedProduct(cards,realSetName);
         const groups=!fixed&&buildPoolByRarity(cards,realSetName);
         const model=!fixed&&resolvePackModel(groups,profile,realSetName);
+        const thumb=tileRefs.current.get(realSetName)?.querySelector('img.pack-product-image');
+        const art=packInfo.packArt&&available?.has(packInfo.packArt+'.webp')?'ygo-data://covers/'+packInfo.packArt+'.webp':null;
+        const spec=packageFor(packInfo,profile,thumb?.naturalWidth/thumb?.naturalHeight);
+        const cover=available?.has(imageId(packInfo))?getLocalProductImage(packInfo):null;
+        const row={product:packInfo,spec,cover,art,ends:[],first:allCards.length};
+        records.push(row);
         for (let i = 0; i < amount; i += 1) {
           const openedCards=fixed||samplePack(groups,model);
           allCards.push(...openedCards.map(convertPulledCard));
+          if(openedCards.length)row.ends.push(allCards.length);
           completed++;
-          if (completed % 25 === 0 || completed === total) {
+          if (performance.now()-yielded>=7 && completed<total) {
             setProgress(Math.round(completed / total * 100));
             await new Promise((resolve) => setTimeout(resolve, 0));
+            yielded=performance.now();
           }
         }
       } catch (err) {
@@ -404,20 +439,21 @@ export default function PackSimulator({
       }
     }
 
-    setProgress(100);
-    setTimeout(() => {
-      setLoading(false);
-      setSelected({});
-      setRepeatOnly(false);
-      onOpenPacks(allCards);
-      setPage?.("main");
-    }, 350);
+    setLoading(false);
+    if(!allCards.length)return;
+    const plan=planOpening(records);
+    // Commit once, before playback. Skipping and reviewing never resample.
+    setSelected({});
+    setRepeatOnly(false);
+    onOpenPacks(allCards);
+    present({cards:allCards,plan});
   };
 
   const allowed=useMemo(()=>new Set(visiblePacks.map(p=>normalizeName(p.set_name))),[visiblePacks]);
   const eligible=Object.entries(selected).filter(([name,n])=>n>0&&allowed.has(normalizeName(name)));
   const totalSelected=eligible.reduce((a,[,n])=>a+n,0);
 
+  const openButton=useFlights(selected,tileRefs,totalSelected,activePage==='packs'&&!gallery&&!batch&&!loading);
   const handlePageScroll = () => {
     setIsScrolling(true);
     if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
@@ -433,25 +469,14 @@ export default function PackSimulator({
           {!collapsedYears[year] &&
         <div className="packs-grid" style={styles.grid}>
               {grouped[year].map((pack) =>
-          <div key={pack.set_name} ref={(el) => {if (el) tileRefs.current.set(pack.set_name, el);else tileRefs.current.delete(pack.set_name);}} data-date={pack.tcg_date} className="pack-product-tile" data-image-ready={!getLocalProductImage(pack)||failedImages.has(pack.set_code)?"true":undefined} style={styles.productTile}
-          onClick={(e) => {if(e.target.closest('button,input,.pack-pool-popover'))return;changePackAmount(pack.set_name, (selected[pack.set_name] || 0) + 1);}}
-          onContextMenu={(e) => {if(e.target.closest('button,input,.pack-pool-popover'))return;e.preventDefault();changePackAmount(pack.set_name, (selected[pack.set_name] || 0) - 1);}}>
-                  <button className="pack-info-btn" style={styles.infoButton} onClick={(e) => openInfoPopover(e, pack)}>i</button>
-                   {(!getLocalProductImage(pack)||failedImages.has(pack.set_code))?<div className="missing-cover">{pack.format||'TCG'}<small>{t('Non disponibile')}</small></div>:<img className="pack-product-image"  onLoad={(e) => {e.currentTarget.parentElement.dataset.imageReady = "true";}} src={getLocalProductImage(pack)} alt={pack.set_name} loading="lazy" decoding="async" style={styles.packImage} onError={() => setFailedImages(prev=>prev.has(pack.set_code)?prev:new Set([...prev,pack.set_code]))} />}
-                  <div className="pack-caption" style={styles.packCaption}>{pack.set_name}</div>
-                  <div className="pack-counter" style={styles.counter}>
-                    <button style={styles.counterButton} onClick={() => changePackAmount(pack.set_name, (selected[pack.set_name] || 0) - 1)}>-</button>
-                    <input className="pack-counter-input" type="number" min="0" value={selected[pack.set_name] || 0} onChange={(e) => changePackAmount(pack.set_name, Number(e.target.value || 0))} />
-                    <button style={styles.counterButton} onClick={() => changePackAmount(pack.set_name, (selected[pack.set_name] || 0) + 1)}>+</button>
-                  </div>
-
-
-                </div>
+          <ProductTile key={pack.set_name} pack={pack} amount={selected[pack.set_name]||0} revision={revision}
+           tileRefs={tileRefs} available={!failedImages.has(pack.set_code)&&(!window.electronAPI?.productImages||available?.has(imageId(pack)))}
+           changePackAmount={changePackAmount} openInfoPopover={openInfoPopover} setFailedImages={setFailedImages}/>
           )}
             </div>
         }
         </div>
-      ),[years,grouped,collapsedYears,selected,failedImages,revision]);
+      ),[years,grouped,collapsedYears,selected,failedImages,available,revision,changePackAmount,openInfoPopover]);
   const [infoSearch,searchInfo]=useState('');
   const q=infoSearch.trim().toLocaleLowerCase(locale());
   const {allGroups,fixed,infoRates}=useMemo(()=>{
@@ -473,10 +498,11 @@ export default function PackSimulator({
 
   return (
     <>
+    {batch&&<Opening batch={batch} close={deck=>{present(null);if(deck)setPage?.('main');}}/>}
     {view&&<Viewer card={view} close={()=>open(null)}/>}
     {gallery&&<Gallery productInfo={openInfoPopover} nested={infoPack?.nested?()=>setInfoPack(null):null} db={offlineDb} profiles={productProfiles} buildPool={buildPoolByRarity} query={raritySearch} open={open} view={view}/>}
     <div inert={gallery?true:undefined} aria-hidden={gallery} className={`pack-simulator-page ${isScrolling ? "is-scrolling" : ""}`} style={styles.page} onScroll={handlePageScroll}>
-      {loading && createPortal(
+      {loading && progress>0 && createPortal(
         <div className="packs-loading-overlay" style={styles.loadingOverlay}>
           <div style={styles.loaderBox}>
             <div style={styles.loaderCircle}>{progress}%</div>
@@ -496,7 +522,10 @@ export default function PackSimulator({
         </div>
         <div className="packs-actions-right" style={styles.actionsRight}>
           <button className="packs-open-btn" style={styles.openButton} onClick={replayLastSelection} disabled={!Object.keys(lastSelection).length}>{t("Ripeti Apertura")}</button>
-          <button className={`packs-open-btn ${totalSelected > 0 ? "is-ready" : ""}`} style={styles.openButton} disabled={!totalSelected||loading} onClick={openPacks}>{t("Apri")}{totalSelected > 0 ? `(${totalSelected})` : ""}</button>
+          <button ref={openButton} className={`packs-open-btn pack-collect ${totalSelected>0?'is-ready':''}`} style={styles.openButton}
+            disabled={!totalSelected||loading||!!batch} onClick={openPacks} aria-label={t('Apri')+' · '+totalSelected}>
+            {t('Apri')}{totalSelected>0&&<b className="open-count" aria-live="polite" style={{'--digits':String(totalSelected).length}}>{totalSelected}</b>}
+          </button>
         </div>
       </div>
 

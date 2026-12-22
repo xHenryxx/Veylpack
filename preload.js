@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
+  openingSurface:src=>ipcRenderer.invoke('opening-surface',src),
   foilAtlas:()=>ipcRenderer.invoke('foil-atlas'),
   foilSource:url=>ipcRenderer.invoke('foil-source',url),
   hardwareInfo:()=>ipcRenderer.invoke('hardware-info'),

@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.2.0 (opening preview, unreleased)
+
+* PACKS now collects product artwork into the Open button. A red badge shows the exact selection, including bulk changes.
+* The opening table uses the foil renderer's WebGL2 worker. Pouches, counter displays, cartons, tins, cases, trays, presentation boxes, books, promo sleeves and digital packs have separate construction and movement. A branded surface covers missing artwork.
+* Results keep their original print order and collection IDs. Skip or change speed during playback, browse by product or page, inspect a print on either mouse button, then return to PACKS or DECK.
+* Selection and review use bounded visual groups. An opt-in opening benchmark measures click-to-result latency and frame pacing. Candidate builds install separately as Veylpack Preview.
+
 ## 4.1.1 (unreleased)
 
 * Updates now run on the startup screen before the main window opens. Progress includes reused bytes. Interrupted preparation offers retry, offline use or exit. The helper restores the previous runtime and installer baseline if startup fails.

@@ -1,4 +1,39 @@
 {
+  "Prodotti selezionati": {
+    "en": "Selected products",
+    "it": "Prodotti selezionati",
+    "fr": "Produits sélectionnés",
+    "de": "Ausgewählte Produkte",
+    "pt": "Produtos selecionados"
+  },
+  "Prodotto": {
+    "en": "Product",
+    "it": "Prodotto",
+    "fr": "Produit",
+    "de": "Produkt",
+    "pt": "Produto"
+  },
+  "Pagina": {
+    "en": "Page",
+    "it": "Pagina",
+    "fr": "Page",
+    "de": "Seite",
+    "pt": "Página"
+  },
+  "Bustina": {
+    "en": "Booster",
+    "it": "Bustina",
+    "fr": "Booster",
+    "de": "Booster",
+    "pt": "Pacote"
+  },
+  "Salta": {
+    "en": "Skip",
+    "it": "Salta",
+    "fr": "Passer",
+    "de": "Überspringen",
+    "pt": "Pular"
+  },
   "Ti piace Veylpack?": {
     "it": "Ti piace Veylpack?\nTieni viva la magia ♡",
     "en": "Enjoying Veylpack?\nKeep the magic going ♡",

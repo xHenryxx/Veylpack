@@ -63,7 +63,8 @@ module.exports=async function benchmark(win,output,started,interactive){
   child?.stdout?.on('data',d=>{nvidia+=String(d);});
   const before=await counters(app.getAppMetrics().map(m=>m.pid));
   const a=metrics();
-  const frames=await run('('+sample.toString()+')('+JSON.stringify(action)+')');
+  const sampler=action?.quantity?require('./opening-benchmark.cjs'):sample;
+  const frames=await run('('+sampler.toString()+')('+JSON.stringify(action)+')');
   const end=metrics();child?.kill();
   const devices=nvidiaSystem(nvidia);
   const processAdapters=await processSamples;
@@ -83,6 +84,15 @@ module.exports=async function benchmark(win,output,started,interactive){
   result.packsMs=await time(tab(0));await sleep(650);
   await wait('document.querySelector(".rg-switch")');
   const opened=Date.now();
+  if(process.argv.includes('--opening')){
+   result.gallery=await run('({width:innerWidth,height:innerHeight,renderer:document.documentElement.dataset.renderer,quality:document.documentElement.dataset.graphics,mode:document.documentElement.dataset.operation})');
+   for(const [name,quantity,skip] of [['one',1,false],['twenty',20,false],['skip',1,true]]){
+    await measure(name,{quantity,skip});
+    await sleep(850);
+   }
+   result.completed=true;
+   return result;
+  }
   result.galleryMs=await time('document.querySelector(".rg-switch").click()');
   await wait('document.querySelector(".rg-card canvas[data-backend]")');
   result.firstFoilMs=Date.now()-started;

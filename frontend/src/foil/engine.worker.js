@@ -1,3 +1,4 @@
+import {studio} from '../opening/render';
 import {titleBox,titleMask,stampSize,guard,stampTile} from './masks';
 import {materialMap} from './mapStore';
 import { analyse, profiles } from './materials';
@@ -27,7 +28,7 @@ const locations=new Map();
 function loc(n){if(!locations.has(n))locations.set(n,gl.getUniformLocation(program,n));return locations.get(n)}
 let program,active,stamp,disabled=false;
 surface.addEventListener('webglcontextlost',event=>{event.preventDefault();disabled=true;});
-surface.addEventListener('webglcontextrestored',()=>{disabled=false;locations.clear();program=null;active=null;resident.clear();bytes=0;});
+surface.addEventListener('webglcontextrestored',()=>{scene=null;disabled=false;locations.clear();program=null;active=null;resident.clear();bytes=0;});
 function shader(type,src){
  const s=gl.createShader(type);
  gl.shaderSource(s,src);gl.compileShader(s);
@@ -262,7 +263,43 @@ async function render(data){
  }catch(e){postMessage({id,error:String(e)});}
 };
 
+let scene,generation=0;
+async function stage(data){
+ const {id,op}=data;
+ try{
+  if(op==='release'){
+   generation++;scene?.release();return;
+  }
+  if(!gl||gl.isContextLost())throw Error('WebGL2 unavailable');
+  scene??=studio(gl,surface,budget);
+  if(op==='frame'){
+   const bitmap=scene.draw(data);
+   postMessage({stage:id,bitmap},[bitmap]);return;
+  }
+  if(op==='load'){
+   const ticket=++generation;
+   let changed=false;
+   await Promise.all(data.surfaces.map(async(item,i)=>{
+    let bitmap;
+    try{
+     if(item.bytes)bitmap=await createImageBitmap(new Blob([item.bytes])).catch(()=>null);
+     if(ticket===generation)changed=scene.upload(bitmap,item.key,i,item.face)||changed;
+    }finally{bitmap?.close();}
+   }));
+   if(ticket!==generation)return;
+   if(changed)scene.finish();
+  }
+  postMessage({stage:id,ok:true});
+ }catch(error){postMessage({stage:id,error:String(error)});}
+ finally{
+  if(gl&&!gl.isContextLost()){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
+   gl.useProgram(program||null);gl.activeTexture(gl.TEXTURE0);
+  }
+ }
+}
 self.onmessage=({data})=>{
+ if(data.stage){stage(data.stage);return;}
  if(data.marks){
   marks=data.marks;
   configure(data.hardware||{});

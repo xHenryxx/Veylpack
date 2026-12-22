@@ -1200,7 +1200,6 @@ function App() {
             onOpenPacks={(cards) => {
               setManualPool(false);setSortOption("");setChipFilter("");
               setCardData((prev) => [...prev, ...cards]);
-              setPage("main");
             }}
           />
         </section>
