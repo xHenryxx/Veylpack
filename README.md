@@ -8,7 +8,7 @@ A free, multilingual Windows desktop app for exploring Yu-Gi-Oh! releases, openi
 
 Run **Veylpack_Setup.exe** for a per-user installation with a Desktop shortcut. **Veylpack.exe** is the portable launcher. It extracts the same application once to `%LOCALAPPDATA%\Veylpack\app`. Both versions share one profile on the current PC. Close Veylpack before upgrading.
 
-[Download the Windows installer](https://github.com/xHenryxx/Veylpack/releases/latest/download/Veylpack_Setup.exe) or [browse releases](https://github.com/xHenryxx/Veylpack/releases). The standalone launcher shares its runtime and user profile with the installer.
+[Download the Windows installer](https://github.com/xHenryxx/Veylpack/releases/latest/download/Veylpack_Setup.exe) or [browse releases](https://github.com/xHenryxx/Veylpack/releases). See our [Code signing policy](#code-signing-policy) for the status of SignPath Foundation enrollment. The standalone launcher shares its runtime and user profile with the installer.
 
 The Windows installer and launcher include the same original Veylpack graphics, precompiled English catalog, TCG cover starter, and five language modules. No font installation or additional kit is required. Leave the app open during the first online session to cache regional packaging and card illustrations (about 2.6 GB). Completed packs are retained when a transfer is interrupted. Visible cards have priority. After the transfer the catalog and opening simulator work offline.
 
@@ -41,6 +41,14 @@ The two executables and source archive appear in `distribution`. For local devel
 The Electron main process owns profiles, IPC, catalog updates and the image protocol. The React interface uses Vite. WebGL 2 runs in a shared offscreen worker with a CPU fallback. Derived maps are bounded in IndexedDB. Node workers and sharp generate localized faces. The Windows storage helper reports logical lengths and allocation while skipping reparse points and duplicate hard links.
 
 Add regression tests for catalog aliases, slot probabilities and cache transitions. Keep original graphics and code separate from downloaded data. See [release notes](RELEASE.md), [changelog](CHANGELOG.md) and [acknowledgements](THIRD_PARTY.txt).
+
+## Code signing policy
+
+Windows releases currently use signed Ed25519 manifests. Authenticode integration depends on Foundation approval. The planned attribution once active is “Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)”. The maintainer [xHenryxx](https://github.com/xHenryxx) is the author, reviewer of external changes and signing approver. Production requests require manual approval. See the [privacy policy](#privacy).
+
+## Privacy
+
+Your collection, session, settings and decks stay on this computer. Veylpack has no analytics or account registration. On startup it checks [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) for release and catalog updates. Downloads can request byte ranges for visible prints. Banlist checks use [Konami](https://www.konami.com/games/us/en/pages/privacy) and [YGOPRODeck](https://ygoprodeck.com/). Requests expose ordinary network metadata, including IP addresses and the requested resource, to the service receiving them. Catalog and artwork retrieval may also contact [Yugipedia](https://yugipedia.com/) and YGOPRODeck. The optional support link opens [Ko-fi](https://ko-fi.com/privacy) in your browser.
 
 ## License and support
 
