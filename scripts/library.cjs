@@ -73,7 +73,27 @@ function create(){
  // Keep the entire small TCG cover set in its own bootstrap archive.
  split('product-images',[...images].filter(k=>k.startsWith('products/')),1);
  split('product-images',[...images].filter(k=>k.startsWith('covers/')),8,100);
- split('card-images',new Set(cards.flatMap(c=>c.card_images.map(i=>'cards/'+i.id+'.jpg'))),48);
+ // Compile against this exact snapshot, never a maintainer's playing profile.
+ fs.writeFileSync(here('library.json'),JSON.stringify({packages}));
+ execFileSync(process.execPath,['--no-warnings','scripts/compile.cjs'],{stdio:'inherit'});
+ const {result,counts,missing}=JSON.parse(fs.readFileSync('build-cache/prints/index.json'));
+ console.log('Prepared prints',counts,'unverified layouts',Object.keys(missing).length);
+ if(counts.en!==new Set(cards.flatMap(c=>c.card_images.map(i=>i.id))).size)throw Error('Missing artwork');
+ for(const code of ['en','it','fr','de','pt']){
+  const id='faces-'+code;
+  const buckets=Array.from({length:code==='en'?72:32},()=>[]);
+  for(const [art,files] of Object.entries(result)){
+   if(!files[code])continue;
+   if(!/^\d+$/.test(art)||!/^[a-f0-9]{64}$/.test(files[code]))throw Error('Invalid print');
+   buckets[Number(art)%buckets.length].push(art);
+  }
+  buckets.forEach((bucket,i)=>build(id,code==='en'?['lang-en']:['lang-'+code,'faces-en'],add=>{
+   for(const art of bucket.sort()){
+    const data=fs.readFileSync('build-cache/prints/'+result[art][code]+'.bin');
+    add('prints/'+code+'/'+art+'.print',data);
+   }
+  },i*100));
+ }
  const reuse=p=>{
   const existing=previous?.files.find(old=>old.sha256===p.sha256&&old.file===p.file);
   p.url=existing?.url||base+p.file;
@@ -109,12 +129,20 @@ function inspect(pin){
   for(const record of p.records){
    const b=unpack(record,bytes);
    if(p.id.endsWith('-images'))continue;
+   if(p.id.startsWith('faces-')){
+    const face=require('../desktop/print.cjs').split(b);
+    if(!/^prints\/(?:en|it|fr|de|pt)\/\d+\.print$/.test(record[0])||!record[0].startsWith('prints/'+p.id.slice(6)+'/')||
+       face.top.readUInt16BE()!==0xffd8||face.bottom.readUInt16BE(face.bottom.length-2)!==0xffd9||
+       (p.id==='faces-en')!==Boolean(face.art.length&&face.field.length)||
+       z.inflateRawSync(face.ink,{maxOutputLength:43400}).length!==43400)throw Error('Invalid print '+record[0]);
+    continue;
+   }
    if(/(?:[a-z]:[\\\/]+Users[\\\/]|file:\/\/|github_pat_|ghp_[A-Za-z0-9]{36}|BEGIN PRIVATE KEY)/i.test(b.toString()))throw Error('Unexpected input '+record[0]);
    JSON.parse(b);
   }
   counts[p.id]=(counts[p.id]||0)+p.records.length;
  }
- for(const k of ['catalog','lang-en','lang-it','lang-fr','lang-de','lang-pt','product-images','card-images']){
+ for(const k of ['catalog','lang-en','lang-it','lang-fr','lang-de','lang-pt','product-images','faces-en','faces-it','faces-fr','faces-de','faces-pt']){
   if(!(counts[k]>=(k==='catalog'||k==='product-images'?2000:10000)))throw Error('Incomplete '+k);
  }
  console.log('Verified',counts);

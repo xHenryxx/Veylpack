@@ -241,11 +241,3 @@ export const readPackSettingFile = async (filename) => {
   if (!res.ok) throw new Error(`Impossibile leggere /packs_settings/${filename} (${res.status})`);
   return res.text();
 };
-
-export const runOfflineUpdate = async (onProgress = () => {}, options = {}) => {
-  if (window.electronAPI?.updateYgoOfflineData) {
-    return window.electronAPI.updateYgoOfflineData(options);
-  }
-
-  throw new Error('Run Veylpack for Windows to update the offline library.');
-};

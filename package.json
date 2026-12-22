@@ -1,6 +1,6 @@
 {
   "name": "yugioh-app",
-  "version": "3.3.0",
+  "version": "4.0.0",
   "main": "main.js",
   "homepage": "./",
   "scripts": {
@@ -13,7 +13,8 @@
   },
   "devDependencies": {
     "electron": "45.5.0",
-    "electron-builder": "26.18.1"
+    "electron-builder": "26.18.1",
+    "sharp": "0.35.6"
   },
   "build": {
     "icon": "assets/icon",
@@ -33,7 +34,10 @@
       "desktop/release.pub",
       "YGOJSON-LICENSE.txt",
       "public-media/**/*.{png,webp,json}",
-      "desktop/content.json"
+      "desktop/content.json",
+      "!public-media/attributes/**",
+      "!public-media/card-glyphs.json",
+      "!desktop/localization/{card-face-renderer,render-queue,render-worker}.cjs"
     ],
     "directories": {
       "buildResources": "assets",
@@ -56,14 +60,7 @@
         "from": "build-cache/starter",
         "to": "starter",
         "filter": [
-          "library.json.gz",
-          "catalog.vpk",
-          "lang-en.vpk",
-          "lang-it.vpk",
-          "lang-fr.vpk",
-          "lang-de.vpk",
-          "lang-pt.vpk",
-          "product-images.vpk"
+          "library.json.gz"
         ]
       }
     ],
@@ -81,8 +78,7 @@
   "description": "Offline Yu-Gi-Oh pack simulator and deck builder",
   "author": "Veylpack",
   "dependencies": {
-    "fflate": "0.8.4",
-    "sharp": "0.35.6"
+    "fflate": "0.8.4"
   },
   "license": "GPL-3.0-only",
   "overrides": {

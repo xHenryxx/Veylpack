@@ -33,9 +33,6 @@ const TopNavbar = ({
   activePage = "main",
   markets,setMarkets,gallery,toggleGallery,packSearch = "",
   setPackSearch = () => {},
-  onUpdateOfflineData,
-  offlineUpdateStatus = "",
-  isUpdatingOffline = false
 }) => {
   const tabDrag = useRef(null),suppressTabClick = useRef(false);
   const clearTabStyles = (element) => {element?.closest('.unified-navbar')?.style.removeProperty('--deck-presence');element?.closest('.unified-navbar')?.classList.remove('nav-transition-drag');element?.classList.remove('tab-grabbing');element?.style.removeProperty('--tab-offset');element?.querySelectorAll('.app-tab').forEach((button) => button.style.removeProperty('--tab-ink'));const slider = document.querySelector('.section-slider');if (slider) {slider.style.removeProperty('transition');slider.style.removeProperty('transform');}};
@@ -326,9 +323,6 @@ const TopNavbar = ({
               setDeckPath={setDeckPath}
               deckName={deckName}
               setDeckName={setDeckName}
-              onUpdateOfflineData={onUpdateOfflineData}
-              offlineUpdateStatus={offlineUpdateStatus}
-              isUpdatingOffline={isUpdatingOffline}
               close={() => setSettingsOpen(false)}
             />
             }

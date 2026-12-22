@@ -4,6 +4,8 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 
 function category(file) {
+  const pack=file.match(/(?:^|\/)library\/(?:lang|faces)-(en|it|fr|de|pt)-\d+-[a-f0-9]+\.vpk$/);
+  if(pack)return pack[1]==='en'?'cards':pack[1];
   if (file === 'portable.exe') return 'portable';
   if (/^(app|runtime|profile\/runtime|\.staging|\.previous)\//.test(file) || file === 'Uninstall.exe') return 'runtime';
   if (/\/languages\/(it|pt|de|fr)\//.test('/' + file)) return file.match(/languages\/(\w+)\//)[1];

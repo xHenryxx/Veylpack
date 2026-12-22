@@ -105,7 +105,7 @@ export function Viewer({card,close}){
  </div>}
  </div>,document.body)
 }
-function SetGroup({set,open,collapsed,toggle}){
+function SetGroup({set,open,collapsed,toggle,productInfo}){
  const ref=useRef(),[visible,show]=useState(false);
  useEffect(()=>{
   const io=new IntersectionObserver(([e])=>show(e.isIntersecting),{rootMargin:'250px'});
@@ -118,30 +118,31 @@ function SetGroup({set,open,collapsed,toggle}){
   });
   resize.observe(ref.current.parentElement);io.observe(ref.current);return ()=>{resize.disconnect();io.disconnect()};
  },[]);
- return <section><h3 role="button" tabIndex={0} aria-expanded={!collapsed} onClick={toggle} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}}}>{collapsed?"▸":"▾"}<img alt="" src={getLocalProductImage(set.product)} loading="lazy" onError={e=>e.currentTarget.style.visibility='hidden'}/>{set.product.set_name}
+ return <section><div className="rg-product-row"><h3 role="button" tabIndex={0} aria-expanded={!collapsed} onClick={toggle} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}}}>{collapsed?"▸":"▾"}<img alt="" src={getLocalProductImage(set.product)} loading="lazy" onError={e=>e.currentTarget.style.visibility='hidden'}/>{set.product.set_name}
  <small>{t('Qualsiasi carta di questa rarità')} {pct(set.rate,set.kind)}<br/>{t('Singola stampa')} {pct(set.single)}</small></h3>
+ <button type="button" className="pack-info-btn rg-product-info" aria-label={'Info '+set.product.set_name} onClick={e=>productInfo(e,set.product)}>i</button></div>
  <div ref={ref} hidden={collapsed} className="rg-prints" title={set.source||(set.product.catalogOnly?"YGOJSON":"YGOPRODeck")}>{!collapsed&&visible&&set.cards.map((card,i)=><button key={i} onClick={()=>open(card)}><Face card={card}/></button>)}</div></section>
 }
-function Catalog({row,close,open,view}){
+function Catalog({row,close,open,view,productInfo,nested}){
  const [query,search]=useState(''),[asc,order]=useState(false),[folded,fold]=useState(new Set());
  const toggle=name=>fold(old=>{const next=new Set(old);if(!next.delete(name))next.add(name);return next});
- useEscape(()=>{if(!view)close()});
+ useEscape(()=>{if(!view){if(nested)nested();else close();}});
  const sets=useMemo(()=>row.sets.map(set=>({...set,cards:set.cards.filter(c=>[c.name,cardText(c),c.pulledSetCode,set.product.set_name].join(' ').toLowerCase().includes(query.trim().toLowerCase()))})).filter(s=>s.cards.length),[row,query]);
  const expanded=sets.some(s=>!folded.has(s.product.set_name));
- return createPortal(<div className="rg-overlay"  onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
+ return createPortal(<div className="rg-overlay" inert={nested||view?true:undefined} onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
  <div className="rg-catalog" role="dialog"><header><b>{row.name}</b>
  <button className="packs-expand-toggle" role="switch" aria-checked={expanded} onClick={()=>fold(expanded?new Set(row.sets.map(s=>s.product.set_name)):new Set())}><span className="packs-expand-track"><span/></span>{t(expanded?'Comprimi tutto':'Espandi tutto')}</button>
  <button className="packs-btn catalog-order" onClick={()=>order(a=>!a)}>{t(asc?'Vecchi → Recenti':'Recenti → Vecchi')}</button>
  <input value={query} onChange={e=>search(e.target.value)} placeholder={t('Cerca carte...')}/><button className="panel-close pack-pool-close" onClick={close}>×</button></header>
- <article key={query+asc}>{(asc?[...sets].reverse():sets).map(set=><SetGroup key={set.product.set_name} set={set} collapsed={folded.has(set.product.set_name)} toggle={()=>toggle(set.product.set_name)} open={open}/>)}{!sets.length&&t('Nessuna carta trovata per questo prodotto.')}</article></div></div>,document.body)
+ <article key={query+asc}>{(asc?[...sets].reverse():sets).map(set=><SetGroup productInfo={productInfo} key={set.product.set_name} set={set} collapsed={folded.has(set.product.set_name)} toggle={()=>toggle(set.product.set_name)} open={open}/>)}{!sets.length&&t('Nessuna carta trovata per questo prodotto.')}</article></div></div>,document.body)
 }
-export default function Gallery({db,profiles,buildPool,query,open,view}){
+export default function Gallery({db,profiles,buildPool,query,open,view,productInfo,nested}){
  const [singles,showSingles]=useState(()=>localStorage.singleTags==='1');
  const [tags,select]=useState([]),[info,setInfo]=useState(null);
  const picks=useRef(new Map());
  const rows=useMemo(()=>indexGallery(db,profiles,buildPool).map(r=>{
   const old=picks.current.get(r.name);
-  const card=old&&r.cards.includes(old)?old:pick(r);
+  const card=(old&&r.cards.find(c=>c.id===old.id&&c.pulledSetCode===old.pulledSetCode&&c.artRef===old.artRef))||pick(r);
   picks.current.set(r.name,card);return {...r,card}
  }),[db,profiles,buildPool]);
  useEffect(()=>{select(prev=>prev.filter(tag=>rows.some(r=>r.tags.includes(tag))))},[db]);
@@ -159,5 +160,5 @@ export default function Gallery({db,profiles,buildPool,query,open,view}){
  return list.length?<section key={group}><h2>{group}</h2><div className="rg-grid">{list.map(row=><div key={row.name}><strong>{row.name}</strong>
  <div className="rg-sample">{row.card?<><button className="rg-card" onClick={()=>open(row.card)}><Face card={row.card}/></button><button className="pack-info-btn" aria-label={'Info '+row.name} onClick={()=>setInfo(row.name)}>i</button></>:t('Non disponibile')}</div><output>{row.split?row.split.map(([kind,rate])=><div key={kind}>{pct(rate,kind)}</div>):pct(row.rate,row.kind)}</output></div>)}</div></section>:null
  })}{!filtered.length&&<p>{t('Non disponibile')}</p>}</div>
- {info&&rows.some(r=>r.name===info)&&<Catalog row={rows.find(r=>r.name===info)} close={()=>setInfo(null)} open={open} view={view}/>}</div>
+ {info&&rows.some(r=>r.name===info)&&<Catalog productInfo={productInfo} nested={nested} row={rows.find(r=>r.name===info)} close={()=>setInfo(null)} open={open} view={view}/>}</div>
 }

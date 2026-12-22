@@ -73,7 +73,7 @@ function spellKind(raw,card,language,overlays){
 }
 function textSections(card,t){if(!card.type?.includes('Pendulum'))return {effect:t.monster_desc||t.desc};if(!card.pend_desc&&!t.pend_desc&&!/Pendulum Effect/i.test(card.desc+' '+t.desc))return {effect:t.monster_desc||t.desc};
  const desc=t.desc||'',parts=desc.split(/\[\s*Monster Effect\s*\]|\[\s*Effetto Mostro\s*\]/i);const pend=t.pend_desc||(parts.length>1?parts[0].replace(/^\[[^\]]+\]/,'').trim():'');const effect=t.monster_desc||(parts.length>1?parts.slice(1).join('\n').trim():'');if(!pend||!effect)throw Error('Unverified Pendulum sections');return {pend,effect};}
-async function renderFace({card,translation,sourceBytes,language}){
+async function renderFace({card,translation,sourceBytes,language,fullResolution=false}){
  if(!translation?.name||typeof translation.desc!=='string'||!translation.desc.trim())throw Error('Missing verified translation');
  const metadata=await sharp(sourceBytes).metadata();if(!metadata.width||Math.abs(metadata.width/metadata.height-W/H)>.025)throw Error('Unrecognized original card geometry');
  const {data:raw}=await sharp(sourceBytes).resize(W,H).ensureAlpha().raw().toBuffer({resolveWithObject:true});const type=card.type||'',spell=/Spell|Trap/.test(type),pend=type.includes('Pendulum'),lightTitle=/Spell|Trap|XYZ|Xyz|Link/.test(type);const text=textSections(card,translation),overlays=[],edited=[];const term=key=>terms[key]?.[language]||key;
@@ -108,6 +108,8 @@ async function renderFace({card,translation,sourceBytes,language}){
   layers.push({input:icons.get(file),left:679,top:51});
  }
  require('../print-band.cjs')(raw,{width:W,height:H,channels:4});
- const composed=await sharp(raw,{raw:{width:W,height:H,channels:4}}).composite(layers).raw().toBuffer();const image=await sharp(composed,{raw:{width:W,height:H,channels:4}}).resize(650,948).webp({quality:94,effort:1}).toBuffer();return {image,edited,fontSize:layout.size};
+ const composed=await sharp(raw,{raw:{width:W,height:H,channels:4}}).composite(layers).raw().toBuffer();
+ if(fullResolution)return composed;
+ const image=await sharp(composed,{raw:{width:W,height:H,channels:4}}).resize(650,948).webp({quality:94,effort:1}).toBuffer();return {image,edited,fontSize:layout.size};
 }
 module.exports={renderFace,removeInk,body,smallCaps,REGIONS};

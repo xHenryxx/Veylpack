@@ -3,8 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('electronAPI', {
   foilAtlas:()=>ipcRenderer.invoke('foil-atlas'),
   foilSource:url=>ipcRenderer.invoke('foil-source',url),
-  localizedImage:request=>ipcRenderer.invoke('localized-image',request),
-  onLocalizedImage:callback=>{const handler=(_e,status)=>callback(status);ipcRenderer.on('localized-image-ready',handler);return()=>ipcRenderer.removeListener('localized-image-ready',handler);},
+  hardwareInfo:()=>ipcRenderer.invoke('hardware-info'),
   languageStatus:()=>ipcRenderer.invoke('language-status'),
   languageData:()=>ipcRenderer.invoke('language-data'),
   languageActivate:code=>ipcRenderer.invoke('language-activate',code),
@@ -36,7 +35,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('prepare-close', listener);
     return () => ipcRenderer.removeListener('prepare-close', listener);
   },
-  updateYgoOfflineData: () => ipcRenderer.invoke('update-ygo-offline-data'),
+  retryCatalog: () => ipcRenderer.invoke('retry-catalog'),
   getLibraryStats: () => ipcRenderer.invoke('library-stats'),
   getCacheStatus: () => ipcRenderer.invoke('cache-status'),
   onCacheStatus: (callback) => {

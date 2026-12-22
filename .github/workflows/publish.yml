@@ -19,6 +19,8 @@ jobs:
       - name: Validate signed artifacts and publish the verified draft
         shell: pwsh
         env:
+          SIGNPATH_ENABLED: ${{ vars.SIGNPATH_ENABLED }}
+          SIGNPATH_SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
@@ -52,5 +54,8 @@ jobs:
           }
           node scripts/release.cjs verify
           if ($LASTEXITCODE) {throw 'Signature or artifact failed verification'}
+          if ($env:SIGNPATH_ENABLED -eq 'true') {
+            ./scripts/authenticode.ps1 outer distribution
+          }
           if ((gh api "repos/$repo/commits/main" --jq .sha) -ne $sha) {throw 'Source changed during verification'}
           gh api --method PATCH "repos/$repo/releases/$($draft[0].id)" -F draft=false -F prerelease=false -f make_latest=true --jq .html_url

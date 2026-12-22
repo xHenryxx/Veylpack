@@ -7,6 +7,25 @@ using Microsoft.Win32.SafeHandles;
 // Enumerate outside Electron. app.asar is a single file, not a virtual directory.
 class Storage {
     [StructLayout(LayoutKind.Sequential)]
+    struct Counters {
+        public ulong reads, writes, other, readBytes, writtenBytes, otherBytes;
+    }
+    [DllImport("kernel32.dll")]
+    static extern bool GetProcessIoCounters(IntPtr process, out Counters counters);
+    static void Sample(string[] args) {
+        for(int i=1;i<args.Length;i++){
+            int pid;
+            if(!int.TryParse(args[i],out pid)||pid<=0) continue;
+            try {
+                using(var p=System.Diagnostics.Process.GetProcessById(pid)){
+                    Counters c;
+                    if(GetProcessIoCounters(p.Handle, out c))
+                        Console.WriteLine("{0}\t{1}\t{2}\t{3}\t{4}",pid,c.reads,c.writes,c.readBytes,c.writtenBytes);
+                }
+            } catch(ArgumentException) {} catch(InvalidOperationException) {} catch(System.ComponentModel.Win32Exception) {}
+        }
+    }
+    [StructLayout(LayoutKind.Sequential)]
     struct Standard {
         public long allocated, length;
         public uint links;
@@ -58,6 +77,7 @@ class Storage {
     }
     static void Main(string[] paths) {
         Console.OutputEncoding=new System.Text.UTF8Encoding(false);
+        if(paths.Length>0 && paths[0]=="--io"){Sample(paths);return;}
         for(int i=0;i<paths.Length;i++){
             if(Directory.Exists(paths[i])) Walk(paths[i],i==0?"":"runtime/");
             else if(File.Exists(paths[i])) Count(paths[i],"portable.exe");

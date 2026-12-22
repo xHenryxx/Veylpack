@@ -37,14 +37,14 @@ void basePrint(){
  float highlight=shine(beam,.054);
  vec3 spectral=spectrum(phase);
  float lod=smoothstep(115.,470.,resolution.x);
- // Only the prepared glyph coverage reflects light. In particular, do
- // not redraw the paper around it at the foil canvas's lower resolution.
- if(rect(p,vec4(54.,59.,674.,129.))>=0.){
-  if(title==0.)return;
+ // The type and its surrounding sheet are separate reflective surfaces.
+ bool sheet=profile.w>.5&&!gilded&&!ghost;
+ vec4 lettering=vec4(0.);
+ if(title!=0.&&rect(p,vec4(54.,59.,674.,129.))>=0.){
   vec2 q=(p-vec2(54.,59.))/vec2(620.,70.);
   float level=max(0.,log2(size.x/resolution.x));
   float mask=textureLod(titleInk,q,level).r;
-  if(mask<=0.)return;
+  if(mask<=0.&&!sheet)return;
   float glint=shine(sin((uv.x*.88-azimuth*.53-angle)*4.1+uv.y*5.),.17);
   float polish=.46+.24*cos((uv.y-.073)*82.+angle*5.)+.42*glint;
   bool gold=title==2.||title==4.;
@@ -63,7 +63,8 @@ void basePrint(){
    metal+=vec3(.8,.62,.32)*clamp(ridge,-.52,.67);
   }
   if(pattern==3.)metal*=.85+.22*sin(p.y*.54+angle*6.);
-  frag=vec4(metal+.29*glint,mask);return;
+  lettering=vec4(metal+.29*glint,mask);
+  if(!sheet){frag=lettering;return;}
  }
  if(response.x==0.)return;
  float artEdge=rect(p,pend?vec4(54.,211.,759.,735.):vec4(94.,216.,717.,836.));
@@ -82,7 +83,8 @@ void basePrint(){
  // Link arrows participate in the same reflecting surface.
  if(link&&artEdge>=-31.)art=true;
  bool goldParts=gilded&&(frame||rim||symbol||abs(p.y-134.)<2.&&abs(p.x-405.)<342.);
- if(effect>=0.&&!millennium){
+ if(pend&&rect(p,vec4(116.,745.,697.,875.))>=0.)return;
+ if(effect>=0.){
   if((variant!=1&&variant!=2)||l<.55)return;
   vec2 extent=variant==1?vec2(154.,161.):vec2(390.,119.);
   vec2 q=(p-vec2(405.,1000.))/extent+.5;
@@ -93,14 +95,7 @@ void basePrint(){
   vec3 ink=variant==2?vec3(.86,.82,.76)*sat(emblem.r/emblem.a):mix(vec3(.51,.32,.12),spectral,.44);
   frag=vec4(ink,emblem.a*sat(.16+.42*shine(beam,.19)+.17*sin(angle*5.)));return;
  }
- if(!art&&!symbol&&!millennium&&!goldParts){
-  if(gilded)return;
-  if(profile.w<.5)return;
-  if(!rim&&!frame){
-   if(pattern==3.||p.y>842.||pend&&p.y>735.)return;
-   if(p.y>135.&&p.y<199.&&rank==0.&&!link)return;
-  }
- }
+ if(!art&&!symbol&&!goldParts&&!sheet)return;
  if(!art&&ghost&&!goldParts)return;
  // Surface details come from artwork only. Keep the finite-difference
  // stencil out of the adjacent frame, symbols, and printed rules.
@@ -193,17 +188,15 @@ void basePrint(){
   }
  }
  if(premium)result=mix(result,vec3(1.,.85,.56),.12*highlight+.045*spec);
- if(millennium||pharaoh&&art){
-  vec2 q=millennium?uv:(p-vec2(94.,216.))/623.;
+ if(pharaoh&&art){
+  vec2 q=(p-vec2(94.,216.))/623.;
   q.x=fract(q.x+offsetU);
-  float mask=texture(stamp,vec3(clamp(q,.001,.999)*tile.x+tile.y,millennium?3.:2.)).a;
-  vec3 rainbow=spectrum(phase+.16*uv.x);
-  float dust=noise(floor(p/1.7));
+  float mask=texture(stamp,vec3(clamp(q,.001,.999)*tile.x+tile.y,2.)).a;
   float visibility=.13+.63*highlight+.21*shine(sin(uv.y*8.+angle*4.),.2);
-  if(effect>=0.||pend&&p.y>735.&&p.y<870.){result=c;visibility*=.34*smoothstep(.36,.65,l);}
-  result+=vec3(.14,.13,.1)*(dust-.5)*visibility;
-  result=mix(result,rainbow+.17,mask*visibility*(pharaoh?.83:.91));
+  result+=vec3(.14,.13,.1)*(noise(floor(p/1.7))-.5)*visibility;
+  result=mix(result,spectrum(phase+.16*uv.x)+.17,mask*visibility*.83);
  }
+ result=mix(result,lettering.rgb,lettering.a);
  frag=vec4(clamp(result,0.,1.),1.);
 }
 
@@ -211,10 +204,11 @@ void basePrint(){
 void main(){
  frag=vec4(0.);
  basePrint();
- if(coating==0)return;
+ bool hieroglyphs=variant==5||variant==6||coating==9;
+ if(!hieroglyphs&&coating==0)return;
  vec2 uv=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);
  vec2 p=uv*size;
- if(rect(p,vec4(54.,59.,674.,129.))>=0.)return;
+
  vec3 paper=texture(face,uv).rgb;
  vec3 base=mix(paper,frag.rgb,frag.a);
  float light=dot(tilt,vec2(.73,.65));
@@ -227,6 +221,19 @@ void main(){
  float amount=.0,cell=.0;
  vec3 alloy=vec3(0.);
  vec2 q;
+ if(hieroglyphs){
+  // Apply after type, gold relief and symbol shading. No early returns in
+  // basePrint can punch a hole through the final laminated pattern.
+  vec2 pos=vec2(fract(uv.x+offsetU),uv.y);
+  float glyph=texture(stamp,vec3(pos*tile.x+tile.y,3.)).a;
+  float dust=noise(floor(p/1.7))-.5;
+  float strength=.18+.49*focus+.20*shine(sin(uv.y*8.+light*4.),.2);
+  bool rules=text>=0.||(pend&&rect(p,vec4(116.,745.,697.,875.))>=0.);
+  strength*=rules?.21+.19*smoothstep(.22,.62,lum(paper)):.86;
+  base+=vec3(.14,.13,.10)*dust*strength;
+  frag=vec4(mix(base,spectrum(phase+.16*uv.x)+.17,glyph*strength),1.);
+  return;
+ }
  if(coating==1){
   q=p/vec2(13.,13.);
   vec2 line=abs(fract(q)-.5);

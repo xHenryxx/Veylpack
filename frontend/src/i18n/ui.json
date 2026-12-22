@@ -1,4 +1,11 @@
 {
+  "carta": {
+    "en": "card",
+    "it": "carta",
+    "fr": "carte",
+    "de": "Karte",
+    "pt": "carta"
+  },
   "Singola stampa": {
     "it": "Singola stampa",
     "en": "Specific printing",

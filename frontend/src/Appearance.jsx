@@ -32,11 +32,14 @@ export function AppearanceSettings({children}){
 export function NumberFilter({ name, value, step, max, onChange }) {
   return <div className={`number-filter ${value !== '' && value != null ? 'filter-active' : ''}`} data-number={name}><input aria-label={name} type="text" inputMode="numeric" placeholder={name} value={value} min="0" max={max} onChange={(e) => onChange(e.target.value === '' ? '' : Math.min(max, Math.max(0, Number(e.target.value.replace(/\D/g, '')))))} /><div><button aria-label={`Increase ${name}`} onClick={() => onChange(Math.min(max, Number(value || 0) + step))}>+</button><button aria-label={`Decrease ${name}`} onClick={() => onChange(Number(value || 0) - step < (name === 'LVL' ? 1 : 0) ? '' : Number(value || 0) - step)}>−</button></div></div>;
 }
-export function DownloadStatus({ status }) {
+export function DownloadStatus({ status:source }) {
+  const [status,setStatus]=useState(source);
+  useEffect(()=>{setStatus(source)},[source]);
+  useEffect(()=>window.electronAPI?.onCacheStatus?.(setStatus),[]);
   const [visible, setVisible] = useState(false);
   useEffect(() => {setVisible(Boolean(status && status.phase !== 'ready'));if (['complete', 'partial', 'offline'].includes(status?.phase)) {const timer = setTimeout(() => setVisible(false), 4500);return () => clearTimeout(timer);}}, [status?.phase]);
   if (!visible||!status) return null;
-  return <div className={`download-status phase-${status.phase}`} role="status">{status.phase === 'installing' ? t('Preparing images')+' · '+status.completed+'/'+status.total : status.phase === 'images' ? `${t('carte')} ${status.cardsCompleted || 0}/${status.cardsTotal || 0} · Packs ${status.productsCompleted || 0}/${status.productsTotal || 0}` : status.phase === 'partial' ? t('Immagini non disponibili')+' · '+status.failures : status.phase === 'complete' ? t("Completato \u2705") : status.phase === 'offline' ? t("Offline \xB7 i contenuti locali restano disponibili") : t("Controllo aggiornamenti\u2026")}</div>;
+  return <div className={`download-status phase-${status.phase}`} role="status">{status.phase==='transfer'?t('Download')+' · '+status.code.toUpperCase()+' '+Math.floor(100*status.completed/status.total)+'%':status.phase==='installing'?'Packs · '+status.completed+'/'+status.total : status.phase === 'images' ? `${t('carte')} ${status.cardsCompleted || 0}/${status.cardsTotal || 0} · Packs ${status.productsCompleted || 0}/${status.productsTotal || 0}` : status.phase === 'partial' ? t('Immagini non disponibili')+' · '+status.failures : status.phase === 'complete' ? t("Completato \u2705") : status.phase === 'offline' ? t("Offline \xB7 i contenuti locali restano disponibili") : t("Controllo aggiornamenti\u2026")}</div>;
 }
 export function useFoilVisibility() {
   useEffect(() => {
@@ -45,16 +48,4 @@ export function useFoilVisibility() {
     const known = new Set();const scan = () => {document.querySelectorAll('.card-rarity-wrap').forEach((el) => {if (!known.has(el)) {known.add(el);observer.observe(el);}});for (const el of known) if (!el.isConnected) {observer.unobserve(el);known.delete(el);}};
     const mutation = new MutationObserver(scan);mutation.observe(document.getElementById('root'), { childList: true, subtree: true });scan();return () => {mutation.disconnect();observer.disconnect();};
   }, []);
-}
-
-export function LanguageProgress(){
-  const [images,setImages]=useState({});
-  useEffect(()=>{
-   window.electronAPI?.languageStatus?.().then(s=>setImages(s.images||{}));
-   const stop=window.electronAPI?.onLocalizedImage?.(e=>{if(e.phase==='images')setImages(v=>({...v,[e.code]:e}))});
-   const off=window.electronAPI?.onLanguageStatus?.(s=>setImages(v=>Object.fromEntries(Object.entries(v).filter(([code])=>code===s.active&&s.languages.some(l=>l.code===code&&l.installed)))));
-   return()=>{stop?.();off?.()};
-  },[]);
-  const pending=Object.entries(images).map(([code,e])=>({...e,code})).filter(e=>!e.paused&&e.completed<e.total);
-  return pending.length ? <div className="language-progress">{pending.map(e=><div key={e.code}>{t('Preparing images')} · {e.code.toUpperCase()} {e.completed}/{e.total}<progress value={e.completed} max={e.total}/></div>)}</div> : null;
 }

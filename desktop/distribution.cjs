@@ -22,7 +22,7 @@ function allowed(item){
  const tag=url?.slice(origin.length).split('/')[1];
  if(tag?.startsWith('library-')){
   if(!semver.test(tag.slice(8))||url!==origin+'download/'+tag+'/'+file||
-    !/^(?:library\.json\.gz|graphics\.zip|(?:card-images|product-images|catalog|lang-(?:en|it|fr|de|pt))-\d+-[a-f0-9]{16}\.vpk)$/.test(file))throw Error('Untrusted library address');
+    !/^(?:library\.json\.gz|graphics\.zip|(?:card-images|product-images|faces-(?:en|it|fr|de|pt)|catalog|lang-(?:en|it|fr|de|pt))-\d+-[a-f0-9]{16}\.vpk)$/.test(file))throw Error('Untrusted library address');
   return;
  }
  if(!/^(?:Veylpack(?:_Setup)?\.exe|Veylpack_Source\.zip|packages\.json(?:\.sig)?|(?:catalog|assets|lang-(?:en|it|fr|de|pt))-\d+-[a-f0-9]{16}\.vpk)$/.test(file))throw Error('Unknown asset');
@@ -50,28 +50,37 @@ async function latest(){
  for(const item of m.files)allowed(item);
  return m;
 }
+async function digestFile(name,digest=crypto.createHash('sha256')){
+ const stream=require('node:fs').createReadStream(name,{highWaterMark:512*1024});
+ for await(const chunk of stream)digest.update(chunk);
+ return digest;
+}
 async function download(dir,item,progress=()=>{},get=request){
  allowed(item);
  await fs.mkdir(dir,{recursive:true});
  const target=path.join(dir,item.file),temp=target+'.part';
- if(await fs.stat(target).then(s=>s.size===item.size).catch(()=>false)&&hash(await fs.readFile(target))===item.sha256)return target;
+ if(await fs.stat(target).then(s=>s.size===item.size).catch(()=>false)&&(await digestFile(target)).digest('hex')===item.sha256)return target;
  let offset=await fs.stat(temp).then(s=>s.size).catch(()=>0);
  if(offset>=item.size)offset=0;
  const r=await get(item.url,{headers:offset?{Range:'bytes='+offset+'-'}:{}});
  if(r.status===200)offset=0;
  else if(r.status!==206||r.headers.get('content-range')!=='bytes '+offset+'-'+(item.size-1)+'/'+item.size)throw Error('Bad resume response');
+ // Hash the incoming bytes as we write them. On resume only the already
+ // present prefix needs a disk read. Keep memory bounded across downloads.
+ const digest=offset?await digestFile(temp):crypto.createHash('sha256');
  const file=await fs.open(temp,offset?'a':'w');
  try{
   for await(const bytes of r.body){
    offset+=bytes.length;
    if(offset>item.size)throw Error('Size exceeded');
    await file.writeFile(bytes);
+   digest.update(bytes);
    progress(offset,item.size);
   }
   await file.sync();
  }finally{await file.close();}
  if(offset!==item.size)throw Error('Truncated download');
- if(hash(await fs.readFile(temp))!==item.sha256){
+ if(digest.digest('hex')!==item.sha256||(await fs.stat(temp)).size!==item.size){
   await fs.unlink(temp);
   throw Error('Package integrity failed');
  }
@@ -94,7 +103,7 @@ function unpack(record,blob){
 }
 function validate(p,offline=false){
  if(!offline)allowed(p);
- if(!/^(?:catalog|assets|product-images|card-images|lang-(?:en|it|fr|de|pt))$/.test(p.id)||!new RegExp('^'+p.id+'-\\d+-[a-f0-9]{16}\\.vpk$').test(p.file)||p.size>100*1024*1024)throw Error('Unexpected package');
+ if(!/^(?:catalog|assets|product-images|faces-(?:en|it|fr|de|pt)|card-images|lang-(?:en|it|fr|de|pt))$/.test(p.id)||!new RegExp('^'+p.id+'-\\d+-[a-f0-9]{16}\\.vpk$').test(p.file)||p.size>100*1024*1024)throw Error('Unexpected package');
  let n=0;const seen=new Set();
  for(const [name,offset,size] of p.records){
   if(seen.has(name)||offset!==n||!Number.isSafeInteger(size)||size<1||name.includes('..')||/[:\\]/.test(name))throw Error('Unsafe record');

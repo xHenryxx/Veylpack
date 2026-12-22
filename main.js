@@ -5,9 +5,9 @@ const fs = require('fs');
 const fsp = require('fs/promises');
 const { DataCache, atomicWrite } = require('./desktop/cache');
 const {officialRevision,fetchGenesysLines}=require('./desktop/banlist-dates.cjs');
-// Avoid corrupted downsampled card textures on affected Windows GPU drivers.
-// GPU compositing remains enabled for transitions and foil layers.
-app.commandLine.appendSwitch('disable-gpu-rasterization');
+// Allow Chromium's GPU blocklist and driver selection to apply. Keep a
+// diagnostic fallback for drivers that corrupt scaled textures.
+if(process.env.VEYLPACK_SOFTWARE_RASTER==='1')app.commandLine.appendSwitch('disable-gpu-rasterization');
 const {chooseProfile,maintain,cleanCache,previousBuilds} = require('./desktop/profile.cjs');
 const local = process.env.LOCALAPPDATA || app.getPath('appData');
 const customProfile = process.env.YGO_PROFILE;
@@ -28,13 +28,21 @@ app.commandLine.appendSwitch('media-cache-size',String(16*1024*1024));
 app.setPath('userData',profile);
 app.setPath('sessionData',profile);
 let catalogCards;
-let dataCache;let languages;let prepareActive;let imageQueue;let languageCards=new Map();let languageArtCards=new Map();
+let dataCache,languages,prints;
+const catalogReady=Promise.withResolvers();
+const interfaceReady=Promise.withResolvers();
+const onCatalog=(name,handler)=>ipcMain.handle(name,async(...args)=>{
+  await catalogReady.promise;
+  return handler(...args);
+});
+const hardware=require('./desktop/hardware.cjs');
 const {LanguageStore}=require('./desktop/localization/store.cjs');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'ygo-data', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 let mainWindow;let startupWindow;
 let sessionWrites = Promise.resolve();
+const benchmarking=process.argv.includes('--benchmark')&&!process.env.YGO_SELF_TEST;
 let closing = false;
 const startupStarted = Date.now();
 const instanceLock = app.requestSingleInstanceLock();
@@ -99,39 +107,37 @@ const resolveDataFile = (type, filename) => {
   return null;
 };
 
+async function face(url,material=false){
+ await catalogReady.promise;
+ const id=url.pathname.slice(1,-4),code=url.searchParams.get('lang')||'en';
+ try{
+  const result=await prints?.read(id,code,material);
+  if(result)return result;
+ }catch(error){
+  if(!resolveDataFile('cards',id+'.jpg'))throw error;
+ }
+ const file=resolveDataFile('cards',id+'.jpg');
+ if(file)return fsp.readFile(file);
+}
 function registerLocalDataProtocol() {
-  protocol.registerFileProtocol('ygo-data', async (request, callback) => {
-    try {
-      const rawUrl = new URL(request.url);
-      const type = rawUrl.hostname;
-      const fileName = decodeURIComponent(rawUrl.pathname.replace(/^\/+/, ''));
-
-      if(type==='media' && /^(?:back\.webp|marks\.png|limits\/(?:forbidden|[1-9]\d?|100)\.png|icons\/[\w-]+\/[\p{L}\w -]+\.png)$/u.test(fileName)){
-        callback({path:mediaPath(fileName)});return;
-      }
-      if(type==='covers'&&/^[a-f0-9]{20}\.webp$/.test(fileName)){
-        const cover=await dataCache?.lookup?.('covers/'+fileName).catch(()=>null)
-          ||await require('./desktop/covers.cjs').obtain(getUserDataDir(),fileName);
-        callback(cover?{path:cover}:{error:-6});return;
-      }
-      if (!['cards', 'products'].includes(type) || !fileName) {
-        callback({ error: -6 });
-        return;
-      }
-
-      const filePath = resolveDataFile(type, fileName) || await dataCache.ensureImage(type, fileName);
-      if (!filePath) {
-        callback({ error: -6 });
-        return;
-      }
-
-      const displayPath=type==='cards'?await dataCache.englishFace(filePath).catch(()=>filePath):filePath;
-      callback({ path: displayPath });
-    } catch (error) {
-      console.warn('Errore protocollo ygo-data:', error.message);
-      callback({ error: -2 });
-    }
-  });
+ const missing=()=>new Response(null,{status:404});
+ const local=file=>file?require('electron').net.fetch(require('node:url').pathToFileURL(file).href):missing();
+ protocol.handle('ygo-data',async request=>{
+  try{
+   const url=new URL(request.url),type=url.hostname,name=decodeURIComponent(url.pathname.slice(1));
+   if(type==='media'&&/^(?:back\.webp|marks\.png|limits\/(?:forbidden|[1-9]\d?|100)\.png|icons\/[\w-]+\/[\p{L}\w -]+\.png)$/u.test(name))return local(mediaPath(name));
+   if(type==='cards'&&/^\d+\.jpg$/.test(name)){
+    const bytes=await face(url);
+    return bytes?new Response(bytes,{headers:{'Content-Type':'image/jpeg'}}):missing();
+   }
+   if((type==='covers'&&/^[a-f0-9]{20}\.webp$/.test(name))||(type==='products'&&/^[\w.-]+\.jpg$/.test(name))){
+    await catalogReady.promise;
+    const file=resolveDataFile(type,name)||await dataCache?.lookup?.(type+'/'+name);
+    return local(file);
+   }
+  }catch(error){console.warn('Asset unavailable',error.message);}
+  return missing();
+ });
 }
 
 function createWindow() {
@@ -174,7 +180,7 @@ function createWindow() {
     
   };
   ipcMain.on('interface-ready', event => {
-    if (event.sender === mainWindow.webContents){reveal();updater.acknowledge().catch(console.warn);}
+    if (event.sender === mainWindow.webContents){reveal();interfaceReady.resolve(Date.now());updater.acknowledge().catch(console.warn);}
   });
   if (process.env.YGO_TEST) mainWindow.once('ready-to-show', reveal);
 
@@ -280,7 +286,6 @@ async function updateDynamicBanlists() {
   return { banlists, lastChecked };
 }
 
-const {RenderQueue}=require('./desktop/localization/render-queue.cjs');
 app.whenReady().then(async () => {
   if (!instanceLock) return;
   if(!process.env.YGO_TEST){startupWindow=new BrowserWindow({width:560,height:260,frame:false,resizable:false,show:false,backgroundColor:'#17172a',webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});startupWindow.once('ready-to-show',()=>startupWindow.show());startupWindow.loadFile(path.join(__dirname,'desktop/startup.html'),{query:{lang:startupLanguage()}});}
@@ -294,72 +299,66 @@ app.whenReady().then(async () => {
   const selfTest=process.env.YGO_SELF_TEST==='1';
   const publicTest=selfTest&&process.env.VEYLPACK_PUBLIC_TEST==='1';
   if(selfTest&&!publicTest)global.fetch=async()=>{throw new Error('Offline packaged verification');};
-  if(!process.env.YGO_TEST&&(!selfTest||publicTest)){
-    try{
-      const library=await require('./desktop/library.cjs').bootstrap(getUserDataDir(),s=>dataCache.emit(s));
-      dataCache.central=true;
-      if(library){
-        dataCache.lookup=library.ensure;
-        dataCache.transfer=library.finish.then(()=>dataCache.emit({phase:'complete',coverReady:true}),
-          error=>{console.warn(error.message);dataCache.emit({phase:'partial',failures:1,coverReady:true});}
-        ).finally(()=>{dataCache.lookup=null;});
-      }
-    }catch(error){console.warn('Retaining installed catalog',error.message);}
-  }
-  languages=new LanguageStore(getUserDataDir(),status=>{for(const win of BrowserWindow.getAllWindows())win.webContents.send('language-status',status);});
-  const cardsLoaded=dataCache.read('cards.json');
-  if(dataCache.central)languages.restore=code=>require('./desktop/library.cjs').restoreLanguage(getUserDataDir(),code);
-  await languages.init();
-  catalogCards=await cardsLoaded;
-  languageCards=new Map(normalizePayloadArray(catalogCards).map(c=>[c.id,c]));
-  for(const card of languageCards.values())for(const image of card.card_images||[])languageArtCards.set(image.id,card);
-  await languages.setCatalog(languageCards);
-  imageQueue=new RenderQueue(getUserDataDir(),async id=>resolveDataFile('cards',id+'.jpg'),status=>{
-    for(const win of BrowserWindow.getAllWindows())win.webContents.send('localized-image-ready',status);
-  });
-  imageQueue.setMode(mode);
-  let preparationTimer;
-  const english=async id=>{
-    const file=resolveDataFile('cards',id+'.jpg');
-    if(!file||imageQueue.selected!=='en')return null;
-    return dataCache.englishFace(file,true);
-  };
-  prepareActive=(refresh=false)=>{
-    const code=languages.state.active;
-    imageQueue.select(code,refresh);
-    clearTimeout(preparationTimer);
-    preparationTimer=setTimeout(()=>{
-      if(code!==languages.state.active||imageQueue.closed)return;
-      const pack=code==='en'?{meta:{hash:'display-en-v2'},english}:languages.renderPack(code);
-      if(pack.meta)imageQueue.schedule(code,pack,languageCards,dataCache.transfer).catch(console.warn);
-    },500);
-  };
-  languages.onSelection=()=>prepareActive();
-  dataCache.onCatalog=async cards=>{
-    catalogCards={data:cards,updatedAt:new Date().toISOString()};
-    languageCards=new Map(normalizePayloadArray(catalogCards).map(c=>[c.id,c]));
-    languageArtCards.clear();
-    for(const card of languageCards.values())for(const image of card.card_images||[])languageArtCards.set(image.id,card);
-    await languages.setCatalog(languageCards);
-    prepareActive(true);
-  };
-  prepareActive();
-  const oldEmit=languages.emit;
-  languages.emit=status=>{
-    if(status.active!==imageQueue.selected)prepareActive();
-    oldEmit(status);
-  };
-  setTimeout(()=>languages.resume(),3000);
-  setTimeout(()=>cleanCache(getUserDataDir()).catch(console.warn),12000);
+  let library;
+  hardware.detect(app).catch(console.warn);
+  const remote=!customProfile&&!selfTest?require('./desktop/distribution.cjs').latest().catch(()=>null):Promise.resolve(null);
+  // Load the UI, fonts and session while the signed index is checked.
+  // Only catalog-dependent IPC and media wait for the data provider.
   registerLocalDataProtocol();
   createWindow();
+  if((!process.env.YGO_TEST&&(!selfTest||publicTest))||process.env.VEYLPACK_COMPILED_TEST){
+    const central=require('./desktop/library.cjs'),bundled=require('./desktop/content.json');
+    dataCache.central=true;
+    const start=check=>central.bootstrap(getUserDataDir(),s=>dataCache.emit(s),bundled,check);
+    try{
+      library=await start(remote);
+    }catch(error){
+      console.warn('Using installed catalog',error.message);
+      library=await start().catch(e=>{console.warn(e.message);});
+    }
+    if(library){dataCache.lookup=library.ensure;prints=library.prints;}
+    else dataCache.emit({phase:'offline'});
+  }
+  languages=new LanguageStore(getUserDataDir(),status=>{
+   for(const win of BrowserWindow.getAllWindows())if(!win.isDestroyed())win.webContents.send('language-status',status);
+   const item=status.languages.find(l=>l.job?.phase==='downloading');
+   if(item&&item.job.total)dataCache.emit({phase:'transfer',code:item.code,completed:item.job.received,total:item.job.total,coverReady:false});
+   else if(dataCache.status.phase==='transfer')dataCache.emit({phase:status.languages.some(l=>l.job?.phase==='error')?'partial':'complete',failures:1,coverReady:false});
+  });
+  const cardsLoaded=dataCache.read('cards.json');
+  languages.prints=prints;
+  await languages.init();
+  catalogCards=await cardsLoaded;
+  await languages.setCatalog(new Map(normalizePayloadArray(catalogCards).map(c=>[c.id,c])));
+  if(library){
+    dataCache.transfer=library.finish(languages).then(()=>dataCache.emit({phase:'complete',coverReady:true}),
+      error=>{console.warn(error.message);dataCache.emit({phase:'partial',failures:1,coverReady:true});});
+  }
+  setTimeout(async()=>{
+    try{
+      await cleanCache(getUserDataDir());
+      await dataCache.transfer;
+      await require('./desktop/profile.cjs').retireGenerated(getUserDataDir(),prints);
+    }catch(error){console.warn(error);}
+  },12000);
+  catalogReady.resolve();
+  if(benchmarking){
+    interfaceReady.promise.then(async interactive=>{
+      await dataCache.transfer;
+      const out=path.join(app.getPath('downloads'),'Veylpack-benchmark-'+Date.now()+'.json');
+      const r=await require('./desktop/benchmark.cjs')(mainWindow,out,startupStarted,interactive);
+      await dialog.showMessageBox(mainWindow,{message:r.completed?'Veylpack benchmark ✓':'Benchmark incomplete',detail:out});
+      // The collection visible during a benchmark is synthetic.
+      closing=true;
+      app.quit();
+    });
+  }
   if (process.env.YGO_SELF_TEST === '1') require('./desktop/self-test')(mainWindow, startupStarted,dataCache.transfer);
   if (!process.env.YGO_TEST && !process.env.YGO_SELF_TEST) {
-    mainWindow.webContents.once('did-finish-load',async()=>{
+    interfaceReady.promise.then(async()=>{
       const send=(event,value)=>{if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send(event,value);};
-      if(!customProfile)updater.check(app,getUserDataDir(),s=>send('app-update',s)).catch(e=>console.warn('Keeping installed release:',e.message));
-      await dataCache.transfer;
-      refreshCatalog(false).catch(console.warn);
+      if(!customProfile)updater.check(app,getUserDataDir(),s=>send('app-update',s),remote).catch(e=>console.warn('Keeping installed release:',e.message));
+
     });
   }
 });
@@ -396,7 +395,7 @@ ipcMain.handle('read-pack-setting-file', async (event, filename) => {
   return fs.readFileSync(filePath, 'utf8');
 });
 
-ipcMain.handle('read-ygo-offline-data', async () => {
+onCatalog('read-ygo-offline-data', async () => {
   const userDir = getUserDataDir();
   const seedDir = getSeedDataDir();
 
@@ -434,43 +433,12 @@ ipcMain.handle('open-ygo-data-folder', async () => {
 });
 
 ipcMain.handle('update-dynamic-banlists', async () => updateDynamicBanlists());
-ipcMain.handle('update-ygo-offline-data', () => refreshCatalog(true));
-async function refreshCatalog(manual){
-  await dataCache.transfer;
-  if(dataCache.central){
-    if(!manual)return dataCache.status;
-    const library=await require('./desktop/library.cjs').bootstrap(getUserDataDir(),s=>dataCache.emit(s),undefined,true);
-    if(library){
-      dataCache.lookup=library.ensure;
-      dataCache.transfer=library.finish.finally(()=>{dataCache.lookup=null;});
-      try{await dataCache.transfer;dataCache.emit({phase:'complete',coverReady:true,failures:0});}
-      catch(e){dataCache.emit({phase:'partial',coverReady:true,failures:1});}
-      finally{dataCache.transfer=null;}
-    }
-    if(languages.state.active!=='en')await languages.supplements.updateInstalled([languages.state.active]);
-    prepareActive(true);
-    if(!customProfile)await updater.check(app,getUserDataDir(),s=>mainWindow?.webContents.send('app-update',s));
-    return dataCache.status;
-  }
-  const editions = require('./desktop/editions.cjs').refresh(getUserDataDir()).then(changed=>{
-    if(changed && mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('editions-changed');
-  }).catch(console.warn);
-  editions.then(()=>{
-    const extra=require('./desktop/editions.cjs').client(getUserDataDir(),{});
-    return require('./desktop/covers.cjs').sync(getUserDataDir(),extra.covers,()=>{
-      if(mainWindow&&!mainWindow.isDestroyed()) mainWindow.webContents.send('cache-status',{...dataCache.status,coverReady:true});
-    });
-  }).catch(console.warn);
-  const result = await dataCache.update(manual,!manual);
-  if(manual)await editions;
-  if(!manual&&!result.databaseChanged)return result;
-  if(result.phase!=='offline')await languages.updateInstalled();
-  prepareActive(true);
-  if (result.phase === 'offline') throw new Error(result.message || 'Update incomplete; local data remains available.');
-  return result;
-}
+onCatalog('retry-catalog',()=>{
+ if(!prints){app.relaunch();app.quit();return;}
+ return languages.resume();
+});
 ipcMain.handle('cache-status', () => dataCache?.status);
-ipcMain.handle('product-images', async () => {
+onCatalog('product-images', async () => {
   const files = new Set();
   for(const root of [getSeedDataDir(),getUserDataDir()]) {
     for(const cover of await fsp.readdir(path.join(root,'covers')).catch(()=>[]))if(/^[a-f0-9]{20}\.webp$/.test(cover))files.add(cover);
@@ -479,8 +447,15 @@ ipcMain.handle('product-images', async () => {
   }
   return [...files];
 });
-ipcMain.handle('read-session', async () => require('./desktop/cache').readJson(path.join(getUserDataDir(), 'session.json'), null));
+ipcMain.handle('read-session', async () => {
+ if(!benchmarking)return require('./desktop/cache').readJson(path.join(getUserDataDir(), 'session.json'), null);
+ await catalogReady.promise;
+ const foil=['Ultra Rare','Quarter Century Secret Rare','Secret Rare','Millennium Rare','Super Rare','Rare','Gold Rare','Ultimate Rare','Starlight Rare'];
+ const cards=normalizePayloadArray(catalogCards).slice(200,350).map((c,i)=>({...c,effect:c.desc,image:'ygo-data://cards/'+c.card_images[0].id+'.jpg',rarity:foil[i%foil.length],uid:'bench-'+i,count:1}));
+ return {version:1,cards,deck:[],extraDeck:[],manualPool:true};
+});
 ipcMain.handle('save-session', async (_event, state) => {
+  if(benchmarking)return;
   const serialized = JSON.stringify(state);
   if (serialized.length > 100000000) throw new Error('Session is too large');
   sessionWrites = sessionWrites.catch(() => {}).then(() => atomicWrite(path.join(getUserDataDir(), 'session.json'), serialized));
@@ -490,21 +465,20 @@ ipcMain.handle('finish-close', async () => { await Promise.all([sessionWrites,mo
 
 ipcMain.handle('support',()=>shell.openExternal('https://ko-fi.com/xhenryx'));
 ipcMain.on('startup-options',event=>{
-  event.returnValue={mode,language:startupLanguage(),media:fs.existsSync(mediaPath('icons')),back:fs.existsSync(mediaPath('back.webp')),marks:fs.existsSync(mediaPath('marks.png'))};
+  event.returnValue={mode,diagnostic:!!(process.env.YGO_TEST||process.env.YGO_SELF_TEST||process.argv.includes('--benchmark')),downloads:app.getPath('downloads'),hardware:hardware.info(),language:languages?.state.active||startupLanguage(),media:fs.existsSync(mediaPath('icons')),back:fs.existsSync(mediaPath('back.webp')),marks:fs.existsSync(mediaPath('marks.png'))};
 });
 let modeChange=Promise.resolve();
 ipcMain.handle('operation-mode',(_event,value)=>{
   if(!['speed','performance'].includes(value))throw Error('Invalid operating profile');
   modeChange=modeChange.catch(()=>{}).then(async()=>{
     await atomicWrite(path.join(profile,'mode'),value);
-    imageQueue.setMode(value);
     mode=value;
     return mode;
   });
   return modeChange;
 });
 let libraryStatsJob;
-ipcMain.handle('library-stats', async()=>{
+onCatalog('library-stats', async()=>{
  if(libraryStatsJob)return libraryStatsJob;
  libraryStatsJob=(async()=>{
   const cards=mergeCards(normalizePayloadArray(catalogCards),readSupplement(getSeedDataDir()),readSupplement(getUserDataDir())),products=normalizePayloadArray(await dataCache.read('products.json'));
@@ -524,15 +498,15 @@ ipcMain.handle('supplement-historical',async(_event,{folder,requests=[]}={})=>{
  const cards=mergeCards(readSupplement(dir),found.map(item=>item.card));await atomicWrite(path.join(dir,'supplemental-cards.json'),JSON.stringify({data:cards}));return {count:found.length,roots,error:found.length?'':'No reliable historical versions found for these entries.'};}catch(error){return {error:'EDOPro database unavailable: '+error.message};}
 });
 
-ipcMain.handle('language-status',()=>({...languages.status(),images:Object.fromEntries(imageQueue.background)}));
-ipcMain.handle('language-data',()=>{
- const data=languages.data();
- return data;
+onCatalog('language-status',()=>languages.status());
+onCatalog('language-data',()=>languages.data());
+onCatalog('language-activate',(_e,code)=>languages.activate(code));
+onCatalog('language-install',(_e,code)=>{
+ if(dataCache.central&&!prints)throw Error('Connect to install the catalog first');
+ languages.install(code).catch(()=>{});return true;
 });
-ipcMain.handle('language-activate',(_e,code)=>languages.activate(code));
-ipcMain.handle('language-install',(_e,code)=>{languages.install(code).catch(()=>{});return true;});
-ipcMain.handle('language-remove',(_e,code)=>languages.remove(code,imageQueue));
-ipcMain.handle('language-cancel',(_e,code)=>languages.cancel(code));
+onCatalog('language-remove',(_e,code)=>languages.remove(code));
+onCatalog('language-cancel',(_e,code)=>languages.cancel(code));
 
 // Only existing card assets are exposed, never an arbitrary renderer path.
 ipcMain.handle('foil-atlas',async()=>{
@@ -543,32 +517,10 @@ ipcMain.handle('foil-atlas',async()=>{
 ipcMain.handle('foil-source',async(_event,src)=>{
  const url=new URL(src);
  if(url.protocol==='ygo-data:'&&url.hostname==='cards'&&/^\/\d+\.jpg$/.test(url.pathname)){
-  const file=resolveDataFile('cards',url.pathname.slice(1));
-  if(file)return fsp.readFile(await dataCache.englishFace(file).catch(()=>file));
- }
- if(url.protocol==='file:'&&!url.host&&imageQueue){
-  const file=require('node:url').fileURLToPath(url);
-  const rel=path.relative(imageQueue.root,file).split(path.sep).join('/');
-  if(/^(it|de|fr|pt)\/images\/\d+-\d+-[a-f0-9]{20}\.webp$/.test(rel))return fsp.readFile(file);
+  const source=await face(url,true);
+  if(source)return source;
  }
  throw Error('Unsupported card image');
 });
-ipcMain.handle('localized-image',async(_e,{code,id,artId,repair})=>{
- if(code!==languages.state.active||!Number.isSafeInteger(Number(id)))return null;
- const card=languageCards.get(Number(id))||languageArtCards.get(Number(id));
- if(!card||!languages.packs.has(code))return null;
- languages.supplement(code,card);
- const translation=languages.translation(code,card);
- if(!translation)return null;
- const allowed=card.card_images?.map(i=>i.id)||[card.id];
- // Some callers hold a print's artwork ID instead of the canonical card ID.
- const art=allowed.includes(Number(artId))?Number(artId):allowed.includes(Number(id))?Number(id):allowed[0];
- if(!resolveDataFile('cards',art+'.jpg'))await dataCache.ensureImage('cards',art+'.jpg').catch(()=>null);
- if(code!==languages.state.active)return null;
- const file=await imageQueue.request(code,card,translation,true,art,repair===true);
- if(!file||code!==languages.state.active)return null;
- const ready=imageQueue.faces.get(code);
- if(ready)ready[card.id+'-'+art]=path.basename(file);
- return require('node:url').pathToFileURL(file).href;
-});
-app.on('will-quit',()=>{imageQueue?.close();updater.apply();});
+ipcMain.handle('hardware-info',()=>hardware.info());
+app.on('will-quit',()=>{updater.apply();});

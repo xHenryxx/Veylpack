@@ -4,6 +4,7 @@ const {allowed,compare,download,hash,parallel,delta,request,unpack,validate,veri
 const {atomicWrite,readJson}=require('./cache');
 const index=require('./content.json');
 const metadata=['catalog','lang-en','lang-it','lang-fr','lang-de','lang-pt'];
+const isPrint=p=>/^faces-(?:en|it|fr|de|pt)$/.test(p.id);
 const isPicture=p=>['card-images','product-images'].includes(p.id);
 const imageName=/^(?:cards\/\d+\.jpg|products\/[\w.-]+\.jpg|covers\/[a-f0-9]{20}\.webp)$/;
 const slot=p=>p.file.slice(0,p.file.lastIndexOf('-'));
@@ -20,14 +21,20 @@ function checkManifest(raw,pin=index){
   accepted.delete(p.file);
   if(p===m.graphics)continue;
   validate(p);
-  if(keys.has(slot(p))||(!isPicture(p)&&(!metadata.includes(p.id)||ids.has(p.id))))throw Error('Unexpected package');
+  if(keys.has(slot(p))||(!isPicture(p)&&!isPrint(p)&&(!metadata.includes(p.id)||ids.has(p.id))))throw Error('Unexpected package');
   keys.add(slot(p));ids.add(p.id);
+  if(isPrint(p))for(const [name,,,size,digest,compressed] of p.records){
+   if(!/^prints\/(en|it|fr|de|pt)\/\d+\.print$/.test(name)||!name.startsWith('prints/'+p.id.slice(6)+'/')||
+      files.has(name)||compressed||size>8*1024*1024||!/^[a-f0-9]{64}$/.test(digest))throw Error('Invalid print key');
+   files.add(name);
+  }
   if(isPicture(p))for(const [name] of p.records){
    if(!imageName.test(name)||files.has(name))throw Error('Invalid image key');
    files.add(name);
   }
  }
- if(accepted.size||[...metadata,'product-images','card-images'].some(k=>!ids.has(k))||
+ const required=ids.has('faces-en')?['en','it','fr','de','pt'].map(c=>'faces-'+c):['card-images'];
+ if(accepted.size||[...metadata,'product-images',...required].some(k=>!ids.has(k))||
     m.packages.some(p=>p.depends.some(k=>!ids.has(k))))throw Error('Incomplete library');
  return m;
 }
@@ -41,11 +48,17 @@ async function seedBytes(p){
 async function loadIndex(dir,pin,online){
  const folder=path.join(dir,pin.manifest.sha256);
  if(!/^[a-f0-9]{64}$/.test(pin.manifest.sha256)||pin.manifest.file!=='library.json.gz')throw Error('Unexpected library');
- const seed=online&&await seedBytes(pin.manifest);
- const zip=seed||await fs.readFile(online?await download(folder,pin.manifest):path.join(folder,'library.json.gz'));
- if(hash(zip)!==pin.manifest.sha256)throw Error('Corrupt library index');
+ allowed(pin.manifest);
+ const local=path.join(folder,pin.manifest.file);
+ let zip=await fs.readFile(local).catch(()=>null);
+ if(!zip||zip.length!==pin.manifest.size||hash(zip)!==pin.manifest.sha256){
+  if(!online)throw Error('Missing local index');
+  const seed=await seedBytes(pin.manifest);
+  if(seed){zip=seed;await atomicWrite(local,seed);}
+  else zip=await fs.readFile(await download(folder,pin.manifest));
+  if(hash(zip)!==pin.manifest.sha256)throw Error('Corrupt library index');
+ }
  const result=checkManifest(z.gunzipSync(zip,{maxOutputLength:32*1024*1024}),pin);
- if(seed&&!await exists(path.join(folder,pin.manifest.file)))await atomicWrite(path.join(folder,pin.manifest.file),seed);
  return result;
 }
 async function records(dir,p,former){
@@ -96,14 +109,11 @@ async function installCore(root,dir,m,old){
  };
  const [base,cards]=await Promise.all([get('catalog'),get('lang-en')]);
  const current=await readJson(path.join(root,'manifest.json'),{});
- const newer=(current.version?.[0]?.last_update||'')>(base.provider.version?.[0]?.last_update||'');
  const ed=await readJson(path.join(root,'editions.json'),{});
- if(!newer||!await exists(path.join(root,'cards.json'))){
-  await atomicWrite(path.join(root,'products.json'),JSON.stringify(base.products));
-  await atomicWrite(path.join(root,'cards.json'),JSON.stringify(cards));
-  await atomicWrite(path.join(root,'manifest.json'),JSON.stringify({...current,...base.provider}));
- }
- if(!ed.sets?.length||ed.schema!==4||(!newer&&ed.hash!==base.editions.hash)){
+ await atomicWrite(path.join(root,'products.json'),JSON.stringify(base.products));
+ await atomicWrite(path.join(root,'cards.json'),JSON.stringify(cards));
+ await atomicWrite(path.join(root,'manifest.json'),JSON.stringify({...current,...base.provider}));
+ if(!ed.sets?.length||ed.schema!==4||ed.hash!==base.editions.hash){
   await atomicWrite(path.join(root,'editions.json'),JSON.stringify({...ed,...base.editions}));
   await atomicWrite(path.join(root,'edition-revisions.json'),JSON.stringify({checked:Date.now()}));
  }
@@ -112,9 +122,10 @@ async function installLanguage(root,dir,p,former){
  const folder=path.join(root,'languages',p.id.slice(5));
  const marker=path.join(folder,'manifest.json');
  const previous=await readJson(marker,{});
- // An explicit removal stays in effect across launches.
- if(former&&!previous.cardsFile&&!await exists(marker))return;
- if(previous.pack===p.sha256&&await exists(path.join(folder,previous.cardsFile)))return;
+ if(previous.pack===p.sha256&&/^cards-[a-f0-9]{20}\.json$/.test(previous.cardsFile)){
+  const existing=await fs.readFile(path.join(folder,previous.cardsFile)).catch(()=>null);
+  if(existing&&hash(existing)===previous.hash)return;
+ }
  const rows=decode(p,await records(dir,p,former));
  const bytes=Buffer.from(JSON.stringify(rows)),digest=hash(bytes),cardsFile='cards-'+digest.slice(0,20)+'.json';
  await atomicWrite(path.join(folder,cardsFile),bytes);
@@ -203,7 +214,7 @@ function pictureQueue(root,dir,parts,notify,done,checkpoint,images={}){
  }
  async function finish(){
   const present=new Set();
-  for(const name of ['products','cards','covers']){
+  for(const name of parts.some(p=>p.id==='card-images')?['products','cards','covers']:['products','covers']){
    const list=await fs.readdir(path.join(root,name)).catch(()=>[]);
    for(const file of list)present.add(name+'/'+file);
   }
@@ -223,46 +234,69 @@ function pictureQueue(root,dir,parts,notify,done,checkpoint,images={}){
  }
  return {ensure,finish};
 }
-async function restoreLanguage(root,code){
- if(!['it','fr','pt','de'].includes(code))throw Error('Unsupported language');
- const dir=path.join(root,'library');
- const m=await loadIndex(dir,index,true);
- const p=m.packages.find(p=>p.id==='lang-'+code);
- await installLanguage(root,dir,p);
+// latest() verifies the outer release signature. If the check arrives after
+// startup, verify and stage its index without replacing the open catalog.
+async function selectPin(root,remote,timeout=1300){
+ const dir=path.join(root,'library'),pending=path.join(dir,'pending.json');
+ const previous=await readJson(pending,null);
+ const newer=(pin,base)=>{try{return pin&&compare(pin.version,base.version)>0;}catch{return false;}};
+ const preferred=newer(previous,index)?previous:index;
+ const check=remote.then(r=>r?.library).catch(()=>null);
+ const arrived=await Promise.race([check,new Promise(resolve=>setTimeout(resolve,timeout))]);
+ if(newer(arrived,preferred))return arrived;
+ if(!arrived)check.then(async pin=>{
+  if(!newer(pin,preferred))return;
+  const state=await readJson(path.join(dir,'state.json'),{});
+  if(state.pin&&!newer(pin,state.pin))return;
+  await loadIndex(dir,pin,true);
+  await atomicWrite(pending,JSON.stringify(pin));
+ }).catch(error=>console.warn('Catalog staging',error.message));
+ return preferred;
 }
-async function bootstrap(root,notify=()=>{},pin=index,repair=false){
+async function bootstrap(root,notify=()=>{},pin=index,remote){
  const dir=path.join(root,'library'),state=path.join(dir,'state.json');
  const previous=await readJson(state,{});
+ if(previous.pin&&compare(pin.version,previous.pin.version)<0)pin=previous.pin;
+ // Read and authenticate the installed catalog in parallel with the update
+ // request. Never pass an index to a different pin or switch a live catalog.
+ const local=pin;
+ const prepared=loadIndex(dir,local,true);
+ prepared.catch(()=>{});
+ if(remote){
+  const selected=await selectPin(root,remote,900);
+  if(compare(selected.version,pin.version)>0)pin=selected;
+ }
  const same=previous.pin?.manifest?.sha256===pin.manifest.sha256;
- if(previous.pin&&compare(pin.version,previous.pin.version)<0)return;
- if(!repair&&same&&previous.complete&&await exists(path.join(root,'cards.json'))&&await exists(path.join(root,'editions.json'))&&await exists(path.join(root,'products.json')))return;
- const m=await loadIndex(dir,pin,true);
- const old=same?m:previous.pin&&await loadIndex(dir,previous.pin,false).catch(()=>null);
+ const m=await (pin===local?prepared:loadIndex(dir,pin,true));
+ if(!m.packages.some(isPrint))throw Error('Compiled catalog required');
+ const former=previous.baseline||previous.pin;
+ const old=former?.version===pin.version?m:former&&await loadIndex(dir,former,false).catch(()=>null);
  if(!same||!await exists(path.join(root,'cards.json'))||!await exists(path.join(root,'editions.json'))||!await exists(path.join(root,'products.json')))await installCore(root,dir,m,old);
- const failures=[];
- await parallel(m.packages.filter(p=>/^lang-(it|de|pt|fr)$/.test(p.id)),3,async p=>{
-  try{await installLanguage(root,dir,p,previous.failures?.includes(p.id)?null:old?.packages.find(o=>o.id===p.id));}
-  catch(e){failures.push(p.id);console.warn(p.id,e.message);}
- });
- const parts=m.packages.filter(isPicture).sort((a,b)=>Number(a.id==='card-images')-Number(b.id==='card-images'));
- const done=new Set(repair?[]:parts.map(p=>p.sha256).filter(h=>previous.done?.includes(h)));
+ const {PrintStore}=require('./print-store.cjs');
+ const metadata=code=>installLanguage(root,dir,m.packages.find(p=>p.id==='lang-'+code),old?.packages.find(o=>o.id==='lang-'+code));
+ const prints=await new PrintStore(dir,m,old,readRange,metadata).init();
+ const parts=m.packages.filter(isPicture);
+ const done=new Set(parts.map(p=>p.sha256).filter(h=>previous.done?.includes(h)));
  let writes=Promise.resolve();
- const save=(complete=false)=>writes=writes.catch(()=>{}).then(()=>atomicWrite(state,JSON.stringify({pin,done:[...done],complete,failures})));
- await save();
+ const save=(complete=false)=>writes=writes.catch(()=>{}).then(()=>atomicWrite(state,JSON.stringify({pin,done:[...done],complete,baseline:!complete&&former?.version!==pin.version?former:undefined})));
+ if(!same)await save();
  const manifestFile=path.join(root,'manifest.json');
  const manifest=await readJson(manifestFile,{});
- const starter=parts.filter(p=>p.file.startsWith('product-images-0-'));
  manifest.images||={};
- if(starter.length)await pictureQueue(root,dir,starter,notify,done,save,manifest.images).finish()
-   .catch(error=>console.warn('Retrying TCG covers',error.message));
  const queue=pictureQueue(root,dir,parts,notify,done,save,manifest.images);
- const finish=queue.finish().then(async()=>{
-  await atomicWrite(manifestFile,JSON.stringify(manifest));
-  if(failures.length)throw Error('Missing languages');
-  await save(true);
-  for(const p of old?.packages||[])if(!isPicture(p)&&!m.packages.some(q=>q.file===p.file))await fs.unlink(path.join(dir,p.file)).catch(()=>{});
+ const covers=queue.finish().then(async()=>{
+  if(!same||!previous.complete)await atomicWrite(manifestFile,JSON.stringify(manifest));
  });
- finish.catch(()=>{});
- return {ensure:queue.ensure,finish};
+ covers.catch(()=>{});
+ const finish=async(language)=>{
+  // Finish English first, then resume only explicit installations and the
+  // selected pre-4.0 language. Bundled 3.x dictionaries are not installations.
+  await language.resume();
+  await covers;
+  await save(true);
+  for(const p of old?.packages||[])if(metadataIds(p)&&!m.packages.some(q=>q.file===p.file))await fs.unlink(path.join(dir,p.file)).catch(()=>{});
+ };
+ return {ensure:queue.ensure,finish,prints};
 }
-module.exports={bootstrap,restoreLanguage,checkManifest,decode,readRange,pictureQueue};
+const metadataIds=p=>metadata.includes(p.id);
+module.exports={bootstrap,selectPin,checkManifest,decode,readRange,pictureQueue,loadIndex};

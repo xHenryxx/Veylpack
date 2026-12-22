@@ -1,3 +1,4 @@
+import FrameMeter from './FrameMeter';
 import {preferences} from './markets.mjs';
 import {displayMeta as getRarityMeta,displayOrder as getRarityOrderValue,displayShort as getRarityShort,displayClass as getRarityClassName} from './gallery.mjs';
 import {profiles} from './foil/materials';
@@ -25,8 +26,7 @@ import {
   loadOfflineYgoData,
   convertCardForApp,
   findCardsByNames,
-  findCardsByIds,
-  runOfflineUpdate } from
+  findCardsByIds } from
 "./offlineYgoData";
 
 const getLimitationIconSrc = (value, forbidden=false) => {
@@ -390,7 +390,10 @@ function App() {
       }
     }).catch(console.error).finally(() => setSessionReady(true));
     if (!window.electronAPI?.readSession) setSessionReady(true);
-    return window.electronAPI?.onCacheStatus?.((status) => setCacheStatus(prev=>prev?.phase===status.phase&&prev?.databaseChanged===status.databaseChanged&&prev?.completed===status.completed?prev:{...status}));
+    window.electronAPI?.getCacheStatus?.().then(setCacheStatus);
+    return window.electronAPI?.onCacheStatus?.((status) => {
+      if(status.phase==='transfer')return;
+      setCacheStatus(prev=>prev?.phase===status.phase&&prev?.databaseChanged===status.databaseChanged&&prev?.completed===status.completed?prev:{...status});});
   }, []);
   useEffect(() => {
     if (!sessionReady) return;
@@ -408,7 +411,6 @@ function App() {
   useEffect(() => {if (!offlineDb || !sessionReady) return;let cancelled = false;let timer;document.fonts.ready.then(() => {if (cancelled) return;timer = setTimeout(() => {document.getElementById('startup-overlay')?.remove();window.electronAPI?.interfaceReady?.();}, 16);});return () => {cancelled = true;clearTimeout(timer);};}, [offlineDb, sessionReady]);
 
   useEffect(()=>window.electronAPI?.onEditionsChanged?.(()=>loadOfflineYgoData().then(setOfflineDb)),[]);
-  const [offlineUpdateStatus, setOfflineUpdateStatus] = useState("");
   useEffect(() => {
     if (cacheStatus?.databaseChanged) loadOfflineYgoData().then(setOfflineDb);
   }, [cacheStatus?.databaseChanged]);
@@ -427,39 +429,19 @@ function App() {
     loadOfflineYgoData().then((db) => {
       if (!active) return;
       setOfflineDb(db);
-      if (db?.meta?.cardCount || db?.meta?.productCount) {
-        setOfflineUpdateStatus(`Offline DB: ${db.meta.cardCount || 0} carte, ${db.meta.productCount || 0} prodotti`);
-      } else {
-        setOfflineUpdateStatus("Offline DB non presente: esegui Update.");
-      }
     });
     return () => {active = false;};
   }, []);
 
-  const refreshOfflineDb = async () => {
-    const db = await loadOfflineYgoData();
+  const refreshOfflineDb=async()=>{
+    const db=await loadOfflineYgoData();
     setOfflineDb(db);
-    setOfflineUpdateStatus(`Offline DB: ${db?.meta?.cardCount || 0} carte, ${db?.meta?.productCount || 0} prodotti`);
     return db;
   };
-
   const handleUpdateOfflineData = async () => {
-    try {
-      setLoading(true);
-      setImportProgress(1);
-      setOfflineUpdateStatus(t("Aggiornamento database offline in corso..."));
-      const result = await runOfflineUpdate((msg) => setOfflineUpdateStatus(String(msg || "")));
-      await refreshOfflineDb();
-      const lists=await window.electronAPI?.updateDynamicBanlists?.();
-      if(lists){setDynamicBanlists(lists.banlists);setBanlistCheckDates({...STATIC_BANLIST_DATES,...lists.lastChecked});}
-      setImportProgress(100);
-      alert(t("Database offline aggiornato.")+(result?.phase==="partial"?"\n"+t("Immagini non disponibili")+" · "+result.failures:""));
-    } catch (error) {
-      console.error(error);
-      alert(error.message || t("Errore durante l'update offline."));
-    } finally {
-      setLoading(false);
-    }
+    setLoading(true);
+    try { await window.electronAPI.retryCatalog(); }
+    finally { setLoading(false); }
   };
 
   useEffect(() => {
@@ -614,17 +596,11 @@ function App() {
     const saved = localStorage.getItem("deckPath");
     if (saved) return saved;
 
-    if (window.electronAPI && window.electronAPI.getPlatform) {
-      const platform = window.electronAPI.getPlatform();
-      if (platform === "win32") return "C:\\ProjectIgnis\\deck";
-      if (platform === "android") return "/storage/emulated/0/EDOPro/deck";
-    }
-
-    return "";
+    return window.electronAPI?.startup?.downloads || "";
   });
 
   const [deckName, setDeckName] = useState(
-    localStorage.getItem("deckName") || "IlMioDeck"
+    localStorage.getItem("deckName") || "DraftDeck"
   );
   useEffect(() => {if (!offlineDb?.cardsById || !sessionReady) return;const enrich = (cards) => cards.map((c) => {const data = offlineDb.cardsById.get(String(c.id));if (!data) return c;return { ...c, linkval: data.linkval, linkmarkers: data.linkmarkers, scale: data.scale, pend_desc: data.pend_desc, monster_desc: data.monster_desc };});setCardData(enrich);setDeck(enrich);setExtraDeck(enrich);}, [offlineDb, sessionReady]);
   const applyFilters = useMemo(() => createCardFilter(filters), [filters]);
@@ -922,6 +898,7 @@ function App() {
 
   return (
     <div className={`app-shell section-${activeSection}`}>
+      <FrameMeter/>
       <UpdateNotice/>
       <DownloadStatus status={cacheStatus} />
       {offlineDb&&!offlineDb.cards.length&&<div className="library-start" role="status">
@@ -958,9 +935,6 @@ function App() {
         activePage={activeSection}
         markets={markets} setMarkets={setMarkets} gallery={gallery} toggleGallery={()=>setGallery(v=>!v)} packSearch={gallery?raritySearch:packSearch}
         setPackSearch={gallery?setRaritySearch:setPackSearch}
-        onUpdateOfflineData={handleUpdateOfflineData}
-        offlineUpdateStatus={offlineUpdateStatus}
-        isUpdatingOffline={loading}
       />
       <div className="section-slider">
         <section className="app-section deck-section">

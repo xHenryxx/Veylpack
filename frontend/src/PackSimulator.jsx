@@ -170,6 +170,14 @@ export default function PackSimulator({
   const [isScrolling, setIsScrolling] = useState(false);
 
   const infoRef = useRef(null);
+  const infoTrigger = useRef(null);
+  useEffect(()=>{
+    if(infoPack?.nested)infoRef.current?.querySelector('button')?.focus({preventScroll:true});
+    else if(!infoPack&&infoTrigger.current){
+      infoTrigger.current.focus({preventScroll:true});
+      infoTrigger.current=null;
+    }
+  },[infoPack]);
   const scrollTimerRef = useRef(null);
   const cardCacheRef = useRef({});
 
@@ -236,17 +244,17 @@ export default function PackSimulator({
     return search.get(pack);
   }
   useEffect(()=>{
-    if(!offlineDb||!packs.length||activePage!=='packs')return;
+    if(!offlineDb||!packs.length||gallery||activePage!=='packs')return;
     let cursor=0,handle,cancel;
     const work=deadline=>{
       const end=performance.now()+4;
       while(cursor<packs.length&&deadline.timeRemaining()>1&&performance.now()<end)keywords(packs[cursor++]);
       if(cursor<packs.length)handle=requestIdleCallback(work);
-      else if(document.documentElement.dataset.operation==='performance')cancel=prefetchGallery(offlineDb,productProfiles,buildPoolByRarity);
+      else cancel=prefetchGallery(offlineDb,productProfiles,buildPoolByRarity);
     };
     handle=requestIdleCallback(work);
     return ()=>{cancelIdleCallback(handle);cancel?.()};
-  },[activePage,packs,offlineDb,search,productProfiles]);
+  },[activePage,packs,offlineDb,search,productProfiles,gallery]);
 
   const visiblePacks=useMemo(()=>packs.filter(pack=>getLocalProductImage(pack)&&!failedImages.has(pack.set_code)&&(!window.electronAPI?.productImages||available?.has(imageId(pack)))),[packs,available,failedImages]);
   const filteredPacks = useMemo(() => {
@@ -328,6 +336,8 @@ export default function PackSimulator({
     event.preventDefault();
     event.stopPropagation();
 
+    const nested=!!event.currentTarget.closest('.rg-catalog');
+    if(nested)infoTrigger.current=event.currentTarget;
     const tile = event.currentTarget.closest?.(".pack-product-tile");
     const tileRect = tile?.getBoundingClientRect?.();
     const popoverWidth = 446;
@@ -340,7 +350,7 @@ export default function PackSimulator({
     setInfoPack((prev) =>
     prev?.set_name === pack.set_name ?
     null :
-    { ...pack, popoverSide }
+    { ...pack, popoverSide, nested }
     );
   };
 
@@ -455,7 +465,7 @@ export default function PackSimulator({
   return (
     <>
     {view&&<Viewer card={view} close={()=>open(null)}/>}
-    {gallery&&<Gallery db={offlineDb} profiles={productProfiles} buildPool={buildPoolByRarity} query={raritySearch} open={open} view={view}/>}
+    {gallery&&<Gallery productInfo={openInfoPopover} nested={infoPack?.nested?()=>setInfoPack(null):null} db={offlineDb} profiles={productProfiles} buildPool={buildPoolByRarity} query={raritySearch} open={open} view={view}/>}
     <div inert={gallery?true:undefined} aria-hidden={gallery} className={`pack-simulator-page ${isScrolling ? "is-scrolling" : ""}`} style={styles.page} onScroll={handlePageScroll}>
       {loading && createPortal(
         <div className="packs-loading-overlay" style={styles.loadingOverlay}>
@@ -485,8 +495,9 @@ export default function PackSimulator({
 
 
       {yearGrid}
+      {infoPack?.nested&&createPortal(<div className="rg-product-shade" aria-hidden="true"/>,document.body)}
                   {infoPack && createPortal(
-              <div ref={infoRef} role="dialog" aria-label={infoPack.set_name} className="pack-pool-popover" style={styles.poolPopover}>
+              <div ref={infoRef} role="dialog" aria-label={infoPack.set_name} className={'pack-pool-popover'+(infoPack.nested?' rg-nested':'')} style={styles.poolPopover}>
                       <div style={styles.poolHeader}>
                         <strong title={Object.keys(infoPack.references||{}).join(" · ")} className="pack-pool-product-title">{infoPack.set_name} <time>{Number.isFinite(Date.parse(infoPack.tcg_date))?new Date(infoPack.tcg_date).toLocaleDateString(locale(),{timeZone:'UTC'})+(infoPack.dateRegion?' · '+infoPack.dateRegion.toUpperCase():''):t('Data non disponibile')}</time> {infoPack.coverage}</strong>
                         <button className="pack-pool-close panel-close" onClick={() => setInfoPack(null)} aria-label={t("Chiudi info prodotto")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
@@ -496,7 +507,7 @@ export default function PackSimulator({
                           {poolByRarity.length === 0 && <div style={styles.poolEmpty}>{t("Nessuna carta trovata per questo prodotto.")}</div>}
                           {poolByRarity.map(([rarity, cards]) =>
                     <div key={rarity} className={`pack-rarity-block ${getRarityClassName(rarity)}`} style={styles.rarityBlock}>
-                              <div className="pack-rarity-title" style={styles.rarityTitle}><span><b>{displayMeta(rarity).short}</b> {term(rarity)}</span> <span className="pack-rarity-metrics"><strong>{cards.length}{t("carte")}</strong><b className="pack-pull-rate">{infoRates[rarity]?rateKind(infoModel,rarity,infoRates[rarity].pull,infoPack.set_name)+" · "+percent(infoRates[rarity].pull):"N/D"}</b></span></div>
+                              <div className="pack-rarity-title" style={styles.rarityTitle}><span><b>{displayMeta(rarity).short}</b> {term(rarity)}</span> <span className="pack-rarity-metrics"><strong>{cards.length} {t(cards.length===1?"carta":"carte")}</strong><b className="pack-pull-rate">{infoRates[rarity]?rateKind(infoModel,rarity,infoRates[rarity].pull,infoPack.set_name)+" · "+percent(infoRates[rarity].pull):"N/D"}</b></span></div>
                               <div className="pool-thumbs" style={styles.poolCardsGrid}>
                                 {cards.map((card) =>
                         <span className="print-wrap" key={[rarity,card.id,card.pulledSetCode,card.artRef].join(":")}>

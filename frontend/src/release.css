@@ -24,7 +24,7 @@
   cursor:pointer;
 }
 .prefs220 .operation-row [role=group] button:hover { background:#36374e; color:white; }
-.prefs220 .operation-row [aria-pressed=true] {
+.prefs220 .operation-row [role=group] button[aria-pressed=true] {
   background:linear-gradient(112deg,#b9a2ff,#87e1dc);
   color:#18192e;
 }
@@ -75,3 +75,14 @@
   color:#c8c8dd; font-size:12px; font-variant-numeric:tabular-nums;
 }
 .prefs220 .language-progress progress {flex:1; min-width:0; accent-color:#b9a2ff}
+
+.frame-meter{position:fixed;bottom:12px;right:14px;z-index:2147483647;pointer-events:none;background:#0d1426d9;border:1px solid #78f3dc55;box-shadow:0 2px 6px #0004;color:#9ff5de;border-radius:7px;padding:4px 8px;font:600 12px/1.3 Consolas,monospace;font-variant-numeric:tabular-nums}
+.prefs220 .management-row .fps-settings{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.prefs220 .management-row .fps-settings button[role=switch]{background:#252740!important;border:1px solid #635983!important;height:34px!important;display:flex;align-items:center;justify-content:center;gap:12px;color:#ebedff!important}
+.fps-settings i{width:30px;border-radius:20px;padding:3px;background:#525776}
+.fps-settings i:before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:#eef1ff;transition:transform .16s}
+.fps-settings [aria-checked=true] i{background:#2c806c}
+.fps-settings [aria-checked=true] i:before{transform:translateX(12px);background:#acffdf}
+.fps-settings small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:center}
+.prefs220 .language-option-list [role=option][aria-selected=true]{background:#393558;color:#fff;box-shadow:inset 3px 0 #91f0dc}
+.prefs220 .language-option-list [role=option][aria-selected=true] b{color:#aeffed}

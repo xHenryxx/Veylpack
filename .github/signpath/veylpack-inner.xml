@@ -1,0 +1,19 @@
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" />
+  </parameters>
+  <zip-file>
+    <pe-file path="Veylpack.exe" product-name="Veylpack" product-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
+    <pe-file path="resources/Storage.exe" product-name="Veylpack" product-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
+    <pe-file path="resources/Update.exe" product-name="Veylpack" product-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
+    <pe-file path="Uninstall.exe" product-name="Veylpack" product-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

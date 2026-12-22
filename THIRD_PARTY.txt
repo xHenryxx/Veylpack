@@ -1,8 +1,10 @@
-Veylpack 3.3 • acknowledgements and notices
+Veylpack 4.0 • acknowledgements and notices
 
 Veylpack is an independent fan project, unaffiliated with Konami. GPL-3.0-only applies to the project's original code. No rights in the card game, artwork, translations, scans, trademarks, product packaging, logos or proprietary fonts are granted by the project.
 
 Yu-Gi-Oh! and the associated cards, illustrations, packaging, card back, symbols, wordmarks and promotional marks belong to their respective owners, including Studio Dice, SHUEISHA, TV TOKYO and KONAMI. The original application graphics include the provided icons, emblems, holographic masks, Millennium and Pharaoh's motifs and anniversary marks. The prepared card lettering includes Matrix and ITC Stone Serif designs. Font and type design rights remain with their respective owners. Interface typography uses the Windows system stack.
+
+The 4.0 catalog stores precompiled base prints, localized text layers and derived material maps. Each language reuses the same illustrations. These technical transformations do not change ownership, licensing or attribution. The optional Authenticode integration uses the SignPath GitHub Action (https://github.com/SignPath/github-action-submit-signing-request). See docs/CODE_SIGNING.md for status.
 
 YGOJSON regional records and available localized card text accompany the public library. See YGOJSON-LICENSE.txt. Veylpack packaging does not relicense third-party work.
 

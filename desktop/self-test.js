@@ -26,14 +26,32 @@ module.exports=async function selfTest(win,started,transfer) {
     const libraryMs=Date.now()-started;
     let library=null;
     if(publicTest){
-      offline();
-      const state=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'ygo-data','library','state.json')));
-      const packs=state.pin.files.filter(p=>/^(card|product)-images-/.test(p.file));
-      if(!state.complete||state.failures.length||!packs.every(p=>state.done.includes(p.sha256)))throw Error('Incomplete library');
+      const dir=path.join(app.getPath('userData'),'ygo-data','library');
+      const state=JSON.parse(await fs.readFile(path.join(dir,'state.json')));
+      const packs=state.pin.files.filter(p=>/^product-images-/.test(p.file));
+      if(!state.complete||!packs.every(p=>state.done.includes(p.sha256)))throw Error('Incomplete library');
       const status=await run('window.electronAPI.languageStatus()');
       const langs=status.languages.filter(l=>l.installed).map(l=>l.code);
-      if(langs.length!==5)throw Error('Missing local languages');
+      if(!langs.includes('en')||!status.compiled)throw Error('Missing compiled English');
       library={version:state.pin.version,libraryMs,images:packs.length,langs};
+      if(process.env.YGO_LOCALIZATION_TEST==='1'&&!langs.includes('it')){
+        if(langs.length!==1||status.languages.some(l=>!l.installed&&!l.bytes))throw Error('Incorrect install states');
+        const requested=Date.now();
+        await run('window.electronAPI.languageInstall("it")');
+        for(let i=0;i<3600;i++){
+         const update=await run('window.electronAPI.languageStatus()');
+         const it=update.languages.find(l=>l.code==='it');
+         if(it.job?.phase==='error')throw Error('Italian transfer failed '+it.job.message);
+         if(it.installed&&update.active==='it')break;
+         await sleep(500);
+        }
+        library.italianMs=Date.now()-requested;
+        const now=await run('window.electronAPI.languageStatus()');
+        if(now.active!=='it'||now.languages.filter(l=>l.installed).length!==2)throw Error('Unexpected locale installation');
+        await run('window.electronAPI.languageActivate("en")');
+        await until(()=>run('document.documentElement.lang==="en"'),'English restored');
+      }
+      offline();
     }
     const hashes={};
     const media=path.join(__dirname,'..','public-media');
@@ -102,25 +120,15 @@ module.exports=async function selfTest(win,started,transfer) {
     let localization=null;
     if(process.env.YGO_LOCALIZATION_TEST==='1'){
       const initial=await run(`window.electronAPI.languageData()`);if(initial.code!=='en')throw Error('First launch must be English');
-      if(publicTest)for(const locale of ['de','fr','pt']){
-        await run('window.electronAPI.languageActivate("'+locale+'")');
-        const result=await run('window.electronAPI.localizedImage({code:"'+locale+'",id:46986414,artId:46986414})');
-        if(!result)throw Error('Missing localized image for '+locale);
-      }
-      await run(`window.electronAPI.languageActivate('it')`);await sleep(publicTest?2700:250);
-      const image=await run(`window.electronAPI.localizedImage({code:'it',id:46986414,artId:46986414})`);if(!image)throw Error('Packaged native renderer failed');
-      const decoded=await run(`new Promise(resolve=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight});image.onerror=()=>resolve(null);image.src=${JSON.stringify(image)};})`);if(!decoded||decoded.width!==650)throw Error('Localized image failed to decode');
-      const spright=await run(`window.electronAPI.localizedImage({code:'it',id:54498517,artId:54498517})`);
-      if(publicTest){
-        const {images}=await run('window.electronAPI.languageStatus()');
-        if(Object.keys(images).join()!=='it'||!images.it.completed||images.it.completed>=images.it.total)throw Error('Missing active background preparation '+JSON.stringify(images));
-        const repeat=await run("window.electronAPI.localizedImage({code:'it',id:46986414})");
-        if(repeat!==image)throw Error('A lookup by print ID selected a different image');
-        const cached=await run("window.electronAPI.localizedImage({code:'it',id:46986414,artId:46986414})");
-        if(cached!==image)throw Error('Inconsistent cache hit');
-      }
-      if(!spright)throw Error('Gigantic Spright failed to render');
-      localization={spright,language:await run(`document.documentElement.lang`),image,decoded};await fs.writeFile(path.join(output,'localized.png'),(await win.webContents.capturePage()).toPNG());await run(`window.electronAPI.languageActivate('en')`);
+      const start=Date.now();
+      await run('window.electronAPI.languageActivate("it")');
+      await until(()=>run('document.documentElement.lang==="it"'),'Italian UI');
+      const probe=async id=>run('(async()=>{const image=new Image();image.src="ygo-data://cards/'+id+'.jpg?lang=it";await image.decode();return {width:image.naturalWidth,height:image.naturalHeight};})()');
+      const decoded=await probe(46986414),spright=await probe(54498517);
+      if(decoded.width!==813||decoded.height!==1185||spright.width!==813)throw Error('Invalid offline image');
+      localization={spright,language:'it',offlineSwitchMs:Date.now()-start,decoded};
+      await fs.writeFile(path.join(output,'localized.png'),(await win.webContents.capturePage()).toPNG());
+      await run('window.electronAPI.languageActivate("en")');
     }
     if(publicTest&&!before&&!edison)visual=await require('./visual-check.cjs')(win,run,output);
     await fs.writeFile(path.join(output,'result.json'),JSON.stringify({mode,visual,artwork:artwork.length,material,library,bytes:storage.bytes,allocated:storage.allocated,portable:storage.portable,localization,edison,packaged:app.isPackaged,startupMs,before,after,openedNine:after-before===9,images,offline:true,errors},null,2));

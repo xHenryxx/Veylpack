@@ -2,7 +2,9 @@ Unicode true
 RequestExecutionLevel user
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
+!ifndef CAPTURE
 Var Updating
+!endif
 !ifdef SETUP
 !include "MUI2.nsh"
 !endif
@@ -16,18 +18,26 @@ SetCompressor zlib
 InstallDir "$LOCALAPPDATA\Veylpack"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Veylpack"
+VIAddVersionKey "ProductVersion" "${VERSION}.0"
 VIAddVersionKey "CompanyName" "Veylpack"
 VIAddVersionKey "FileDescription" "Veylpack for Windows"
 VIAddVersionKey "LegalCopyright" "Veylpack contributors"
 VIAddVersionKey "FileVersion" "${VERSION}"
 !ifdef SETUP
- OutFile "..\distribution\Veylpack_Setup.exe"
+ !ifdef CAPTURE
+  OutFile "..\out\make-uninstaller.exe"
+  SilentInstall silent
+ !else
+  OutFile "..\distribution\Veylpack_Setup.exe"
+ !endif
  !insertmacro MUI_PAGE_WELCOME
  !insertmacro MUI_PAGE_INSTFILES
  !define MUI_FINISHPAGE_RUN "$INSTDIR\app\Veylpack.exe"
  !insertmacro MUI_PAGE_FINISH
- !insertmacro MUI_UNPAGE_CONFIRM
- !insertmacro MUI_UNPAGE_INSTFILES
+ !ifdef CAPTURE
+  !insertmacro MUI_UNPAGE_CONFIRM
+  !insertmacro MUI_UNPAGE_INSTFILES
+ !endif
 !else
  SilentInstall silent
  OutFile "..\distribution\Veylpack.exe"
@@ -44,6 +54,9 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 !macroend
 
 Section
+!ifdef CAPTURE
+ WriteUninstaller "$EXEDIR\Uninstall.exe"
+!else
  SetShellVarContext current
  StrCpy $INSTDIR "$LOCALAPPDATA\Veylpack"
  System::Call 'kernel32::CreateMutexW(p 0,i 0,w "Local\VeylpackExtract") p .r0 ?e'
@@ -103,7 +116,13 @@ Section
  ; The verified installer supplies unchanged blocks to the next upgrade.
  CreateDirectory "$INSTDIR\updates"
  System::Call 'kernel32::CopyFileW(w "$EXEPATH", w "$INSTDIR\updates\setup.base", i 0) i.r1'
- WriteUninstaller "$INSTDIR\Uninstall.exe"
+ SetOutPath "$INSTDIR"
+ !ifdef SIGNED_INNER
+  File "..\out\signed-inner\Uninstall.exe"
+ !else
+  File "..\out\Uninstall.exe"
+ !endif
+ SetOutPath "$INSTDIR\app"
  CreateShortcut "$DESKTOP\Veylpack.lnk" "$INSTDIR\app\Veylpack.exe"
  CreateShortcut "$SMPROGRAMS\Veylpack.lnk" "$INSTDIR\app\Veylpack.exe"
  WriteRegStr HKCU "${UNKEY}" "DisplayName" "Veylpack"
@@ -119,9 +138,10 @@ Section
  StrCmp $Updating 1 +2
  Exec '"$INSTDIR\app\Veylpack.exe"'
 !endif
+!endif
 SectionEnd
 
-!ifdef SETUP
+!ifdef CAPTURE
 Section "Uninstall"
  SetShellVarContext current
  StrCpy $INSTDIR "$LOCALAPPDATA\Veylpack"

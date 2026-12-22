@@ -10,16 +10,10 @@ async function build(){
  const signed=await download(folder,pin.manifest);
  const raw=require('node:zlib').gunzipSync(await fs.readFile(signed),{maxOutputLength:32*1024*1024});
  const m=require('../desktop/library.cjs').checkManifest(raw,pin);
- // The small bootstrap is shipped as separate verified files next to the executable.
- // A clean install can browse the TCG catalog immediately, even before networking.
+ // Only the signed index is installed. No dictionaries or card packs.
  const seed=path.resolve('build-cache/starter');
  await fs.mkdir(seed,{recursive:true});
  await fs.copyFile(signed,path.join(seed,pin.manifest.file));
- const starter=m.packages.filter(p=>!p.id.endsWith('-images')||p.file.startsWith('product-images-0-'));
- for(const p of starter){
-  const file=await download(folder,p);
-  await fs.copyFile(file,path.join(seed,p.id+'.vpk'));
- }
  const asset=pin.files.find(f=>f.file==='graphics.zip');
  const archive=await download(folder,asset);
  const bytes=await fs.readFile(archive);

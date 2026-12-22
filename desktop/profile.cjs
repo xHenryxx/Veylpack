@@ -170,6 +170,30 @@ async function deduplicateProducts(root){
   }
  }
 }
+// Remove only obsolete machine-generated display copies with a replacement
+// in the verified store. Keep source images, user files and unported prints.
+async function retireGenerated(root,prints) {
+ if(!prints?.ready('en')||!directDirectory(root))return;
+ const english=path.join(root,'display-en-v2');
+ if(directDirectory(english)){
+  for(const name of await io.readdir(english)){
+   const match=/^(\d+)\.jpg-\d+-\d+\.jpg$/.exec(name);
+   if(match&&prints.lookup.has('prints/en/'+match[1]+'.print'))await io.unlink(path.join(english,name)).catch(()=>{});
+  }
+ }
+ if(!directDirectory(path.join(root,'languages')))return;
+ for(const code of ['it','fr','de','pt']){
+  if(!prints.ready(code))continue;
+  const dir=path.join(root,'languages',code),images=path.join(dir,'images');
+  if(!directDirectory(dir)||!directDirectory(images))continue;
+  const index=await readJson(path.join(dir,'faces.json'),{});
+  for(const [key,name] of Object.entries(index.ready||{})){
+   const match=/^(\d+)-(\d+)-[a-f0-9]{20}\.webp$/.exec(name);
+   if(!match||key!==match[1]+'-'+match[2]||!prints.lookup.has('prints/'+code+'/'+match[2]+'.print'))continue;
+   await io.unlink(path.join(images,name)).catch(()=>{});
+  }
+ }
+}
 async function cleanCache(root) {
   await deduplicateProducts(root);
   for(const dir of [root, ...['cards','products','covers','display-en-v2'].map(n=>path.join(root,n))]){
@@ -194,4 +218,4 @@ async function cleanCache(root) {
     }
   }
 }
-module.exports={chooseProfile,previousBuilds,importLegacy,maintain,pruneFaces,cleanCache,generatedTree};
+module.exports={chooseProfile,previousBuilds,importLegacy,maintain,pruneFaces,cleanCache,retireGenerated,generatedTree};

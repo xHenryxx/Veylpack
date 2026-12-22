@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.0
+
+* Windows now reads prepared card faces, foil maps and title masks directly from signed archives. Keep the application online for the one-time format migration. English and product resources total about 5.76 GB. Your selected language is restored and other languages download on request. An English print is used when no local translation exists.
+* Settings shows the active mode and language, transfer size and progress, the rendering adapter and an optional FPS counter. Startup checks for app and content updates automatically.
+* Shared animation scheduling and texture caching keep the Gallery ready between tabs. Product info inside a rarity returns to your filters and scroll position. Full-card foil extends around names and frames. Millennium coatings also cover text regions.
+* New decks default to DraftDeck and the system Downloads folder. Both values are editable.
+* [Local performance test](https://github.com/xHenryxx/Veylpack/blob/v4.0.0/docs/PERFORMANCE.md) and [Code signing policy](https://github.com/xHenryxx/Veylpack#code-signing-policy). The Ed25519 manifests and SHA-256 checks protect updates. This release has no Windows Authenticode signature. Windows may show an unknown publisher warning.
+
 ## 3.3.0
 
 * Right-click a card in the collection, the large preview or either deck to inspect the print in 3D. Drag to turn it over and release to return to the front.

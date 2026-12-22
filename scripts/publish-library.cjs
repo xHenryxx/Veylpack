@@ -7,7 +7,7 @@ const {allowed,hash}=require('../desktop/distribution.cjs');
 const repo='xHenryxx/Veylpack',pin=require('../desktop/content.json');
 const tag='library-'+pin.version;
 const base='https://github.com/'+repo+'/releases/download/'+tag+'/';
-const gh=(...args)=>execFileSync(process.env.GH_BIN||'gh',args,{encoding:'utf8',stdio:['ignore','pipe','inherit']}).trim();
+const gh=(...args)=>execFileSync(process.env.GH_BIN||'gh',args,{encoding:'utf8',maxBuffer:16777216,stdio:['ignore','pipe','inherit']}).trim();
 const list=()=>JSON.parse(gh('api','repos/'+repo+'/releases?per_page=100')).find(r=>r.tag_name===tag);
 const release=(...args)=>gh('release',...args,'--repo',repo);
 const entries=[pin.manifest,...pin.files].filter(f=>f.url===base+f.file);
@@ -39,8 +39,18 @@ verifyAssets(draft,false);
 const add=entries.filter(e=>!draft.assets.some(a=>a.name===e.file));
 if(!draft.draft&&add.length)throw Error('Refusing to edit a published tag');
 for(let i=0;i<add.length;i+=6){
- release('upload',tag,...add.slice(i,i+6).map(e=>dest(e.file)));
- console.log(Math.min(i+6,add.length),'of',add.length);
+ let batch=add.slice(i,i+6);
+ for(let attempt=0;batch.length;attempt++){
+  try{release('upload',tag,...batch.map(e=>dest(e.file)));break;}
+  catch(e){
+   if(attempt>=4)throw e;
+   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,5000*(attempt+1));
+   const remote=list();
+   verifyAssets(remote,false);
+   batch=batch.filter(e=>!remote.assets.some(a=>a.name===e.file));
+  }
+ }
+ console.log(new Date().toISOString(),Math.min(i+6,add.length),'of',add.length);
 }
 for(let n=0;n<6;n++){
  const remote=list();

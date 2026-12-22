@@ -25,7 +25,7 @@ function build(id,depends,produce,start=0){
   if(ids.has(name))throw Error('Duplicate resource '+name);
   ids.add(name);
   const raw=bytes(value);
-  const data=/\.(jpg|webp|png)$/i.test(name)?raw:z.deflateRawSync(raw,{level:6});
+  const data=/\.(jpg|webp|png|print)$/i.test(name)?raw:z.deflateRawSync(raw,{level:6});
   if(length+data.length>96*1024*1024)emit();
   records.push([name,length,data.length,raw.length,digest(raw),data===raw?0:1]);
   all.push(data);length+=data.length;

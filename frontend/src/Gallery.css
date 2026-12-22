@@ -104,3 +104,11 @@ body .deck-workspace .card-inspector{min-width:0;overflow-x:hidden!important;ove
 .rg-arts button{border:0;border-radius:50%;width:clamp(26px,4.2dvh,36px);aspect-ratio:1;background:#bbb0f426;color:inherit;font:23px/1 system-ui;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
 .rg-arts button:hover,.rg-arts button:focus-visible{background:#7bdace45;color:white}
 @media (max-height:520px){.rg-view:has(.rg-arts) .rg-turn{width:min(72vw,49dvh)}}
+
+.rg-product-row{display:flex;align-items:center;gap:14px}
+.rg-product-row h3{flex:1;min-width:0}
+.rg-catalog .rg-product-row button.rg-product-info{position:static!important;flex:0 0 30px;height:30px;width:30px;font:800 17px 'Segoe UI',sans-serif;color:white;background:linear-gradient(125deg,#2c4196,#7541c1);border:1px solid #dbdbff;border-radius:50%;cursor:pointer}
+.rg-catalog .rg-product-row button.rg-product-info:hover{filter:brightness(1.3)}
+.rg-overlay:has(.rg-catalog){z-index:2147483644}
+.rg-product-shade{position:fixed;inset:0;background:#060812b5;z-index:2147483645}
+.pack-pool-popover.rg-nested{z-index:2147483646!important}

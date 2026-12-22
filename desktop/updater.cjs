@@ -12,12 +12,13 @@ async function acknowledge(){
  delete process.env.VEYLPACK_UPDATE_TICKET;
  await fs.writeFile(path.join(updates(),ticket+'.ready'),'ok',{flag:'wx'});
 }
-function check(app,data,emit){
+function check(app,data,emit,remote){
  if(ready)return Promise.resolve();
- return checking??=checkOnce(app,data,emit).finally(()=>{checking=null;});
+ return checking??=checkOnce(app,data,emit,remote).finally(()=>{checking=null;});
 }
-async function checkOnce(app,data,emit){
- const release=await latest();
+async function checkOnce(app,data,emit,remote){
+ const release=await (remote||latest());
+ if(!release)return;
  const current=app.getVersion();
  if(compare(release.version,current)<0)return;
  if(compare(release.version,current)>0&&app.isPackaged&&path.resolve(process.execPath).toLowerCase()===path.join(root(),'app','Veylpack.exe').toLowerCase()){

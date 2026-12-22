@@ -4,10 +4,23 @@ import { analyse, profiles } from './materials';
 import fragment from './optics.frag?raw';
 
 const surface=new OffscreenCanvas(2,2);
-const gl=surface.getContext('webgl2',{alpha:true,antialias:false,depth:false,premultipliedAlpha:false});
+let gl,config={},budget=128,capacity=32;
+const loading=new Map();
+function configure(device){
+ config=device;
+ const high=device.vramMB>=2048||device.adapters?.some(a=>a.vendor===0x10de);
+ gl=surface.getContext('webgl2',{powerPreference:high?'high-performance':'default',alpha:true,antialias:false,depth:false,premultipliedAlpha:false});
+ const debug=gl?.getExtension('WEBGL_debug_renderer_info');
+ const name=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl?.getParameter(gl.RENDERER)||'CPU';
+ const dedicated=high&&!/UHD|Iris|SwiftShader|Intel\(R\) HD|llvmpipe/i.test(name);
+ const memory=device.memory?.find(m=>name.includes(m.name))?.mb||device.vramMB;
+ budget=dedicated?Math.min(640,Math.max(192,Math.floor(memory*.083))):device.ramMB>=8000?164:96;
+ capacity=Math.max(22,Math.min(96,Math.floor(device.ramMB/175)||36));
+ postMessage({device:name,budget});
+}
 const cache=new Map();
 const resident=new Map();
-let bytes=0,compact=false;
+let bytes=0,compact=false,uploaded=0;
 const locations=new Map();
 function loc(n){if(!locations.has(n))locations.set(n,gl.getUniformLocation(program,n));return locations.get(n)}
 let program,active,stamp,disabled=false;
@@ -64,21 +77,41 @@ function glyphs(bitmap,light){
 let marks;
 const W=288,H=420;
 const scratch=new OffscreenCanvas(W,H),ctx=scratch.getContext('2d',{willReadFrequently:true});
+const packed=new OffscreenCanvas(256,896).getContext('2d',{willReadFrequently:true});
+async function decodeField(field){
+ const bitmap=await createImageBitmap(new Blob([field],{type:'image/jpeg'}));
+ packed.drawImage(bitmap,0,0);bitmap.close();
+ const planes=packed.getImageData(0,0,256,896).data;
+ const maps=new Uint8Array(W*H*4),stride=256*224*4;
+ for(let y=0;y<224;y++)for(let x=0;x<256;x++){
+  const i=(y*256+x)*4,j=((y+76)*W+x+16)*4;
+  maps[j]=planes[i];maps[j+1]=planes[i+stride];
+  maps[j+2]=planes[i+stride*2];maps[j+3]=planes[i+stride*3];
+ }
+ return maps;
+}
 async function prepare(key,blob,layout,reduced){
- const source=await createImageBitmap(blob);
- const ink=glyphs(source,layout[3]);
- const bitmap=reduced?await createImageBitmap(source,{resizeWidth:420,resizeQuality:'high'}):source;
+ const [source,field]=await Promise.all([createImageBitmap(blob.image),blob.field&&decodeField(blob.field)]);
+ const ink=blob.ink||glyphs(source,layout[3]);
+ // The target width already includes DPR. Keep oversampling for mipmaps,
+ // with separate full-size textures for the inspector and large previews.
+ const bitmap=reduced?await createImageBitmap(source,{resizeWidth:reduced,resizeQuality:'high'}):source;
  if(reduced)source.close();
- ctx.drawImage(bitmap,0,0,W,H);
- const pixels=ctx.getImageData(0,0,W,H).data;
- const maps=await materialMap(pixels,layout[0],()=>analyse(pixels,W,H,layout[0]));
- // Bounded LRU, including all artwork alternatives and languages.
- while(cache.size>=(compact?20:48)){
+ let maps=field;
+ if(!maps){
+  // Independent imports and legacy profiles only.
+  ctx.drawImage(bitmap,0,0,W,H);
+  const pixels=ctx.getImageData(0,0,W,H).data;
+  maps=await materialMap(pixels,layout[0],()=>analyse(pixels,W,H,layout[0]));
+ }
+ while(cache.size>=(compact?Math.max(capacity,64):capacity)){
   const first=cache.keys().next().value;
   cache.get(first).bitmap.close();cache.delete(first);
  }
  cache.set(key,{bitmap,maps,ink});
 }
+const variants=['Quarter Century Secret Rare','10000 Secret Rare','Pharaoh’s Rare','Secret Pharaoh’s Rare','Millennium Rare','Millennium Gold Rare','Gold Rare','Premium Gold Rare','Ghost/Gold Rare','Gold Secret Rare','Extra Secret Rare'];
+const uniforms=new Map(Object.values(profiles).map(p=>[p,[new Float32Array(p.slice(0,4)),new Float32Array(p.slice(4,8))]]));
 function gpu(entry,key,width,height,layout,material,tilt,rarity,seed){
  if(!program)init();
  if(surface.width!==width||surface.height!==height){surface.width=width;surface.height=height;}
@@ -93,7 +126,7 @@ function gpu(entry,key,width,height,layout,material,tilt,rarity,seed){
    gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,pair.title);
   }else{
    const size=entry.bitmap.width*entry.bitmap.height*5.34+W*H*4+entry.ink.byteLength*1.34;
-   while(resident.size && bytes+size>(compact?64:128)*1024*1024){
+   while(resident.size && bytes+size>budget*1024*1024){
     const [old,t]=resident.entries().next().value;
     gl.deleteTexture(t.face);gl.deleteTexture(t.field);gl.deleteTexture(t.title);
     resident.delete(old);bytes-=t.size;
@@ -109,16 +142,17 @@ function gpu(entry,key,width,height,layout,material,tilt,rarity,seed){
    gl.generateMipmap(gl.TEXTURE_2D);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
    pair={face,field,title,size};bytes+=size;
+   uploaded=entry.bitmap.width*entry.bitmap.height*4+entry.maps.byteLength+entry.ink.byteLength;
   }
   resident.set(key,pair);
   active=key;
  }
 
- const variants=['Quarter Century Secret Rare','10000 Secret Rare','Pharaoh’s Rare','Secret Pharaoh’s Rare','Millennium Rare','Millennium Gold Rare','Gold Rare','Premium Gold Rare','Ghost/Gold Rare','Gold Secret Rare','Extra Secret Rare'];
  gl.uniform1i(loc('variant'),variants.indexOf(rarity)+1);
  gl.uniform1f(loc('offsetU'),seed);
  gl.uniform4fv(loc('layoutInfo'),layout);
- gl.uniform4fv(loc('profile'),material.slice(0,4));gl.uniform4fv(loc('response'),material.slice(4,8));
+ const [profile,response]=uniforms.get(material);
+ gl.uniform4fv(loc('profile'),profile);gl.uniform4fv(loc('response'),response);
  gl.uniform1i(loc("coating"),material[8]||0);
  gl.uniform2fv(loc('tilt'),tilt);gl.uniform2f(loc('resolution'),width,height);
  gl.drawArrays(gl.TRIANGLES,0,3);
@@ -127,7 +161,7 @@ function gpu(entry,key,width,height,layout,material,tilt,rarity,seed){
 
 // Reduced, software-only path keeps title, foil and Ghost responsive.
 const inks=[[1,.14,.12],[.08,.36,1],[.08,.83,.44],[.71,.19,.95],[1,.52,.24],[.34,.62,.89]];
-const smallStamps=new Map();
+const smallStamps=new Map(),brass=[1,.78,.34],silver=[1,1,1];
 function softwareStamp(rarity){
  const layer=rarity==='Quarter Century Secret Rare'?0:rarity==='10000 Secret Rare'?1:-1;
  if(layer<0)return null;
@@ -143,6 +177,14 @@ function softwareStamp(rarity){
 }
 function software({bitmap,maps,ink},layout,profile,[tx,ty],rarity){
  const mark=softwareStamp(rarity);
+ const millennium=rarity==='Millennium Rare'||rarity==='Millennium Gold Rare'||profile[8]===9;
+ if(millennium&&!smallStamps.has(3)){
+  const c=new OffscreenCanvas(W,H).getContext('2d');
+  c.imageSmoothingQuality='high';
+  c.drawImage(marks,3*stampSize,0,stampSize,stampSize,0,0,W,H);
+  smallStamps.set(3,c.getImageData(0,0,W,H).data);
+ }
+ const glyphs=millennium&&smallStamps.get(3);
  ctx.drawImage(bitmap,0,0,W,H);
  const frame=ctx.getImageData(0,0,W,H),a=frame.data;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -152,20 +194,20 @@ function software({bitmap,maps,ink},layout,profile,[tx,ty],rarity){
   const art=v>.182&&v<(layout[0]?.62:.704)&&Math.abs(u-.5)<(layout[0]?.43:.38);
   const light=(a[i]+a[i+1]+a[i+2])/765;
   const angle=(u+tx)*2+(v+ty)*5;
-  if(title){
-   if(!profile[0]){a[i+3]=0;continue;}
-   a[i+3]=ink[py*bw+px];
+  const rules=u>.069&&u<.932&&v>.753&&v<.941||layout[0]&&u>.143&&u<.857&&v>.629&&v<.738;
+  const coverage=title&&profile[0]?ink[py*bw+px]:0;
+  if(coverage){
    const gold=profile[0]===2||profile[0]===4;
    const val=177+75*Math.cos(angle*2);
-   a[i]=val;a[i+1]=val*(gold?.78:1);a[i+2]=val*(gold?.34:1);
-   if(profile[0]>=6)for(let j=0;j<3;j++)a[i+j]=val*inks[profile[0]-6][j];
+   const color=profile[0]>=6?inks[profile[0]-6]:gold?brass:silver;
+   for(let j=0;j<3;j++)a[i+j]+=(val*color[j]-a[i+j])*coverage/255;
   }else if(mark&&x>=mark.left&&x<mark.left+mark.w&&y>=mark.top&&y<mark.top+mark.h){
    const j=((y-mark.top)*mark.w+x-mark.left)*4;
    a[i+3]=light<.55?0:mark.data[j+3]*(.28+.18*Math.cos(angle));
    const shade=mark.data[j]*.78;
    a[i]=shade;a[i+1]=shade*.88;a[i+2]=shade*.78;
-  }else if(art&&profile[4]){
-   const k=profile[1],t=maps[i]/255;
+  }else if((art||profile[3]&&!rules)&&profile[4]){
+   const k=profile[1],t=art?maps[i]/255:.45;
    const grain=k===1?(x+y)%3===0:k===4?(x%3===0||y%3===0):k===2?((x*13+y*7)%11===0):false;
    for(let j=0;j<3;j++){
     const tint=125+110*Math.cos(angle-j*2.094);
@@ -174,29 +216,51 @@ function software({bitmap,maps,ink},layout,profile,[tx,ty],rarity){
    }
   }else if(profile[8]&&v<.75){
    for(let j=0;j<3;j++)a[i+j]+=(.5+.5*Math.cos(angle-j*2.094))*(8+20*Math.sin(x+y+angle)**2);
-  }else a[i+3]=0;
+  }else if(!millennium)a[i+3]=0;
+  // Laminate the complete print, including the lettering and pale paper, last.
+  if(millennium){
+   const strength=(.36+.19*Math.cos(angle))*(rules?.21+.19*light:.86);
+   const grain=(((x*37+y*113+x*y*7)%41)-20)*strength;
+   for(let j=0;j<3;j++)a[i+j]+=grain+(165+105*Math.cos(angle-j*2.094)-a[i+j])*glyphs[i+3]/255*strength;
+  }
  }
  ctx.putImageData(frame,0,0);return scratch.transferToImageBitmap();
 }
-self.onmessage=async({data})=>{
- if(data.marks){marks=data.marks;return;}
+async function render(data){
  const {id,blob,width,height,layout,rarity,tilt}=data;
  compact=data.compact;
- const reduced=compact&&width<=350;
- const key=(reduced?'thumb:':'full:')+data.key;
+ const reduced=data.reduced;
+ const key=(reduced||'full')+':'+data.key;
  try{
-  if(!cache.has(key)){
-   if(!blob)return postMessage({id,need:true});
-   await prepare(key,blob,layout,reduced);
+  if(!cache.has(key)&&!(program&&!disabled&&resident.has(key))){
+   if(!loading.has(key)){
+    if(!blob)return postMessage({id,need:true});
+    loading.set(key,prepare(key,blob,layout,reduced).finally(()=>loading.delete(key)));
+   }
+   await loading.get(key);
   }
-  const entry=cache.get(key);cache.delete(key);cache.set(key,entry);
+  const entry=cache.get(key);
+  if(entry){cache.delete(key);cache.set(key,entry);}
   let bitmap;
+  uploaded=0;
   if(gl&&!disabled&&!gl.isContextLost()){
    try{bitmap=gpu(entry,key,width,height,layout,profiles[rarity],tilt,rarity,data.seed);}
    catch(error){disabled=true;console.warn('Material shader unavailable',error);}
   }
   const useGPU=!!bitmap;
+  if(!bitmap&&!entry)return postMessage({id,need:true});
   bitmap??=software(entry,layout,profiles[rarity],tilt,rarity,data.seed);
-  postMessage({id,bitmap,backend:useGPU?'webgl2':'cpu'},[bitmap]);
+  postMessage({id,bitmap,uploaded,backend:useGPU?'webgl2':'cpu'},[bitmap]);
  }catch(e){postMessage({id,error:String(e)});}
+};
+
+self.onmessage=({data})=>{
+ if(data.marks){
+  marks=data.marks;
+  configure(data.hardware||{});
+  if(gl)try{init();}catch(e){disabled=true;console.warn(e);}
+  return;
+ }
+ if(data.batch){for(const item of data.batch)render(item);}
+ else render(data);
 };
